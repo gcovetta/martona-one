@@ -391,6 +391,7 @@ mark{background:var(--gold);color:#231a00;border-radius:3px;padding:0 2px}
         <p class="sub2" style="margin:0">Queda un ícono con el escudo en la pantalla de inicio, se abre a pantalla completa y avisa cuando hay una versión nueva. No hace falta App Store ni Google Play.</p>
         <div class="inst-done" id="inst-done" hidden>Ya la tenés instalada en este teléfono.</div>
         <button class="btn primary" type="button" id="inst-btn" hidden>Instalar ahora</button>
+        <p class="sub2" style="margin:0"><b>Actualizaciones:</b> cuando haya una versión nueva, abajo aparece "Hay una versión nueva de la app · Actualizar". Si no aparece, cerrá la app y volvé a abrirla.</p>
       </div>
       <div class="panel inst" id="inst-ios">
         <h2>iPhone</h2>
@@ -409,12 +410,6 @@ mark{background:var(--gold);color:#231a00;border-radius:3px;padding:0 2px}
           <li>Si no, tocá los <b>tres puntitos</b> arriba a la derecha y elegí <b>Instalar app</b> (o <b>Agregar a pantalla principal</b>).</li>
           <li>Confirmá con <b>Instalar</b>. El ícono <b>Martona</b> queda en el inicio y en el cajón de apps.</li>
         </ol>
-      </div>
-      <div class="panel">
-        <h2>Compartir con el plantel</h2>
-        <p class="sub2" style="margin:0">Mandales este link por WhatsApp y que sigan los pasos de su teléfono:</p>
-        <div class="linkbox"><code id="inst-url">https://gcovetta.github.io/martona-one/</code><button class="btn small" type="button" id="inst-copy">Copiar</button></div>
-        <p class="sub2" style="margin:0"><b>Actualizaciones:</b> cuando haya una versión nueva, abajo aparece "Hay una versión nueva de la app · Actualizar". Si no aparece, cerrá la app y volvé a abrirla.</p>
       </div>
     </div>
   </section>
@@ -987,7 +982,7 @@ document.addEventListener('mouseover',e=>{const f=e.target.closest('.face');if(f
 document.addEventListener('focusin',e=>{const f=e.target.closest('.face');if(f)showTip(f);else hideTip()});
 document.addEventListener('scroll',hideTip,true);
 /* ---------- app instalable y versiones ---------- */
-const APP_VERSION='1.0.3';
+const APP_VERSION='1.0.4';
 (function(){
   const w=document.querySelector('.wrap');const v=document.createElement('p');v.className='appver';v.textContent='Martona United · versión '+APP_VERSION;w.appendChild(v);
   const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
@@ -1000,7 +995,6 @@ const APP_VERSION='1.0.3';
   addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;$('inst-btn').hidden=false});
   $('inst-btn').onclick=async()=>{if(!deferred)return;deferred.prompt();await deferred.userChoice.catch(()=>{});deferred=null;$('inst-btn').hidden=true};
   addEventListener('appinstalled',()=>{$('inst-btn').hidden=true;$('inst-done').hidden=false});
-  $('inst-copy').onclick=async()=>{const u=$('inst-url').textContent;try{await navigator.clipboard.writeText(u);$('inst-copy').textContent='Copiado'}catch(_){const r=document.createRange();r.selectNodeContents($('inst-url'));const sel=getSelection();sel.removeAllRanges();sel.addRange(r)}setTimeout(()=>$('inst-copy').textContent='Copiar',2000)};
   let seen=false;try{seen=localStorage.getItem(KEY+'-ioshint')==='1'}catch(e){}
   if(ios&&!standalone&&!seen)$('ioshint').hidden=false;
   $('ioshint-x').onclick=()=>{$('ioshint').hidden=true;try{localStorage.setItem(KEY+'-ioshint','1')}catch(e){}};
