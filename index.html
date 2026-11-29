@@ -252,6 +252,12 @@ mark{background:var(--gold);color:#231a00;border-radius:3px;padding:0 2px}
 .upd .btn{background:var(--bg);color:var(--accent);border-color:var(--bg)}
 .ioshint .qx{position:static;color:var(--accent-ink)}
 .ioshint svg{vertical-align:-3px}
+.cmp{display:flex;flex-direction:column;gap:8px}
+.cmp h3{margin:8px 0 0;font:800 1rem var(--display);text-transform:uppercase;letter-spacing:.05em;color:var(--accent)}
+.cmp-sum{margin:0;font-size:.95rem}
+.cmp-sum b{font:800 1.15rem var(--display);color:var(--gold)}
+.cmp-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 0;border-top:1px solid var(--line);font-size:.95rem}
+.cmp .qhit{display:inline-flex;margin:0 6px 6px 0}
 </style>
 
 <div class="wrap">
@@ -411,6 +417,12 @@ mark{background:var(--gold);color:#231a00;border-radius:3px;padding:0 2px}
       <div class="panel">
         <div class="toolbar"><h2>Plantel</h2><span id="pend" style="color:var(--muted);font-size:.9rem"></span></div>
         <div class="list" id="list"></div>
+      </div>
+      <div class="panel">
+        <h2>Comparar con una lista</h2>
+        <label for="cmp-in">Pegá la lista tal cual (por ejemplo, la de socios del grupo)<textarea id="cmp-in" rows="7" placeholder="1. Agustín Campos&#10;2. Martín Prat&#10;3. Pablo “Pape” Fioravanti&#10;…"></textarea></label>
+        <div class="btns"><button class="btn primary" type="button" id="cmp-go">Comparar</button><button class="btn" type="button" id="cmp-clear" hidden>Limpiar</button></div>
+        <div id="cmp-out" class="cmp" hidden></div>
       </div>
     </div>
   </section>
@@ -753,6 +765,61 @@ function renderTabla(C){
 }
 
 /* ---------- plantel ---------- */
+/* ---------- comparar el plantel con una lista pegada ---------- */
+// limpia una línea: numeración, caracteres invisibles de WhatsApp, emojis, "UF 296", espacios de más
+function cleanLine(l){
+  let t=l.replace(/[\u200b-\u200f\u2060-\u206f\ufeff]/g,'').replace(/\p{Extended_Pictographic}|\ufe0f/gu,'');
+  t=t.replace(/^\s*[-•*]?\s*\d+\s*[.)\-:]?\s*/,'').replace(/\bUF\s*\d+\b/gi,'').replace(/\s+/g,' ').trim();
+  const nk=(t.match(/[“"«']([^”"»']+)[”"»']/)||[])[1]||'';
+  const name=t.replace(/[“"«'][^”"»']+[”"»']/g,'').replace(/\s+/g,' ').trim();
+  return {raw:t,name,nick:nk.trim()};
+}
+const cap=n=>n.split(' ').map(w=>w?w[0].toUpperCase()+w.slice(1):w).join(' ');
+function keyOf(name){const w=fold(name).split(' ').filter(Boolean);return {first:w[0]||'',last:w.length>1?w[w.length-1]:'',all:w}}
+function sameish(a,b){if(!a||!b)return false;if(a===b)return true;
+  if(a.slice(0,2)!==b.slice(0,2))return false;
+  // distancia de edición chica = error de tipeo (Misciel / Micieli)
+  const d=Array.from({length:a.length+1},(_,i)=>[i]);for(let j=1;j<=b.length;j++)d[0][j]=j;
+  for(let i=1;i<=a.length;i++)for(let j=1;j<=b.length;j++)d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));
+  return d[a.length][b.length]<=Math.max(1,Math.floor(Math.min(a.length,b.length)/3));}
+function matchScore(e,p){
+  const a=keyOf(e.name),b=keyOf(p.name);
+  if(e.nick&&p.nick&&fold(e.nick)===fold(p.nick))return 3;
+  if(a.first&&a.first===b.first&&a.last&&b.last&&sameish(a.last,b.last))return fold(e.name)===fold(p.name)?3:2;
+  if(a.first&&a.first===b.first&&!a.last&&!b.last)return 2;
+  if(a.first===b.first&&(!a.last||!b.last)&&b.all.length&&a.all.length)return 1;   // "Martín" contra "Martín Prat"
+  return 0;
+}
+let CMP=null;
+function runCompare(){
+  const lines=$('cmp-in').value.split(/\n/).map(cleanLine).filter(e=>/\p{L}/u.test(e.name)&&!/:\s*$/.test(e.raw));
+  const used=new Set(),pairs=[],missing=[];
+  // primero las coincidencias más seguras
+  const cand=[];lines.forEach((e,i)=>S.players.forEach(p=>{const sc=matchScore(e,p);if(sc)cand.push({i,p,sc})}));
+  cand.sort((x,y)=>y.sc-x.sc);const taken=new Set();
+  cand.forEach(c=>{if(taken.has(c.i)||used.has(c.p.id))return;taken.add(c.i);used.add(c.p.id);pairs.push({e:lines[c.i],p:c.p,sc:c.sc})});
+  lines.forEach((e,i)=>{if(!taken.has(i))missing.push(e)});
+  const extra=sorted().filter(p=>!used.has(p.id));
+  CMP={lines,pairs,missing,extra};renderCompare();
+}
+function renderCompare(){
+  if(!CMP){$('cmp-out').hidden=true;$('cmp-clear').hidden=true;return}
+  const {lines,pairs,missing,extra}=CMP;
+  const fuzzy=pairs.filter(x=>x.sc<3&&fold(x.e.name)!==fold(x.p.name));
+  let h=`<p class="cmp-sum"><b>${lines.length}</b> en la lista · <b>${S.players.length}</b> en la app · <b>${pairs.length}</b> coinciden</p>`;
+  h+=`<h3>Faltan en la app (${missing.length})</h3>`;
+  h+=missing.length?missing.map((e,i)=>`<div class="cmp-row"><span>${esc(cap(e.name))}${e.nick?` <span class="nick">“${esc(e.nick)}”</span>`:''}</span><button type="button" class="btn small primary" data-cmpadd="${i}">Sumar</button></div>`).join('')
+    +(missing.length>1?`<div class="btns" style="margin-top:4px"><button type="button" class="btn small" data-cmpadd="all">Sumar a los ${missing.length}</button></div>`:''):'<p class="empty">No falta nadie.</p>';
+  h+=`<h3>En la app pero no en la lista (${extra.length})</h3>`;
+  h+=extra.length?extra.map(p=>`<button type="button" class="qhit" data-id="${p.id}">${avatar(p,'')}<span>${esc(dn(p))}</span></button>`).join(''):'<p class="empty">Ninguno de más.</p>';
+  if(fuzzy.length)h+=`<h3>Coinciden con otra escritura (${fuzzy.length})</h3>`+fuzzy.map(x=>`<div class="cmp-row"><span>Lista: <b>${esc(cap(x.e.name))}</b> · App: <b>${esc(x.p.name)}</b></span></div>`).join('')+'<p class="sub2" style="margin:0">Revisá que sean la misma persona. Si en la app está mal escrito, corregilo desde su ficha.</p>';
+  $('cmp-out').innerHTML=h;$('cmp-out').hidden=false;$('cmp-clear').hidden=false;
+}
+function addFromList(e){const p={id:'p'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),name:cap(e.name),nick:e.nick?cap(e.nick):'',foot:'',bday:'',num:'',ideal:'',alt1:'',alt2:'',photo:'',inj:false,injWeeks:0,injSince:0};S.players.push(p);pushPlayer(p)}
+$('cmp-go').onclick=()=>{if(!$('cmp-in').value.trim()){$('cmp-in').focus();return}runCompare()};
+$('cmp-clear').onclick=()=>{$('cmp-in').value='';CMP=null;renderCompare()};
+document.addEventListener('click',ev=>{const b=ev.target.closest('[data-cmpadd]');if(!b||!CMP)return;
+  const k=b.dataset.cmpadd;(k==='all'?CMP.missing.slice():[CMP.missing[+k]]).forEach(addFromList);render();runCompare()});
 function renderPlantel(){
   const loaded=S.players.filter(p=>p.ideal).length;
   $('pend').textContent=loaded<S.players.length?'Tocá un nombre para cargar su posición':'';
@@ -876,7 +943,7 @@ document.addEventListener('mouseover',e=>{const f=e.target.closest('.face');if(f
 document.addEventListener('focusin',e=>{const f=e.target.closest('.face');if(f)showTip(f);else hideTip()});
 document.addEventListener('scroll',hideTip,true);
 /* ---------- app instalable y versiones ---------- */
-const APP_VERSION='1.0.1';
+const APP_VERSION='1.0.2';
 (function(){
   const w=document.querySelector('.wrap');const v=document.createElement('p');v.className='appver';v.textContent='Martona United · versión '+APP_VERSION;w.appendChild(v);
   const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
