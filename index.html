@@ -385,6 +385,24 @@ input:disabled{cursor:not-allowed}
 .relev .kidline{margin-top:4px}
 .blurnum{filter:blur(6px);-webkit-user-select:none;user-select:none;pointer-events:none}
 .ejemplo{margin:0;padding:10px 14px;border:1px dashed var(--gold);border-radius:12px;background:rgba(242,195,24,.1);color:var(--ink);font-weight:600;text-align:center}
+.tesoapp{display:flex;flex-direction:column;gap:16px}
+.testbar{display:flex;flex-direction:column;gap:2px;padding:10px 14px;border-radius:12px;border:1.5px dashed var(--alt3);background:rgba(201,163,255,.1);font-size:.9rem}
+.testbar b{font:800 1rem var(--display);letter-spacing:.06em;text-transform:uppercase;color:var(--alt3)}
+.mnav{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.mnav h2{margin:0}.mnav .btn{min-width:44px;min-height:44px;font-size:1.3rem}
+.tsrow{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line);flex-wrap:wrap}
+.tsrow .who{display:flex;align-items:center;gap:10px;flex:1;min-width:0}
+.tsrow .who b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tsrow .av{width:38px;height:38px;font-size:.85rem}.tsrow .av .num,.tsrow .av .foot,.tsrow .av .injw,.tsrow .av .inj{display:none}
+.tsrow .acts{display:flex;gap:6px;flex-wrap:wrap;width:100%;justify-content:flex-end}
+.tsrow .amt{font:800 1rem var(--display);white-space:nowrap;font-variant-numeric:tabular-nums}
+.tsrow .amt.out{color:#ff8a7a}.tsrow .amt.in{color:var(--ok)}
+.tsform{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.tsform .full{grid-column:1/-1}
+.tscfg summary{cursor:pointer;list-style:none}.tscfg summary::-webkit-details-marker{display:none}.tscfg summary h2{display:inline}.tscfg summary::after{content:' ▾';color:var(--muted)}
+.tscfg[open]{gap:12px}
+.dangerbox{display:flex;flex-direction:column;gap:8px;border-top:1px solid var(--line);padding-top:12px}
+.pres .kv b{font-variant-numeric:tabular-nums}.pres .neg{color:#ff8a7a}.pres .pos{color:var(--ok)}
+.tsalias{display:flex;align-items:center;gap:8px;font-size:.9rem}
 </style>
 
 <div class="wrap">
@@ -592,7 +610,7 @@ input:disabled{cursor:not-allowed}
 
   <!-- TESORERÍA (en construcción) -->
   <section id="v-tesoreria" class="view" hidden>
-    <div style="display:flex;flex-direction:column;gap:16px">
+    <div id="teso-wip" style="display:flex;flex-direction:column;gap:16px">
       <div class="wip" role="status">
         <div class="wip-tape" aria-hidden="true"></div>
         <div class="wip-body">
@@ -637,6 +655,58 @@ input:disabled{cursor:not-allowed}
         <button class="btn primary" type="button" disabled>Pagué: subir mi comprobante</button>
         <p class="sub2" style="margin:0">Vista previa de ejemplo. Falta definir el PIN de los tesoreros, la fecha de inicio del torneo y los montos de DT y comisión.</p>
       </div>
+    </div>
+    <!-- tesorería real, en prueba: solo se ve con el PIN de admin -->
+    <div id="teso-app" class="tesoapp" hidden>
+      <div class="testbar" role="status"><b>Modo prueba</b><span>Esto lo ves solo vos, con el PIN de admin. El resto del plantel sigue viendo "En construcción".</span></div>
+
+      <div class="mnav"><button type="button" class="btn small" id="ts-prev" aria-label="Mes anterior">‹</button><h2 id="ts-mes" aria-live="polite"></h2><button type="button" class="btn small" id="ts-next" aria-label="Mes siguiente">›</button></div>
+
+      <div class="cajacard" id="ts-caja"></div>
+      <p class="err" id="ts-err" hidden></p>
+
+      <div class="panel">
+        <div class="toolbar"><h2 id="ts-cuota-h">Cuotas</h2><span class="sub2" id="ts-cuota-n"></span></div>
+        <div class="pbar" id="ts-bar"><span></span></div>
+        <div class="prow" id="ts-leg"></div>
+        <div id="ts-list"></div>
+        <input type="file" id="ts-file" accept="image/*" hidden>
+      </div>
+
+      <div class="panel">
+        <h2>Gastos e ingresos del mes</h2>
+        <div class="chips" id="ts-quick"></div>
+        <form id="ts-mform" class="tsform">
+          <label for="ts-tipo">Tipo<select id="ts-tipo"><option value="gasto">Gasto</option><option value="ingreso">Ingreso extra</option></select></label>
+          <label for="ts-cat">Categoría<select id="ts-cat"></select></label>
+          <label for="ts-conc" class="full">Detalle<input id="ts-conc" maxlength="80" placeholder="Ej: pelotas nuevas"></label>
+          <label for="ts-monto">Monto ($)<input id="ts-monto" type="number" min="1" inputmode="numeric" placeholder="0"></label>
+          <label for="ts-fecha">Fecha<input id="ts-fecha" type="date"></label>
+          <label for="ts-mfoto" class="full">Comprobante (opcional)<input id="ts-mfoto" type="file" accept="image/*"></label>
+          <div class="btns full"><button class="btn primary" type="submit">Agregar</button></div>
+          <p class="err full" id="ts-merr" hidden></p>
+        </form>
+        <div id="ts-movs"></div>
+      </div>
+
+      <div class="panel">
+        <h2>Cuentas del mes</h2>
+        <div id="ts-pres"></div>
+      </div>
+
+      <details class="panel tscfg">
+        <summary><h2>Montos y datos</h2></summary>
+        <form id="ts-cfg" class="tsform">
+          <label for="tc-cuota">Cuota por jugador<input id="tc-cuota" type="number" min="0" inputmode="numeric"></label>
+          <label for="tc-liga">Liga por mes<input id="tc-liga" type="number" min="0" inputmode="numeric"></label>
+          <label for="tc-dt">DT por mes<input id="tc-dt" type="number" min="0" inputmode="numeric"></label>
+          <label for="tc-com">Comisión por mes<input id="tc-com" type="number" min="0" inputmode="numeric"></label>
+          <label for="tc-alias" class="full">Alias para transferir<input id="tc-alias" maxlength="40" autocapitalize="off" placeholder="Ej: martona.united"></label>
+          <label for="tc-ini">Inicio del torneo<input id="tc-ini" type="date"></label>
+          <div class="btns full"><button class="btn primary" type="submit">Guardar</button><span class="sub2" id="tc-ok" aria-live="polite"></span></div>
+        </form>
+        <div class="dangerbox"><span class="sub2">Cuando termines de probar, podés borrar todos los pagos y gastos de prueba.</span><span id="ts-wipe"></span></div>
+      </details>
     </div>
   </section>
 
@@ -828,6 +898,7 @@ function listen(){
   if(!sb)return;
   sb.channel('jugadores').on('postgres_changes',{event:'*',schema:'public',table:'jugadores'},()=>{clearTimeout(pullT);pullT=setTimeout(pull,400)}).subscribe();
   let tm=null;sb.channel('partidos').on('postgres_changes',{event:'*',schema:'public',table:'partidos'},()=>{clearTimeout(tm);tm=setTimeout(pullM,400)}).subscribe();
+  let ts=null;['teso_pagos','teso_movs','teso_config'].forEach(tb=>sb.channel(tb).on('postgres_changes',{event:'*',schema:'public',table:tb},()=>{clearTimeout(ts);ts=setTimeout(pullTS,400)}).subscribe());
   let tt=null;sb.channel('tareas').on('postgres_changes',{event:'*',schema:'public',table:'tareas'},()=>{clearTimeout(tt);tt=setTimeout(pullT2,400)}).subscribe();
 }
 
@@ -1374,7 +1445,7 @@ document.addEventListener('mouseover',e=>{const f=e.target.closest('.face');if(f
 document.addEventListener('focusin',e=>{const f=e.target.closest('.face');if(f)showTip(f);else hideTip()});
 document.addEventListener('scroll',hideTip,true);
 /* ---------- app instalable y versiones ---------- */
-const APP_VERSION='1.5.9';
+const APP_VERSION='1.6.0';
 (function(){
   const w=document.querySelector('.wrap');const v=document.createElement('p');v.className='appver';v.textContent='Martona United · versión '+APP_VERSION;w.appendChild(v);
   const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
@@ -1479,6 +1550,100 @@ $('mform').onsubmit=e=>{e.preventDefault();
   else{m={id:'m'+Date.now().toString(36),date,type,rival,gf,gc,place,note,logo:mLogo,photo:mPhoto};M.push(m)}
   pushM(m);mReset();renderPartidos()};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-mid]');if(b&&isAdmin())mEdit(b.dataset.mid)});
+
+/* ---------- tesorería (en prueba, solo admin) ---------- */
+const TSKEY=KEY+'-teso';
+const TS_CATS={gasto:['Liga','DT','Comisión','Pelotas','Pecheras','Bebidas','Otros'],ingreso:['Sponsor','Aporte','Otros']};
+let TS={cfg:{cuota:60000,liga:410000,dt:0,comision:0,alias:'',inicio:''},pagos:[],movs:[]};
+try{const v=JSON.parse(localStorage.getItem(TSKEY)||'null');if(v)TS={...TS,...v,cfg:{...TS.cfg,...(v.cfg||{})}}}catch(e){}
+const tsSave=()=>{try{localStorage.setItem(TSKEY,JSON.stringify(TS))}catch(e){}};
+const ym=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`;
+let tsMes=ym(new Date()),tsErr='',tsWipe=false,tsUpFor=null;
+const mesTxt=m=>{const [y,mo]=m.split('-').map(Number);const t=new Date(y,mo-1,1).toLocaleDateString('es-AR',{month:'long',year:'numeric'});return t[0].toUpperCase()+t.slice(1)};
+const mesAdd=(m,k)=>{const [y,mo]=m.split('-').map(Number);return ym(new Date(y,mo-1+k,1))};
+const socios=()=>S.players.filter(p=>p.ideal!=='DT'&&!p.guest).sort((a,b)=>a.name.localeCompare(b.name,'es'));
+const pagoDe=(pid,m)=>TS.pagos.find(x=>x.pid===pid&&x.mes===m);
+const tsId=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
+// saldo hasta el final de un mes (incluido)
+const saldoHasta=m=>TS.pagos.filter(x=>x.estado==='ok'&&x.mes<=m).reduce((a,x)=>a+x.monto,0)+TS.movs.filter(x=>x.fecha.slice(0,7)<=m).reduce((a,x)=>a+(x.tipo==='ingreso'?x.monto:-x.monto),0);
+// Supabase: tablas teso_config, teso_pagos y teso_movs. Si no existen, queda todo en este teléfono.
+const pTo=x=>({id:x.id,jugador_id:x.pid,mes:x.mes,monto:x.monto,estado:x.estado,comprobante:x.foto||null,nota:x.nota||null,creado:x.ts,confirmado_por:x.por||null});
+const pFrom=r=>({id:r.id,pid:r.jugador_id,mes:r.mes,monto:r.monto,estado:r.estado,foto:r.comprobante||'',nota:r.nota||'',ts:+r.creado||0,por:r.confirmado_por||''});
+const vTo=x=>({id:x.id,fecha:x.fecha,tipo:x.tipo,categoria:x.cat,detalle:x.conc||null,monto:x.monto,comprobante:x.foto||null});
+const vFrom=r=>({id:r.id,fecha:r.fecha,tipo:r.tipo,cat:r.categoria,conc:r.detalle||'',monto:r.monto,foto:r.comprobante||''});
+const tsFail=msg=>{tsErr=msg;renderTeso()};
+async function pullTS(){if(!sb||!isAdmin())return;
+  const [c,p,v]=await Promise.all([sb.from('teso_config').select('*').eq('id','main').maybeSingle(),sb.from('teso_pagos').select('*'),sb.from('teso_movs').select('*')]);
+  if(c.error||p.error||v.error){tsErr='Faltan las tablas de tesorería en Supabase: por ahora lo que cargues queda solo en este teléfono.';renderTeso();return}
+  tsErr='';if(c.data&&c.data.data)TS.cfg={...TS.cfg,...c.data.data};TS.pagos=p.data.map(pFrom);TS.movs=v.data.map(vFrom);tsSave();renderTeso()}
+async function tsPushP(x){tsSave();if(!sb)return;const {error}=await sb.from('teso_pagos').upsert(pTo(x));if(error)tsFail('No se pudo guardar en línea: '+error.message)}
+async function tsDelP(id){tsSave();if(!sb)return;const {error}=await sb.from('teso_pagos').delete().eq('id',id);if(error)tsFail('No se pudo borrar en línea: '+error.message)}
+async function tsPushV(x){tsSave();if(!sb)return;const {error}=await sb.from('teso_movs').upsert(vTo(x));if(error)tsFail('No se pudo guardar en línea: '+error.message)}
+async function tsDelV(id){tsSave();if(!sb)return;const {error}=await sb.from('teso_movs').delete().eq('id',id);if(error)tsFail('No se pudo borrar en línea: '+error.message)}
+async function tsPushC(){tsSave();if(!sb)return;const {error}=await sb.from('teso_config').upsert({id:'main',data:TS.cfg});if(error)tsFail('No se pudo guardar en línea: '+error.message)}
+function shrink(file,cb){const rd=new FileReader();rd.onload=()=>{const img=new Image();img.onload=()=>{const z=1400,k=Math.min(1,z/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);cb(c.toDataURL('image/jpeg',.72))};img.onerror=()=>tsFail('No se pudo leer la imagen. Subí una captura o foto del comprobante.');img.src=rd.result};rd.readAsDataURL(file)}
+function renderTeso(){
+  const on=isAdmin();$('teso-app').hidden=!on;$('teso-wip').hidden=on;if(!on)return;
+  const ae=document.activeElement;const typing=$('teso-app').contains(ae)&&/INPUT|SELECT|TEXTAREA/.test(ae.tagName);
+  const C=TS.cfg,m=tsMes,soc=socios();
+  $('ts-mes').textContent=mesTxt(m);
+  $('ts-err').hidden=!tsErr;$('ts-err').textContent=tsErr;
+  const pm=TS.pagos.filter(x=>x.mes===m),okM=pm.filter(x=>x.estado==='ok'),mv=TS.movs.filter(x=>x.fecha.slice(0,7)===m).sort((a,b)=>b.fecha.localeCompare(a.fecha));
+  const entro=okM.reduce((a,x)=>a+x.monto,0)+mv.filter(x=>x.tipo==='ingreso').reduce((a,x)=>a+x.monto,0),salio=mv.filter(x=>x.tipo==='gasto').reduce((a,x)=>a+x.monto,0);
+  const prev=saldoHasta(mesAdd(m,-1)),saldo=saldoHasta(m);
+  $('ts-caja').innerHTML=`<span class="lbl3">Plata en caja a fin de ${mesTxt(m).split(' ')[0].toLowerCase()}</span><b class="big">${saldo<0?'−':''}${plata(Math.abs(saldo))}</b><div class="trio"><div><span>Entró</span><b>${plata(entro)}</b></div><div><span>Salió</span><b>${plata(salio)}</b></div><div><span>Mes anterior</span><b>${prev<0?'−':''}${plata(Math.abs(prev))}</b></div></div>${C.alias?`<div class="tsalias">Alias: <b>${esc(C.alias)}</b> <button type="button" class="btn small" id="ts-copy">Copiar</button></div>`:''}`;
+  const nOk=soc.filter(p=>pagoDe(p.id,m)?.estado==='ok').length,nRev=soc.filter(p=>pagoDe(p.id,m)?.estado==='revisar').length,nDebe=soc.length-nOk-nRev;
+  $('ts-cuota-h').textContent=`Cuotas · ${plata(C.cuota)}`;
+  $('ts-cuota-n').innerHTML=`<b class="gold">${nOk}</b> de ${soc.length} pagaron`;
+  $('ts-bar').firstElementChild.style.width=(soc.length?Math.round(nOk/soc.length*100):0)+'%';
+  $('ts-leg').innerHTML=`<span class="pchip ok">Pagó ${nOk}</span><span class="pchip rev">Revisar ${nRev}</span><span class="pchip debe">Debe ${nDebe}</span>`;
+  const ord={revisar:0,undefined:1,ok:2};
+  $('ts-list').innerHTML=soc.map(p=>({p,x:pagoDe(p.id,m)})).sort((a,b)=>ord[a.x?.estado]-ord[b.x?.estado]||a.p.name.localeCompare(b.p.name,'es')).map(({p,x})=>{
+    const st=x?.estado==='ok'?'<span class="pchip ok">Pagó</span>':x?.estado==='revisar'?'<span class="pchip rev">Revisar</span>':'<span class="pchip debe">Debe</span>';
+    const ver=x?.foto?`<button type="button" class="btn small" data-tsver="${x.id}">Ver comprobante</button>`:'';
+    const acts=!x?`<button type="button" class="btn small" data-tsup="${p.id}">Subir comprobante</button><button type="button" class="btn small" data-tscash="${p.id}">Pagó en efectivo</button>`
+      :x.estado==='revisar'?`${ver}<button type="button" class="btn small primary" data-tsok="${x.id}">Confirmar</button><button type="button" class="btn small danger" data-tsno="${x.id}">Rechazar</button>`
+      :`${ver}<button type="button" class="btn small" data-tsundo="${x.id}">Deshacer</button>`;
+    return `<div class="tsrow"><div class="who">${avatar(p,'')}<span><b>${esc(p.nick||p.name)}</b>${x?`<span class="sub2">${x.estado==='ok'?(x.foto?'Transferencia':'Efectivo')+(x.por?' · confirmó '+esc(x.por):''):'Subió el comprobante'}</span>`:''}</span></div>${st}<div class="acts">${acts}</div></div>`}).join('')||'<p class="empty">No hay socios cargados en el plantel.</p>';
+  // atajos de gastos fijos
+  $('ts-quick').innerHTML=[['Liga',C.liga],['DT',C.dt],['Comisión',C.comision]].filter(([,v])=>v>0).map(([c,v])=>{const ya=mv.some(x=>x.tipo==='gasto'&&x.cat===c);return `<button type="button" class="chip" data-tsfix="${c}"${ya?' disabled':''}>${ya?'✓ ':'+ '}${c} ${plata(v)}</button>`}).join('');
+  if(!typing){const cs=$('ts-cat'),cv=cs.value;cs.innerHTML=TS_CATS[$('ts-tipo').value].map(c=>`<option>${c}</option>`).join('');if(TS_CATS[$('ts-tipo').value].includes(cv))cs.value=cv;
+    const fe=$('ts-fecha');if(!fe.value||fe.value.slice(0,7)!==m){const t=new Date();fe.value=ym(t)===m?`${m}-${String(t.getDate()).padStart(2,'0')}`:`${m}-01`}}
+  $('ts-movs').innerHTML=mv.map(x=>`<div class="tsrow"><div class="who"><span><b>${esc(x.cat)}${x.conc?' · '+esc(x.conc):''}</b><span class="sub2">${fdate(x.fecha)}${x.tipo==='ingreso'?' · ingreso':''}</span></span></div><span class="amt ${x.tipo==='gasto'?'out':'in'}">${x.tipo==='gasto'?'−':'+'}${plata(x.monto)}</span><div class="acts">${x.foto?`<button type="button" class="btn small" data-tsverm="${x.id}">Ver comprobante</button>`:''}<button type="button" class="btn small danger" data-tsdelm="${x.id}">Borrar</button></div></div>`).join('')||'<p class="empty">Todavía no hay gastos cargados este mes.</p>';
+  const esper=C.cuota*soc.length,fijos=C.liga+C.dt+C.comision,cobr=okM.reduce((a,x)=>a+x.monto,0),quedaE=esper-fijos;
+  $('ts-pres').innerHTML=`<div class="pres"><div class="kv"><span>Si pagan los ${soc.length} socios</span><b>${plata(esper)}</b></div><div class="kv"><span>Gastos fijos (liga, DT y comisión)</span><b>${plata(fijos)}</b></div><div class="kv"><span>Quedaría por mes</span><b class="${quedaE<0?'neg':'pos'}">${quedaE<0?'−':''}${plata(Math.abs(quedaE))}</b></div><div class="kv"><span>Cobrado hasta ahora</span><b>${plata(cobr)}</b></div><div class="kv"><span>Falta cobrar</span><b>${plata(Math.max(0,esper-cobr))}</b></div></div>`;
+  if(!typing){$('tc-cuota').value=C.cuota;$('tc-liga').value=C.liga;$('tc-dt').value=C.dt;$('tc-com').value=C.comision;$('tc-alias').value=C.alias;$('tc-ini').value=C.inicio}
+  $('ts-wipe').innerHTML=tsWipe?`<span class="btns"><button type="button" class="btn small danger" id="ts-wipe-yes">Sí, borrar todo</button><button type="button" class="btn small" id="ts-wipe-no">Cancelar</button></span><span class="sub2">Se borran ${TS.pagos.length} pago${TS.pagos.length===1?'':'s'} y ${TS.movs.length} gasto${TS.movs.length===1?'':'s'}, también en Supabase. No se puede deshacer. Los montos quedan.</span>`:`<button type="button" class="btn small danger" id="ts-wipe-go">Borrar datos de prueba</button>`;
+}
+const tsQuien=()=>'Garo';
+$('ts-prev').onclick=()=>{tsMes=mesAdd(tsMes,-1);renderTeso()};
+$('ts-next').onclick=()=>{tsMes=mesAdd(tsMes,1);renderTeso()};
+$('ts-tipo').onchange=()=>{$('ts-cat').innerHTML=TS_CATS[$('ts-tipo').value].map(c=>`<option>${c}</option>`).join('')};
+$('ts-file').onchange=e=>{const f=e.target.files[0],pid=tsUpFor;e.target.value='';if(!f||!pid)return;
+  shrink(f,foto=>{const x={id:tsId('c'),pid,mes:tsMes,monto:TS.cfg.cuota,estado:'revisar',foto,nota:'',ts:Date.now(),por:''};TS.pagos.push(x);tsPushP(x);renderTeso()})};
+$('teso-app').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;const d=t.dataset;
+  if(d.tsup){tsUpFor=d.tsup;$('ts-file').click()}
+  else if(d.tscash){const x={id:tsId('c'),pid:d.tscash,mes:tsMes,monto:TS.cfg.cuota,estado:'ok',foto:'',nota:'efectivo',ts:Date.now(),por:tsQuien()};TS.pagos.push(x);tsPushP(x)}
+  else if(d.tsok){const x=TS.pagos.find(y=>y.id===d.tsok);if(x){x.estado='ok';x.por=tsQuien();tsPushP(x)}}
+  else if(d.tsno||d.tsundo){const id=d.tsno||d.tsundo;TS.pagos=TS.pagos.filter(y=>y.id!==id);tsDelP(id)}
+  else if(d.tsver||d.tsverm){const x=d.tsver?TS.pagos.find(y=>y.id===d.tsver):TS.movs.find(y=>y.id===d.tsverm);if(x&&x.foto){lb.querySelector('img').src=x.foto;lb.querySelector('img').alt='Comprobante';lb.setAttribute('aria-label','Comprobante');lb.hidden=false}return}
+  else if(d.tsdelm){TS.movs=TS.movs.filter(y=>y.id!==d.tsdelm);tsDelV(d.tsdelm)}
+  else if(d.tsfix){const v={Liga:TS.cfg.liga,DT:TS.cfg.dt,'Comisión':TS.cfg.comision}[d.tsfix];const t0=new Date();const x={id:tsId('g'),fecha:ym(t0)===tsMes?`${tsMes}-${String(t0.getDate()).padStart(2,'0')}`:`${tsMes}-01`,tipo:'gasto',cat:d.tsfix,conc:'',monto:v,foto:''};TS.movs.push(x);tsPushV(x)}
+  else if(t.id==='ts-copy'){navigator.clipboard?.writeText(TS.cfg.alias).then(()=>{t.textContent='Copiado'},()=>{});return}
+  else if(t.id==='ts-wipe-go'){tsWipe=true}
+  else if(t.id==='ts-wipe-no'){tsWipe=false}
+  else if(t.id==='ts-wipe-yes'){const ps=TS.pagos.map(x=>x.id),vs=TS.movs.map(x=>x.id);TS.pagos=[];TS.movs=[];tsWipe=false;tsSave();
+    if(sb){if(ps.length)sb.from('teso_pagos').delete().in('id',ps).then(({error})=>error&&tsFail(error.message));if(vs.length)sb.from('teso_movs').delete().in('id',vs).then(({error})=>error&&tsFail(error.message))}}
+  else return;
+  renderTeso()});
+$('ts-mform').onsubmit=e=>{e.preventDefault();const monto=parseInt($('ts-monto').value,10),fecha=$('ts-fecha').value;
+  const bad=!(monto>0)?'Poné el monto.':!fecha?'Poné la fecha.':'';$('ts-merr').hidden=!bad;$('ts-merr').textContent=bad;if(bad)return;
+  const add=foto=>{const x={id:tsId('g'),fecha,tipo:$('ts-tipo').value,cat:$('ts-cat').value,conc:$('ts-conc').value.trim(),monto,foto:foto||''};TS.movs.push(x);tsPushV(x);
+    $('ts-conc').value='';$('ts-monto').value='';$('ts-mfoto').value='';if(fecha.slice(0,7)!==tsMes)tsMes=fecha.slice(0,7);document.activeElement.blur();renderTeso()};
+  const f=$('ts-mfoto').files[0];if(f)shrink(f,add);else add('')};
+$('ts-cfg').onsubmit=e=>{e.preventDefault();const n=id=>Math.max(0,parseInt($(id).value,10)||0);
+  TS.cfg={cuota:n('tc-cuota'),liga:n('tc-liga'),dt:n('tc-dt'),comision:n('tc-com'),alias:$('tc-alias').value.trim(),inicio:$('tc-ini').value};
+  tsPushC();document.activeElement.blur();$('tc-ok').textContent='Guardado';setTimeout(()=>$('tc-ok').textContent='',2500);renderTeso()};
 /* ---------- modo admin: solo Garo carga y edita partidos ---------- */
 // Es un candado de la app, no una seguridad real: alcanza para que nadie cargue partidos por error.
 const ADMIN_HASH='83e8822b33be4a6c7cb88716a92d38fd481b79f991ca5d5f8e6fdf908c3c1a9e';
@@ -1492,13 +1657,14 @@ function renderAdmin(){
     ?`<span class="sub2">Modo admin activo: podés cargar y editar partidos.</span><button type="button" class="linkbtn" id="adm-out">Salir</button>`
     :(adminOpen?`<form id="adm-form" class="admform"><label for="adm-pin">PIN de admin<input id="adm-pin" type="password" inputmode="numeric" autocomplete="off" maxlength="12"></label><button class="btn small primary" type="submit">Entrar</button><button class="btn small" type="button" id="adm-cancel">Cancelar</button>${adminErr?`<p class="err" style="margin:0;width:100%">${esc(adminErr)}</p>`:''}</form>`
       :`<button type="button" class="linkbtn" id="adm-in">Acceso admin para cargar partidos</button>`);
+  renderTeso();
   const g=id=>document.getElementById(id);
   if(g('adm-in'))g('adm-in').onclick=()=>{adminOpen=true;adminErr='';renderAdmin();g('adm-pin').focus()};
   if(g('adm-cancel'))g('adm-cancel').onclick=()=>{adminOpen=false;renderAdmin()};
   if(g('adm-out'))g('adm-out').onclick=()=>{try{localStorage.removeItem(KEY+'-admin');localStorage.removeItem(KEY+'-apin')}catch(_){};CONT={};mReset();renderAdmin()};
   if(g('adm-form'))g('adm-form').onsubmit=async ev=>{ev.preventDefault();
     const ok=(await sha('martona-admin:'+g('adm-pin').value.trim()))===ADMIN_HASH;
-    if(ok){try{localStorage.setItem(KEY+'-admin','1');localStorage.setItem(KEY+'-apin',g('adm-pin').value.trim())}catch(_){};loadContacts();adminOpen=false;adminErr=''}else adminErr='PIN incorrecto.';
+    if(ok){try{localStorage.setItem(KEY+'-admin','1');localStorage.setItem(KEY+'-apin',g('adm-pin').value.trim())}catch(_){};loadContacts();pullTS();adminOpen=false;adminErr=''}else adminErr='PIN incorrecto.';
     renderAdmin()};
 }
 
@@ -1525,7 +1691,7 @@ function contactRows(id,row){
   const wa=c.tel?c.tel.replace(/\D/g,''):'';
   return row('Email',c.email?`<span class="sel">${esc(c.email)}</span>`:'Sin cargar')+row('Teléfono',c.tel?`<span class="sel">${esc(c.tel)}</span>${wa?` · <a href="https://wa.me/${wa.startsWith('54')?wa:'549'+wa.replace(/^0/,'')}" target="_blank" rel="noopener">WhatsApp</a>`:''}`:'Sin cargar');
 }
-function render(){hideTip();renderPartidos();renderQ();renderCamisetas();renderTally();renderTemas();const C=counts();renderCancha(C);renderTabla(C);renderPlantel()}
+function render(){hideTip();renderPartidos();renderQ();renderCamisetas();renderTally();renderTemas();if(typeof renderTeso==='function')renderTeso();const C=counts();renderCancha(C);renderTabla(C);renderPlantel()}
 let t0='partidos';try{t0=sessionStorage.getItem(KEY+'-tab')||'partidos'}catch(e){}
-prev();tReset();mReset();loadContacts();if(!['cancha','partidos','plantel','temas','camisetas','tesoreria','instalar'].includes(t0))t0='partidos';showTab(t0);pull();pullT2();pullM();listen();
+prev();tReset();mReset();loadContacts();if(!['cancha','partidos','plantel','temas','camisetas','tesoreria','instalar'].includes(t0))t0='partidos';showTab(t0);pull();pullT2();pullM();pullTS();listen();
 </script>
