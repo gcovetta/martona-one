@@ -159,8 +159,7 @@ td.names .a{color:var(--muted)}
 .tabs{display:flex!important;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
 .tabs::-webkit-scrollbar{display:none}
 .tabs button{flex:1 0 auto;font-size:.9rem;padding:10px 12px;letter-spacing:.03em;white-space:nowrap}
-.kits{display:grid;grid-template-columns:1fr;gap:14px}
-@media (min-width:520px){.kits{grid-template-columns:1fr 1fr}}
+.kits{display:grid;grid-template-columns:1fr;gap:18px}
 .kit img{height:auto}
 .kit{margin:0;display:flex;flex-direction:column;gap:6px;min-width:0}
 .kit img{width:100%;border-radius:10px;display:block;background:#123220}
@@ -467,8 +466,10 @@ input:disabled{cursor:not-allowed}
       <div class="panel">
         <h2>Indumentaria</h2>
         <div class="kits">
-          <figure class="kit"><a href="kits/kit-titular.webp" target="_blank" rel="noopener"><img alt="Equipo titular de Martona United: camiseta crema con banda verde y amarilla, short verde y medias crema, de frente y de espalda" src="kits/kit-titular.webp" loading="lazy" width="640" height="960"></a><figcaption>Titular<span>Crema · short verde</span></figcaption></figure>
-          <figure class="kit"><a href="kits/kit-suplente.webp" target="_blank" rel="noopener"><img alt="Equipo suplente de Martona United: camiseta verde con banda crema y amarilla, short crema y medias verdes, de frente y de espalda" src="kits/kit-suplente.webp" loading="lazy" width="640" height="960"></a><figcaption>Suplente<span>Verde · short crema</span></figcaption></figure>
+          <figure class="kit"><a href="kits/kit-titular.webp" target="_blank" rel="noopener"><img alt="Equipo titular de Martona United: camiseta blanca con franja verde y amarilla y short verde, de frente, de perfil y de espalda" src="kits/kit-titular.webp" loading="lazy" width="1600" height="667"></a><figcaption>Titular<span>Blanca · verde y amarillo</span></figcaption></figure>
+          <figure class="kit"><a href="kits/kit-suplente.webp" target="_blank" rel="noopener"><img alt="Equipo suplente de Martona United: camiseta verde petróleo con franja crema y amarilla y short crudo, de frente, de perfil y de espalda" src="kits/kit-suplente.webp" loading="lazy" width="1600" height="667"></a><figcaption>Suplente<span>Verde petróleo · short crudo</span></figcaption></figure>
+          <figure class="kit"><a href="kits/kit-arquero.webp" target="_blank" rel="noopener"><img alt="Conjunto de arquero de Martona United, violeta, de frente, de perfil y de espalda" src="kits/kit-arquero.webp" loading="lazy" width="1600" height="895"></a><figcaption>Arquero<span>Violeta</span></figcaption></figure>
+          <figure class="kit"><a href="kits/kit-cuerpo-tecnico.webp" target="_blank" rel="noopener"><img alt="Remera amarilla del cuerpo técnico de Martona United, de frente y de espalda con la leyenda Cuerpo Técnico" src="kits/kit-cuerpo-tecnico.webp" loading="lazy" width="1600" height="902"></a><figcaption>Cuerpo técnico<span>Remera amarilla</span></figcaption></figure>
         </div>
       </div>
       <div class="panel">
@@ -1168,7 +1169,7 @@ document.addEventListener('mouseover',e=>{const f=e.target.closest('.face');if(f
 document.addEventListener('focusin',e=>{const f=e.target.closest('.face');if(f)showTip(f);else hideTip()});
 document.addEventListener('scroll',hideTip,true);
 /* ---------- app instalable y versiones ---------- */
-const APP_VERSION='1.3.1';
+const APP_VERSION='1.3.2';
 (function(){
   const w=document.querySelector('.wrap');const v=document.createElement('p');v.className='appver';v.textContent='Martona United · versión '+APP_VERSION;w.appendChild(v);
   const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
