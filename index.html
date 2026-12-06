@@ -363,6 +363,10 @@ input:disabled{cursor:not-allowed}
 .sponsor img[src$="np.webp"]{max-height:36px}
 @media (max-width:559px){.sponsor:last-child{grid-column:1/-1}}
 @media (min-width:560px){.sponsor:last-child{grid-column:span 2}}
+.adminbox{display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap;text-align:center}
+.admform{display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap;justify-content:center;width:100%}
+.admform label{flex:1;min-width:150px}
+.match.ro{cursor:default;pointer-events:none}
 </style>
 
 <div class="wrap">
@@ -466,7 +470,8 @@ input:disabled{cursor:not-allowed}
         </ul>
         <p class="sub2" style="margin:0">Gracias a los que bancan a Martona United.</p>
       </div>
-      <form class="panel" id="mform" autocomplete="off">
+      <div class="adminbox" id="adminbox"></div>
+      <form class="panel" id="mform" autocomplete="off" hidden>
         <h2 id="mformTitle">Cargar partido</h2>
         <div class="row2">
           <label for="m-date">Fecha<input id="m-date" type="date" required></label>
@@ -1297,7 +1302,7 @@ document.addEventListener('mouseover',e=>{const f=e.target.closest('.face');if(f
 document.addEventListener('focusin',e=>{const f=e.target.closest('.face');if(f)showTip(f);else hideTip()});
 document.addEventListener('scroll',hideTip,true);
 /* ---------- app instalable y versiones ---------- */
-const APP_VERSION='1.4.3';
+const APP_VERSION='1.4.4';
 (function(){
   const w=document.querySelector('.wrap');const v=document.createElement('p');v.className='appver';v.textContent='Martona United · versión '+APP_VERSION;w.appendChild(v);
   const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
@@ -1346,6 +1351,7 @@ const played=m=>m.gf!==''&&m.gc!==''&&m.gf!=null&&m.gc!=null;
 const resOf=m=>!played(m)?'':m.gf>m.gc?'G':m.gf<m.gc?'P':'E';
 const fdate=d=>{const [y,mo,da]=d.split('-').map(Number);return new Date(y,mo-1,da).toLocaleDateString('es-AR',{weekday:'short',day:'numeric',month:'short'})};
 function renderPartidos(){
+  setTimeout(renderAdmin,0);
   const list=[...M].sort((a,b)=>b.date.localeCompare(a.date));
   const pj=list.filter(played),g=pj.filter(m=>resOf(m)==='G').length,e=pj.filter(m=>resOf(m)==='E').length,p=pj.filter(m=>resOf(m)==='P').length;
   const gf=pj.reduce((a,m)=>a+ +m.gf,0),gc=pj.reduce((a,m)=>a+ +m.gc,0);
@@ -1397,7 +1403,29 @@ $('mform').onsubmit=e=>{e.preventDefault();
   let m;if(mEditing){m=M.find(x=>x.id===mEditing);Object.assign(m,{date,type,rival,gf,gc,place,note,logo:mLogo,photo:mPhoto})}
   else{m={id:'m'+Date.now().toString(36),date,type,rival,gf,gc,place,note,logo:mLogo,photo:mPhoto};M.push(m)}
   pushM(m);mReset();renderPartidos()};
-document.addEventListener('click',e=>{const b=e.target.closest('[data-mid]');if(b)mEdit(b.dataset.mid)});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-mid]');if(b&&isAdmin())mEdit(b.dataset.mid)});
+/* ---------- modo admin: solo Garo carga y edita partidos ---------- */
+// Es un candado de la app, no una seguridad real: alcanza para que nadie cargue partidos por error.
+const ADMIN_HASH='83e8822b33be4a6c7cb88716a92d38fd481b79f991ca5d5f8e6fdf908c3c1a9e';
+const isAdmin=()=>{try{return localStorage.getItem(KEY+'-admin')==='1'}catch(e){return false}};
+let adminOpen=false,adminErr='';
+async function sha(t){const d=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));return [...new Uint8Array(d)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+function renderAdmin(){
+  const on=isAdmin();$('mform').hidden=!on;
+  document.querySelectorAll('.match').forEach(m=>{m.classList.toggle('ro',!on);m.tabIndex=on?0:-1;if(on)m.removeAttribute('aria-disabled');else m.setAttribute('aria-disabled','true')});
+  $('adminbox').innerHTML=on
+    ?`<span class="sub2">Modo admin activo: podés cargar y editar partidos.</span><button type="button" class="linkbtn" id="adm-out">Salir</button>`
+    :(adminOpen?`<form id="adm-form" class="admform"><label for="adm-pin">PIN de admin<input id="adm-pin" type="password" inputmode="numeric" autocomplete="off" maxlength="12"></label><button class="btn small primary" type="submit">Entrar</button><button class="btn small" type="button" id="adm-cancel">Cancelar</button>${adminErr?`<p class="err" style="margin:0;width:100%">${esc(adminErr)}</p>`:''}</form>`
+      :`<button type="button" class="linkbtn" id="adm-in">Acceso admin para cargar partidos</button>`);
+  const g=id=>document.getElementById(id);
+  if(g('adm-in'))g('adm-in').onclick=()=>{adminOpen=true;adminErr='';renderAdmin();g('adm-pin').focus()};
+  if(g('adm-cancel'))g('adm-cancel').onclick=()=>{adminOpen=false;renderAdmin()};
+  if(g('adm-out'))g('adm-out').onclick=()=>{try{localStorage.removeItem(KEY+'-admin')}catch(_){};mReset();renderAdmin()};
+  if(g('adm-form'))g('adm-form').onsubmit=async ev=>{ev.preventDefault();
+    const ok=(await sha('martona-admin:'+g('adm-pin').value.trim()))===ADMIN_HASH;
+    if(ok){try{localStorage.setItem(KEY+'-admin','1')}catch(_){};adminOpen=false;adminErr=''}else adminErr='PIN incorrecto.';
+    renderAdmin()};
+}
 
 function render(){hideTip();renderPartidos();renderQ();renderCamisetas();renderTally();renderTemas();const C=counts();renderCancha(C);renderTabla(C);renderPlantel()}
 let t0='partidos';try{t0=sessionStorage.getItem(KEY+'-tab')||'partidos'}catch(e){}
