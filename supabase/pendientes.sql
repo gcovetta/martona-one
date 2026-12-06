@@ -102,9 +102,10 @@ create policy "crear"  on public.partidos for insert to anon with check (true);
 create policy "editar" on public.partidos for update to anon using (true) with check (true);
 create policy "borrar" on public.partidos for delete to anon using (true);
 
-insert into public.partidos (id, fecha, tipo, rival, goles_favor, goles_contra, foto)
-values ('m1', '2026-12-05', 'Amistoso', 'Martona Selección', 0, 2, 'fotos/partido-2026-12-05.webp')
-on conflict (id) do update set foto = coalesce(public.partidos.foto, excluded.foto);
+insert into public.partidos (id, fecha, tipo, rival, goles_favor, goles_contra, foto, logo_rival)
+values ('m1', '2026-12-05', 'Amistoso', 'Martona Selección', 0, 2, 'fotos/partido-2026-12-05.webp', 'logos/la-martona.webp')
+on conflict (id) do update set foto = coalesce(public.partidos.foto, excluded.foto),
+                               logo_rival = coalesce(public.partidos.logo_rival, excluded.logo_rival);
 
 -- 6) Cambios en vivo para temas y partidos
 do $$ begin alter publication supabase_realtime add table public.tareas;   exception when duplicate_object then null; end $$;

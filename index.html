@@ -1183,7 +1183,7 @@ document.addEventListener('mouseover',e=>{const f=e.target.closest('.face');if(f
 document.addEventListener('focusin',e=>{const f=e.target.closest('.face');if(f)showTip(f);else hideTip()});
 document.addEventListener('scroll',hideTip,true);
 /* ---------- app instalable y versiones ---------- */
-const APP_VERSION='1.3.4';
+const APP_VERSION='1.3.5';
 (function(){
   const w=document.querySelector('.wrap');const v=document.createElement('p');v.className='appver';v.textContent='Martona United · versión '+APP_VERSION;w.appendChild(v);
   const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
@@ -1213,15 +1213,18 @@ const APP_VERSION='1.3.4';
 })();
 /* ---------- partidos ---------- */
 const MKEY=KEY+'-partidos';
-const M_SEED=[{id:'m1',date:'2026-12-05',type:'Amistoso',rival:'Martona Selección',gf:0,gc:2,place:'',note:'',photo:'fotos/partido-2026-12-05.webp'}];
+const M_SEED=[{id:'m1',date:'2026-12-05',type:'Amistoso',rival:'Martona Selección',gf:0,gc:2,place:'',note:'',photo:'fotos/partido-2026-12-05.webp',logo:'logos/la-martona.webp'}];
 let M=M_SEED.slice();try{const v=localStorage.getItem(MKEY);if(v)M=JSON.parse(v)}catch(e){}
+// completa foto y escudo del amistoso del 5/12 si una copia vieja no los tiene
+function patchSeed(){M.forEach(m=>{const s0=M_SEED.find(x=>x.id===m.id);if(s0){if(!m.photo)m.photo=s0.photo;if(!m.logo)m.logo=s0.logo}})}
+patchSeed();
 function saveM(){try{localStorage.setItem(MKEY,JSON.stringify(M))}catch(e){}}
 const mFrom=r=>({photo:r.foto||'',logo:r.logo_rival||'',id:r.id,date:r.fecha,type:r.tipo||'Amistoso',rival:r.rival,gf:r.goles_favor??'',gc:r.goles_contra??'',place:r.lugar||'',note:r.notas||''});
 const mTo=m=>({id:m.id,fecha:m.date,tipo:m.type,rival:m.rival,goles_favor:m.gf===''?null:m.gf,goles_contra:m.gc===''?null:m.gc,lugar:m.place||null,notas:m.note||null,logo_rival:m.logo||null,foto:m.photo||null});
 let mErr='';
 async function pullM(){if(!sb)return;const {data,error}=await sb.from('partidos').select('*').order('fecha',{ascending:false});
   if(error){mErr='Falta crear la tabla de partidos en Supabase. Mientras tanto se guardan solo en este teléfono.';renderPartidos();return}
-  mErr='';M=data.map(mFrom);saveM();renderPartidos()}
+  mErr='';M=data.map(mFrom);patchSeed();saveM();renderPartidos()}
 async function pushM(m){saveM();if(!sb)return;let {error}=await sb.from('partidos').upsert(mTo(m));
   if(error&&/logo_rival|foto/.test(error.message)){const row=mTo(m);delete row.logo_rival;delete row.foto;({error}=await sb.from('partidos').upsert(row))}if(error){mErr='No se pudo guardar en línea: '+error.message;renderPartidos()}}
 async function delM(id){saveM();if(!sb)return;await sb.from('partidos').delete().eq('id',id)}
