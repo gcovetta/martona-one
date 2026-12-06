@@ -356,6 +356,13 @@ input:disabled{cursor:not-allowed}
 .kv{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:8px 0;border-top:1px solid var(--line);font-size:.95rem}
 .kv span{color:var(--muted)}.kv b{text-align:right}.kv .tbd{color:var(--alt)}
 .alert{background:rgba(247,168,35,.14);border:1px solid var(--alt);border-radius:10px;padding:10px 12px;font-size:.92rem}
+.sponsors{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+@media (min-width:560px){.sponsors{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.sponsor{height:88px;box-sizing:border-box;border-radius:12px;background:var(--surface2);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;padding:12px;overflow:hidden}
+.sponsor img{display:block;max-width:100%;max-height:62px;width:auto;height:auto;object-fit:contain}
+.sponsor img[src$="np.webp"]{max-height:36px}
+@media (max-width:559px){.sponsor:last-child{grid-column:1/-1}}
+@media (min-width:560px){.sponsor:last-child{grid-column:span 2}}
 </style>
 
 <div class="wrap">
@@ -445,6 +452,19 @@ input:disabled{cursor:not-allowed}
       <div class="panel">
         <h2>Partidos</h2>
         <div class="mlist" id="m-list"></div>
+      </div>
+      <div class="panel">
+        <h2>Sponsors</h2>
+        <ul class="sponsors">
+          <li class="sponsor"><img src="sponsors/theone.webp" alt="The One" loading="lazy"></li>
+          <li class="sponsor"><img src="sponsors/sp.webp" alt="Studio P" loading="lazy"></li>
+          <li class="sponsor"><img src="sponsors/nuevorumbo.webp" alt="Nuevo Rumbo" loading="lazy"></li>
+          <li class="sponsor"><img src="sponsors/miacargo.webp" alt="MiaCargo" loading="lazy"></li>
+          <li class="sponsor"><img src="sponsors/drmaya.webp" alt="Centro Veterinario Dr. Maya" loading="lazy"></li>
+          <li class="sponsor"><img src="sponsors/factumplast.webp" alt="Factumplast" loading="lazy"></li>
+          <li class="sponsor"><img src="sponsors/np.webp" alt="NP" loading="lazy"></li>
+        </ul>
+        <p class="sub2" style="margin:0">Gracias a los que bancan a Martona United.</p>
       </div>
       <form class="panel" id="mform" autocomplete="off">
         <h2 id="mformTitle">Cargar partido</h2>
@@ -1276,7 +1296,7 @@ document.addEventListener('mouseover',e=>{const f=e.target.closest('.face');if(f
 document.addEventListener('focusin',e=>{const f=e.target.closest('.face');if(f)showTip(f);else hideTip()});
 document.addEventListener('scroll',hideTip,true);
 /* ---------- app instalable y versiones ---------- */
-const APP_VERSION='1.4.1';
+const APP_VERSION='1.4.2';
 (function(){
   const w=document.querySelector('.wrap');const v=document.createElement('p');v.className='appver';v.textContent='Martona United · versión '+APP_VERSION;w.appendChild(v);
   const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
