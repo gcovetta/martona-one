@@ -405,6 +405,10 @@ input:disabled{cursor:not-allowed}
 .tsalias{display:flex;align-items:center;gap:8px;font-size:.9rem}
 .tsh3{margin:10px 0 0;font:800 .8rem var(--display);letter-spacing:.08em;text-transform:uppercase;color:var(--gold)}.tsh3:first-child{margin-top:0}
 .tbdx{font-size:.75rem;color:var(--alt);font-weight:700}
+.tsgrp{display:flex;flex-direction:column;margin-top:6px}.tsgrp .tsh3{margin:8px 0 4px;display:flex;align-items:center;gap:8px}
+.tsh3.g-debe{color:#ff8a7a}.tsh3.g-rev{color:var(--alt)}.tsh3.g-ok{color:var(--ok)}
+.tscount{font:800 .8rem var(--display);min-width:24px;height:22px;padding:0 7px;border-radius:99px;border:1.5px solid currentColor;display:inline-grid;place-items:center}
+.tsgrp>.empty{padding:6px 0 10px;border-top:1px solid var(--line)}
 </style>
 
 <div class="wrap">
@@ -1449,7 +1453,7 @@ document.addEventListener('mouseover',e=>{const f=e.target.closest('.face');if(f
 document.addEventListener('focusin',e=>{const f=e.target.closest('.face');if(f)showTip(f);else hideTip()});
 document.addEventListener('scroll',hideTip,true);
 /* ---------- app instalable y versiones ---------- */
-const APP_VERSION='1.6.3';
+const APP_VERSION='1.6.4';
 (function(){
   const w=document.querySelector('.wrap');const v=document.createElement('p');v.className='appver';v.textContent='Martona United · versión '+APP_VERSION;w.appendChild(v);
   const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
@@ -1606,14 +1610,16 @@ function renderTeso(){
   $('ts-cuota-n').innerHTML=`<b class="gold">${nOk}</b> de ${soc.length} pagaron`;
   $('ts-bar').firstElementChild.style.width=(soc.length?Math.round(nOk/soc.length*100):0)+'%';
   $('ts-leg').innerHTML=`<span class="pchip ok">Pagó ${nOk}</span><span class="pchip rev">Revisar ${nRev}</span><span class="pchip debe">Debe ${nDebe}</span>`;
-  const ord={revisar:0,undefined:1,ok:2};
-  $('ts-list').innerHTML=soc.map(p=>({p,x:pagoDe(p.id,m)})).sort((a,b)=>ord[a.x?.estado]-ord[b.x?.estado]||a.p.name.localeCompare(b.p.name,'es')).map(({p,x})=>{
+  const rowTs=({p,x})=>{
     const st=x?.estado==='ok'?'<span class="pchip ok">Pagó</span>':x?.estado==='revisar'?'<span class="pchip rev">Revisar</span>':'<span class="pchip debe">Debe</span>';
     const ver=x?.foto?`<button type="button" class="btn small" data-tsver="${x.id}">Ver comprobante</button>`:'';
     const acts=!x?`<button type="button" class="btn small" data-tsup="${p.id}">Subir comprobante</button><button type="button" class="btn small" data-tscash="${p.id}">Pagó en efectivo</button>`
       :x.estado==='revisar'?`${ver}<button type="button" class="btn small primary" data-tsok="${x.id}">Confirmar</button><button type="button" class="btn small danger" data-tsno="${x.id}">Rechazar</button>`
       :`${ver}<button type="button" class="btn small" data-tsundo="${x.id}">Deshacer</button>`;
-    return `<div class="tsrow"><div class="who">${avatar(p,'')}<span><b>${esc(p.nick||p.name)}${p.guest?' <span class="tag">Invitado</span>':''}</b>${x?`<span class="sub2">${x.estado==='ok'?(x.foto?'Transferencia':'Efectivo')+(x.por?' · confirmó '+esc(x.por):''):'Subió el comprobante'}</span>`:''}</span></div>${st}<div class="acts">${acts}</div></div>`}).join('')||'<p class="empty">No hay jugadores cargados en el plantel.</p>';
+    return `<div class="tsrow"><div class="who">${avatar(p,'')}<span><b>${esc(p.nick||p.name)}${p.guest?' <span class="tag">Invitado</span>':''}</b>${x?`<span class="sub2">${x.estado==='ok'?(x.foto?'Transferencia':'Efectivo')+(x.por?' · confirmó '+esc(x.por):''):'Subió el comprobante'}</span>`:''}</span></div>${st}<div class="acts">${acts}</div></div>`};
+  const grp=(t,cls,arr,empty)=>`<div class="tsgrp"><h3 class="tsh3 ${cls}">${t} <span class="tscount">${arr.length}</span></h3>${arr.map(rowTs).join('')||`<p class="empty">${empty}</p>`}</div>`;
+  const all=soc.map(p=>({p,x:pagoDe(p.id,m)})).sort((a,b)=>a.p.name.localeCompare(b.p.name,'es'));
+  $('ts-list').innerHTML=soc.length?grp('Todavía no pagaron','g-debe',all.filter(o=>!o.x),'¡Pagaron todos!')+grp('Pagaron · falta confirmar','g-rev',all.filter(o=>o.x?.estado==='revisar'),'No hay comprobantes para revisar.')+grp('Confirmados','g-ok',all.filter(o=>o.x?.estado==='ok'),'Todavía no hay pagos confirmados.'):'<p class="empty">No hay jugadores cargados en el plantel.</p>';
   // atajos de gastos fijos
   const ligaN=TS.movs.filter(x=>x.tipo==='gasto'&&x.cat==='Liga'&&x.fecha.slice(0,7)<=m).length,ligaYa=mv.some(x=>x.tipo==='gasto'&&x.cat==='Liga');
   $('ts-quick').innerHTML=[['Liga',C.liga,ligaYa?`ADUES ${ligaN}/${C.ligaCuotas}`:ligaN>=C.ligaCuotas?'ADUES pagada':`ADUES cuota ${ligaN+1}/${C.ligaCuotas}`,ligaN>=C.ligaCuotas&&!ligaYa],['DT',C.dt,C.dtTbd?'DT (a confirmar)':'DT',false],['Comisión',comision(C),`Comisión ${C.comPct}%`,false]].filter(([,v])=>v>0).map(([c,v,lbl,off])=>{const ya=mv.some(x=>x.tipo==='gasto'&&x.cat===c);return `<button type="button" class="chip" data-tsfix="${c}"${ya||off?' disabled':''}>${ya?'✓ ':off?'':'+ '}${lbl} ${plata(v)}</button>`}).join('');
