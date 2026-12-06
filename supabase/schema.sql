@@ -65,3 +65,8 @@ alter table public.jugadores add column if not exists foot text;
 
 -- Cumpleaños, guardado como 'MM-DD' (sin año)
 alter table public.jugadores add column if not exists cumple text;
+
+-- Camisetas: talle del jugador y camiseta para el hijo
+alter table public.jugadores add column if not exists talle text;
+alter table public.jugadores add column if not exists hijo boolean not null default false;
+alter table public.jugadores add column if not exists hijo_talle text;

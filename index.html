@@ -156,9 +156,9 @@ tr.grp td{background:var(--surface2);font:800 .95rem var(--display);text-transfo
 td.names .a{color:var(--muted)}
 .st{font:700 .72rem var(--display);text-transform:uppercase;letter-spacing:.05em;padding:2px 7px;border-radius:99px;white-space:nowrap}
 .st.ok{background:var(--ok);color:#06200d}.st.alt{background:var(--alt);color:#231a00}.st.bad{background:var(--bad);color:#fff}
-.tabs{grid-template-columns:repeat(var(--ntabs,5),minmax(0,1fr))!important}
-@media (max-width:440px){.tabs{gap:2px!important}.tabs button{font-size:.74rem!important;letter-spacing:0!important;padding:10px 1px!important}}
-.tabs button{font-size:.95rem;padding:10px 4px;letter-spacing:.03em}
+.tabs{display:flex!important;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.tabs::-webkit-scrollbar{display:none}
+.tabs button{flex:1 0 auto;font-size:.9rem;padding:10px 12px;letter-spacing:.03em;white-space:nowrap}
 .kits{display:grid;grid-template-columns:1fr;gap:14px}
 @media (min-width:520px){.kits{grid-template-columns:1fr 1fr}}
 .kit img{height:auto}
@@ -265,6 +265,19 @@ mark{background:var(--gold);color:#231a00;border-radius:3px;padding:0 2px}
 .inst-done{background:rgba(98,211,106,.15);border:1px solid var(--ok);border-radius:10px;padding:10px 12px;font-weight:600}
 .linkbox{display:flex;align-items:center;gap:8px;background:var(--surface2);border:1px solid var(--line);border-radius:10px;padding:6px 6px 6px 12px}
 .linkbox code{flex:1;min-width:0;overflow-wrap:anywhere;font-size:.88rem;color:var(--ink)}
+.camsum{display:flex;flex-direction:column;gap:8px}
+.camstat b{font:800 1.15rem var(--display);color:var(--gold)}
+.camlist{display:flex;flex-direction:column}
+.camrow{display:flex;flex-direction:column;gap:8px;padding:12px 0;border-top:1px solid var(--line)}
+.camrow:first-child{border-top:0}
+.camrow.isdt{background:linear-gradient(90deg,rgba(242,195,24,.08),transparent)}
+.camwho{display:flex;align-items:center;gap:10px;min-width:0}
+.camwho .av{width:34px;height:34px;font-size:.8rem;box-shadow:none}
+.camwho .av .num,.camwho .av .foot,.camwho .av .inj,.camwho .av .injw{display:none}
+.camf{display:grid;grid-template-columns:70px repeat(3,minmax(0,1fr));gap:8px}
+.camf label{font-size:.68rem}
+.camf input,.camf select{padding:8px;min-height:40px}
+.cin.dup{border-color:var(--bad);box-shadow:0 0 0 2px var(--bad)}
 </style>
 
 <div class="wrap">
@@ -278,6 +291,7 @@ mark{background:var(--gold);color:#231a00;border-radius:3px;padding:0 2px}
     <button role="tab" id="tab-tabla" aria-selected="false" data-tab="tabla">Tabla</button>
     <button role="tab" id="tab-plantel" aria-selected="false" data-tab="plantel">Plantel</button>
     <button role="tab" id="tab-temas" aria-selected="false" data-tab="temas">Temas <span class="tcount" id="tcount"></span></button>
+    <button role="tab" id="tab-camisetas" aria-selected="false" data-tab="camisetas">Camisetas</button>
     <button role="tab" id="tab-instalar" aria-selected="false" data-tab="instalar">Instalar</button>
   </div>
   <div class="tally" id="tally" aria-live="polite"></div>
@@ -379,6 +393,21 @@ mark{background:var(--gold);color:#231a00;border-radius:3px;padding:0 2px}
       <div class="panel">
         <button type="button" class="toolbar tdone-h" id="t-done-tg" aria-expanded="false"><h2>Terminados</h2><span class="sub2" id="t-done-n"></span></button>
         <div class="tasks" id="t-done" hidden></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CAMISETAS -->
+  <section id="v-camisetas" class="view" hidden>
+    <div style="display:flex;flex-direction:column;gap:16px">
+      <div class="panel">
+        <div class="toolbar"><h2>Pedido de camisetas</h2><button class="btn small" type="button" id="cam-copy">Copiar pedido</button></div>
+        <div class="camsum" id="cam-sum"></div>
+        <p class="err" id="cam-dup" hidden></p>
+      </div>
+      <div class="panel">
+        <p class="sub2" style="margin:0">Cada uno completa su número y talle. Si quiere una camiseta para su hijo, marcá <b>Hijo: Sí</b> y elegí el talle del chico. Se guarda solo al cambiar cada dato.</p>
+        <div class="camlist" id="cam-list"></div>
       </div>
     </div>
   </section>
@@ -530,9 +559,9 @@ function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 /* ---------- Supabase ---------- */
 const sb=(SUPABASE_URL&&SUPABASE_ANON_KEY&&window.supabase)?window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY):null;
 function setSync(cls,txt){const el=$('sync');if(!el)return;el.className='sync '+cls;el.textContent=txt}
-const toRow=p=>({id:p.id,name:p.name,nick:p.nick||null,foot:p.foot||null,cumple:p.bday||null,num:p.num||null,ideal:p.ideal||null,alt1:p.alt1||null,alt2:p.alt2||null,photo:p.photo||null,
+const toRow=p=>({id:p.id,name:p.name,nick:p.nick||null,foot:p.foot||null,cumple:p.bday||null,talle:p.talle||null,hijo:!!p.hijo,hijo_talle:p.hijoTalle||null,num:p.num||null,ideal:p.ideal||null,alt1:p.alt1||null,alt2:p.alt2||null,photo:p.photo||null,
   inj:!!p.inj,inj_weeks:p.injWeeks||null,inj_since:p.injSince?new Date(p.injSince).toISOString():null});
-const fromRow=r=>({id:r.id,name:r.name,nick:r.nick||'',foot:r.foot||'',bday:r.cumple||'',num:r.num||'',ideal:r.ideal||'',alt1:r.alt1||'',alt2:r.alt2||'',photo:r.photo||'',
+const fromRow=r=>({id:r.id,name:r.name,nick:r.nick||'',foot:r.foot||'',bday:r.cumple||'',talle:r.talle||'',hijo:!!r.hijo,hijoTalle:r.hijo_talle||'',num:r.num||'',ideal:r.ideal||'',alt1:r.alt1||'',alt2:r.alt2||'',photo:r.photo||'',
   inj:!!r.inj,injWeeks:r.inj_weeks||0,injSince:r.inj_since?Date.parse(r.inj_since):0});
 async function pull(){
   if(!sb){setSync('off','Guardado solo en este dispositivo');return}
@@ -543,7 +572,7 @@ async function pull(){
 async function pushPlayer(p){
   save();if(!sb)return;
   let {error}=await sb.from('jugadores').upsert(toRow(p));
-  if(error&&/nick|foot|cumple/.test(error.message)){const row=toRow(p);delete row.nick;delete row.foot;delete row.cumple;({error}=await sb.from('jugadores').upsert(row));}
+  if(error&&/nick|foot|cumple|talle|hijo/.test(error.message)){const row=toRow(p);['nick','foot','cumple','talle','hijo','hijo_talle'].forEach(k=>delete row[k]);({error}=await sb.from('jugadores').upsert(row));}
   if(error){setSync('off','No se pudo guardar en línea: '+error.message)}else setSync('on','Sincronizado con el equipo');
 }
 async function removePlayer(id){
@@ -590,7 +619,8 @@ function stat(n,need){if(!need)return n?['alt','No se usa']:['ok','—'];return 
 document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
 function showTab(t){
   document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===t));
-  ['cancha','tabla','plantel','temas','instalar'].forEach(v=>$('v-'+v).hidden=v!==t);
+  ['cancha','tabla','plantel','temas','camisetas','instalar'].forEach(v=>$('v-'+v).hidden=v!==t);
+  const tb=document.querySelector(`.tabs [data-tab="${t}"]`);if(tb)tb.scrollIntoView({block:'nearest',inline:'nearest'});
   try{sessionStorage.setItem(KEY+'-tab',t)}catch(e){}
   render();
 }
@@ -859,6 +889,54 @@ $('cmp-go').onclick=()=>{if(!$('cmp-in').value.trim()){$('cmp-in').focus();retur
 $('cmp-clear').onclick=()=>{$('cmp-in').value='';CMP=null;renderCompare()};
 document.addEventListener('click',ev=>{const b=ev.target.closest('[data-cmpadd]');if(!b||!CMP)return;
   const k=b.dataset.cmpadd;(k==='all'?CMP.missing.slice():[CMP.missing[+k]]).forEach(addFromList);render();runCompare()});
+/* ---------- camisetas: número, talle y camiseta para el hijo ---------- */
+const TALLES=['XS','S','M','L','XL','XXL','XXXL'],TALLES_HIJO=['2','4','6','8','10','12','14','16'];
+const opt=(arr,v,first)=>`<option value="">${first}</option>`+arr.map(x=>`<option value="${x}"${x===v?' selected':''}>${x}</option>`).join('');
+function camPeople(){return sorted().sort((a,b)=>(a.ideal==='DT')-(b.ideal==='DT')||a.name.localeCompare(b.name,'es'))}
+let camMsg='';
+function renderCamisetas(){
+  if($('v-camisetas').contains(document.activeElement)&&document.activeElement.tagName!=='BUTTON')return; // no pisar mientras alguien escribe
+  const list=camPeople();
+  const nums={};list.forEach(p=>{if(p.num)(nums[p.num]=nums[p.num]||[]).push(p)});
+  const dups=Object.entries(nums).filter(([,a])=>a.length>1);
+  $('cam-list').innerHTML=list.map(p=>{const dup=p.num&&nums[p.num].length>1;
+    return `<div class="camrow${p.ideal==='DT'?' isdt':''}" data-pid="${p.id}">
+      <div class="camwho">${avatar(p,'')}<span><b>${esc(p.name)}</b>${p.nick?` <span class="nick">“${esc(p.nick)}”</span>`:''}${p.ideal==='DT'?' <span class="tag">DT</span>':''}</span></div>
+      <div class="camf">
+        <label for="cn-${p.id}">N°<input id="cn-${p.id}" class="cin${dup?' dup':''}" data-k="num" type="number" min="0" max="99" inputmode="numeric" value="${esc(p.num||'')}" placeholder="—"></label>
+        <label for="ct-${p.id}">Talle<select id="ct-${p.id}" data-k="talle">${opt(TALLES,p.talle,'—')}</select></label>
+        <label for="ch-${p.id}">Hijo<select id="ch-${p.id}" data-k="hijo"><option value="0"${p.hijo?'':' selected'}>No</option><option value="1"${p.hijo?' selected':''}>Sí</option></select></label>
+        ${p.hijo?`<label for="cht-${p.id}">Talle hijo<select id="cht-${p.id}" data-k="hijoTalle">${opt(TALLES_HIJO,p.hijoTalle,'—')}</select></label>`:''}
+      </div></div>`}).join('')||'<p class="empty">Todavía no hay nadie en el plantel.</p>';
+  const withT=list.filter(p=>p.talle),hijos=list.filter(p=>p.hijo);
+  const taken=Object.keys(nums).map(Number).sort((a,b)=>a-b);
+  const count=(arr,k,order)=>order.map(t=>[t,arr.filter(p=>p[k]===t).length]).filter(([,n])=>n);
+  $('cam-sum').innerHTML=`<div class="camstat"><b>${withT.length}</b> de ${list.length} con talle · <b>${list.filter(p=>p.num).length}</b> con número · <b>${hijos.length}</b> para hijos</div>`
+    +(withT.length?`<div class="chips">${count(withT,'talle',TALLES).map(([t,n])=>`<span class="chip"><b>${n}</b> ${t}</span>`).join('')}</div>`:'')
+    +(hijos.length?`<div class="chips"><span class="sub2">Hijos:</span>${count(hijos,'hijoTalle',TALLES_HIJO).map(([t,n])=>`<span class="chip"><b>${n}</b> talle ${t}</span>`).join('')}${hijos.some(p=>!p.hijoTalle)?`<span class="chip"><b>${hijos.filter(p=>!p.hijoTalle).length}</b> sin talle</span>`:''}</div>`:'')
+    +(taken.length?`<p class="sub2" style="margin:0">Números ocupados: ${taken.join(', ')}</p>`:'')+(list.length-withT.length?`<p class="sub2" style="margin:0">Falta talle: ${list.filter(p=>!p.talle).map(p=>esc(p.nick||shortName(p.name))).join(', ')}</p>`:'');
+  $('cam-dup').hidden=!dups.length&&!camMsg;
+  $('cam-dup').textContent=camMsg?camMsg:dups.length?'Números repetidos: '+dups.map(([n,a])=>`${n} (${a.map(p=>p.nick||shortName(p.name)).join(' y ')})`).join(' · '):'';
+}
+$('cam-list').addEventListener('change',e=>{const el=e.target.closest('[data-k]');if(!el)return;
+  const p=byId(el.closest('[data-pid]').dataset.pid);if(!p)return;const k=el.dataset.k;
+  if(k==='num'){const v=parseInt(el.value,10);
+    const other=!isNaN(v)&&S.players.find(o=>o.id!==p.id&&+o.num===v);
+    if(other){el.value=p.num||'';camMsg=`El ${v} ya lo tiene ${dn(other)}. Elegí otro número.`;el.blur();renderCamisetas();return}
+    p.num=isNaN(v)?'':v}
+  else if(k==='hijo'){p.hijo=el.value==='1';if(!p.hijo)p.hijoTalle=''}
+  else p[k]=el.value;
+  camMsg='';pushPlayer(p);el.blur();render()});
+$('cam-copy').onclick=async()=>{
+  const list=camPeople();
+  const lines=['PEDIDO DE CAMISETAS · MARTONA UNITED',''];
+  list.forEach(p=>lines.push(`${p.num?'N° '+p.num:'Sin número'} · ${p.name}${p.ideal==='DT'?' (DT)':''} · Talle ${p.talle||'—'}`));
+  const hijos=list.filter(p=>p.hijo);
+  if(hijos.length){lines.push('','HIJOS');hijos.forEach(p=>lines.push(`${p.name} · Talle ${p.hijoTalle||'—'}`))}
+  const txt=lines.join('\n');
+  try{await navigator.clipboard.writeText(txt);$('cam-copy').textContent='Copiado'}catch(_){$('cam-copy').textContent='No se pudo copiar'}
+  setTimeout(()=>$('cam-copy').textContent='Copiar pedido',2000);
+};
 function renderPlantel(){
   const loaded=S.players.filter(p=>p.ideal).length;
   $('pend').textContent=loaded<S.players.length?'Tocá un nombre para cargar su posición':'';
@@ -982,7 +1060,7 @@ document.addEventListener('mouseover',e=>{const f=e.target.closest('.face');if(f
 document.addEventListener('focusin',e=>{const f=e.target.closest('.face');if(f)showTip(f);else hideTip()});
 document.addEventListener('scroll',hideTip,true);
 /* ---------- app instalable y versiones ---------- */
-const APP_VERSION='1.0.4';
+const APP_VERSION='1.1.0';
 (function(){
   const w=document.querySelector('.wrap');const v=document.createElement('p');v.className='appver';v.textContent='Martona United · versión '+APP_VERSION;w.appendChild(v);
   const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
@@ -1010,7 +1088,7 @@ const APP_VERSION='1.0.4';
     setInterval(()=>reg.update(),30*60*1000);
   }).catch(()=>{});
 })();
-function render(){hideTip();renderQ();renderTally();renderTemas();const C=counts();renderCancha(C);renderTabla(C);renderPlantel()}
+function render(){hideTip();renderQ();renderCamisetas();renderTally();renderTemas();const C=counts();renderCancha(C);renderTabla(C);renderPlantel()}
 let t0='cancha';try{t0=sessionStorage.getItem(KEY+'-tab')||'cancha'}catch(e){}
 prev();tReset();showTab(t0);pull();pullT2();listen();
 </script>
