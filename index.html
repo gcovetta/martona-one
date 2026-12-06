@@ -284,6 +284,9 @@ mark{background:var(--gold);color:#231a00;border-radius:3px;padding:0 2px}
 .camf label{font-size:.68rem}
 .camf input,.camf select{padding:8px;min-height:40px}
 .cin.dup{border-color:var(--bad);box-shadow:0 0 0 2px var(--bad)}
+.ufrow{align-items:end}
+.chk.off,label.off{opacity:.45}
+input:disabled{cursor:not-allowed}
 </style>
 
 <div class="wrap">
@@ -413,6 +416,10 @@ mark{background:var(--gold);color:#231a00;border-radius:3px;padding:0 2px}
       </div>
       <div class="panel">
         <p class="sub2" style="margin:0">Cada uno completa su número, el nombre que quiere en la espalda (apodo, apellido o lo que quiera) y su talle. Si quiere una camiseta para su hijo, marcá <b>Hijo: Sí</b> y elegí el talle del chico. Se guarda solo al cambiar cada dato.</p>
+        <div class="search"><label for="cam-q" class="sr">Filtrar camisetas</label>
+          <svg class="sico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+          <input id="cam-q" type="search" placeholder="Filtrar por jugador o número" autocomplete="off"></div>
+        <p class="sub2" id="cam-qn" style="margin:0" hidden></p>
         <div class="camlist" id="cam-list"></div>
       </div>
     </div>
@@ -462,6 +469,10 @@ mark{background:var(--gold);color:#231a00;border-radius:3px;padding:0 2px}
         <div class="row2">
           <label for="f-nick">Apodo (opcional)<input id="f-nick" maxlength="24" placeholder="Ej: el Flaco"></label>
           <label for="f-foot">Pierna hábil<select id="f-foot"><option value="">Sin definir</option><option value="D">Derecha</option><option value="I">Izquierda</option><option value="A">Ambas</option></select></label>
+        </div>
+        <div class="row2 ufrow">
+          <label for="f-uf">UF (unidad funcional)<input id="f-uf" maxlength="8" inputmode="numeric" placeholder="Ej: 296"></label>
+          <label class="chk" for="f-guest"><input type="checkbox" id="f-guest">Es invitado (no tiene UF)</label>
         </div>
         <fieldset class="bdayf"><legend>Cumpleaños (opcional)</legend>
           <div class="row2">
@@ -565,9 +576,9 @@ function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 /* ---------- Supabase ---------- */
 const sb=(SUPABASE_URL&&SUPABASE_ANON_KEY&&window.supabase)?window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY):null;
 function setSync(cls,txt){const el=$('sync');if(!el)return;el.className='sync '+cls;el.textContent=txt}
-const toRow=p=>({id:p.id,name:p.name,nick:p.nick||null,foot:p.foot||null,cumple:p.bday||null,talle:p.talle||null,dorso:p.dorso||null,hijo:!!p.hijo,hijo_talle:p.hijoTalle||null,num:p.num||null,ideal:p.ideal||null,alt1:p.alt1||null,alt2:p.alt2||null,photo:p.photo||null,
+const toRow=p=>({id:p.id,name:p.name,nick:p.nick||null,foot:p.foot||null,cumple:p.bday||null,talle:p.talle||null,dorso:p.dorso||null,uf:p.uf||null,invitado:!!p.guest,hijo:!!p.hijo,hijo_talle:p.hijoTalle||null,num:p.num||null,ideal:p.ideal||null,alt1:p.alt1||null,alt2:p.alt2||null,photo:p.photo||null,
   inj:!!p.inj,inj_weeks:p.injWeeks||null,inj_since:p.injSince?new Date(p.injSince).toISOString():null});
-const fromRow=r=>({id:r.id,name:r.name,nick:r.nick||'',foot:r.foot||'',bday:r.cumple||'',talle:r.talle||'',dorso:r.dorso||'',hijo:!!r.hijo,hijoTalle:r.hijo_talle||'',num:r.num||'',ideal:r.ideal||'',alt1:r.alt1||'',alt2:r.alt2||'',photo:r.photo||'',
+const fromRow=r=>({id:r.id,name:r.name,nick:r.nick||'',foot:r.foot||'',bday:r.cumple||'',talle:r.talle||'',dorso:r.dorso||'',uf:r.uf||'',guest:!!r.invitado,hijo:!!r.hijo,hijoTalle:r.hijo_talle||'',num:r.num||'',ideal:r.ideal||'',alt1:r.alt1||'',alt2:r.alt2||'',photo:r.photo||'',
   inj:!!r.inj,injWeeks:r.inj_weeks||0,injSince:r.inj_since?Date.parse(r.inj_since):0});
 async function pull(){
   if(!sb){setSync('off','Guardado solo en este dispositivo');return}
@@ -578,7 +589,7 @@ async function pull(){
 async function pushPlayer(p){
   save();if(!sb)return;
   let {error}=await sb.from('jugadores').upsert(toRow(p));
-  if(error&&/nick|foot|cumple|talle|hijo|dorso/.test(error.message)){const row=toRow(p);['nick','foot','cumple','talle','hijo','hijo_talle','dorso'].forEach(k=>delete row[k]);({error}=await sb.from('jugadores').upsert(row));}
+  if(error&&/nick|foot|cumple|talle|hijo|dorso|uf|invitado/.test(error.message)){const row=toRow(p);['nick','foot','cumple','talle','hijo','hijo_talle','dorso','uf','invitado'].forEach(k=>delete row[k]);({error}=await sb.from('jugadores').upsert(row));}
   if(error){setSync('off','No se pudo guardar en línea: '+error.message)}else setSync('on','Sincronizado con el equipo');
 }
 async function removePlayer(id){
@@ -644,11 +655,13 @@ syncShow();
 const opts=(first)=>`<option value="">${first}</option>`+Object.entries(POS).map(([k,v])=>`<option value="${k}">${v.n}</option>`).join('');
 $('f-ideal').innerHTML=opts('Sin definir');$('f-alt1').innerHTML=opts('—');$('f-alt2').innerHTML=opts('—');
 let editing=null, photoData='', delArmed=false;
+function syncGuest(){const g=$('f-guest').checked;$('f-uf').disabled=g;$('f-uf').closest('label').classList.toggle('off',g);if(g)$('f-uf').value=''}
+$('f-guest').onchange=syncGuest;
 function resetForm(){
   editing=null;photoData='';delArmed=false;$('form').reset();
   $('formTitle').textContent='Sumar jugador nuevo';$('f-save').textContent='Sumar al plantel';
   $('f-warn').hidden=true;nameArmed=false;
-  $('f-cancel').hidden=true;$('f-del').hidden=true;$('f-del').textContent='Borrar';$('f-err').hidden=true;prev();syncInj();
+  $('f-cancel').hidden=true;$('f-del').hidden=true;$('f-del').textContent='Borrar';$('f-err').hidden=true;prev();syncInj();syncGuest();
 }
 function prev(){
   const n=$('f-name').value||'?';
@@ -673,7 +686,7 @@ function openSheet(id){
   $('sh-sub').textContent=[p.nick?`“${p.nick}”`:'',p.num?`N° ${p.num}`:''].filter(Boolean).join(' · ')||'Sin apodo ni número';
   const row=(k,v)=>`<dt>${k}</dt><dd>${v}</dd>`;
   $('sh-list').innerHTML=row('Ideal',p.ideal?POS[p.ideal].n:'Sin definir')+row('2ª opción',p.alt1?POS[p.alt1].n:'—')+row('3ª opción',p.alt2?POS[p.alt2].n:'—')
-    +row('Pierna',p.foot?FOOT[p.foot]:'Sin definir')+row('Cumpleaños',p.bday?bdayTxt(p.bday):'Sin cargar')+row('Estado',p.inj?`<b style="color:#ff8a80">${injTxt(p)}</b>`:'Disponible');
+    +row('Pierna',p.foot?FOOT[p.foot]:'Sin definir')+row('UF',p.guest?'Invitado':p.uf?esc(p.uf):'Sin cargar')+row('Cumpleaños',p.bday?bdayTxt(p.bday):'Sin cargar')+row('Estado',p.inj?`<b style="color:#ff8a80">${injTxt(p)}</b>`:'Disponible');
   $('sheet').hidden=false;$('sh-edit').focus();
 }
 function closeSheet(){$('sheet').hidden=true;sheetId=null}
@@ -686,7 +699,7 @@ function edit(id){
   const p=byId(id);if(!p)return;
   if($('v-plantel').hidden)showTab('plantel');
   editing=id;photoData=p.photo||'';delArmed=false;
-  $('f-name').value=p.name;$('f-nick').value=p.nick||'';$('f-foot').value=p.foot||'';$('f-bd').value=p.bday?String(+p.bday.slice(3)):'';$('f-bm').value=p.bday?String(+p.bday.slice(0,2)):'';$('f-num').value=p.num||'';$('f-ideal').value=p.ideal;$('f-alt1').value=p.alt1||'';$('f-alt2').value=p.alt2||'';$('f-inj').checked=!!p.inj;$('f-weeks').value=weeksLeft(p)??'';syncInj();
+  $('f-name').value=p.name;$('f-uf').value=p.uf||'';$('f-guest').checked=!!p.guest;syncGuest();$('f-nick').value=p.nick||'';$('f-foot').value=p.foot||'';$('f-bd').value=p.bday?String(+p.bday.slice(3)):'';$('f-bm').value=p.bday?String(+p.bday.slice(0,2)):'';$('f-num').value=p.num||'';$('f-ideal').value=p.ideal;$('f-alt1').value=p.alt1||'';$('f-alt2').value=p.alt2||'';$('f-inj').checked=!!p.inj;$('f-weeks').value=weeksLeft(p)??'';syncInj();
   $('formTitle').textContent='Editar ficha';$('f-save').textContent='Guardar cambios';
   $('f-who').textContent=p.name;$('f-warn').hidden=false;nameArmed=false;
   $('f-cancel').hidden=false;$('f-del').hidden=false;$('f-del').textContent='Borrar';$('f-err').hidden=true;prev();
@@ -700,7 +713,7 @@ $('f-del').onclick=()=>{
 };
 $('form').onsubmit=e=>{
   e.preventDefault();
-  const name=$('f-name').value.trim(),nick=$('f-nick').value.trim(),foot=$('f-foot').value,bd=$('f-bd').value,bm=$('f-bm').value,num=parseInt($('f-num').value,10)||'',ideal=$('f-ideal').value,alt1=$('f-alt1').value,alt2=$('f-alt2').value;
+  const guest=$('f-guest').checked,uf=guest?'':$('f-uf').value.trim().replace(/^uf\s*/i,''),name=$('f-name').value.trim(),nick=$('f-nick').value.trim(),foot=$('f-foot').value,bd=$('f-bd').value,bm=$('f-bm').value,num=parseInt($('f-num').value,10)||'',ideal=$('f-ideal').value,alt1=$('f-alt1').value,alt2=$('f-alt2').value;
   const err=m=>{$('f-err').textContent=m;$('f-err').hidden=false};
   if(!name)return err('Falta el nombre.');
   if(editing){const o=byId(editing),norm=x=>x.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
@@ -717,7 +730,7 @@ $('form').onsubmit=e=>{
   if((bd&&!bm)||(!bd&&bm))return err('Para el cumpleaños completá el día y el mes.');
   if(bd&&bm&&+bd>[31,29,31,30,31,30,31,31,30,31,30,31][bm-1])return err('Ese día no existe en ese mes.');
   const bday=bd&&bm?String(bm).padStart(2,'0')+'-'+String(bd).padStart(2,'0'):'';
-  const data={name,nick,foot,bday,num,ideal,alt1,alt2,photo:photoData,inj,injWeeks,injSince};
+  const data={name,nick,foot,bday,uf,guest,num,ideal,alt1,alt2,photo:photoData,inj,injWeeks,injSince};
   let p;
   if(editing){p=byId(editing);Object.assign(p,data)}
   else{p={id:'p'+Date.now().toString(36),...data};S.players.push(p)}
@@ -902,11 +915,14 @@ const opt=(arr,v,first)=>`<option value="">${first}</option>`+arr.map(x=>`<optio
 function camPeople(){return sorted().sort((a,b)=>(a.ideal==='DT')-(b.ideal==='DT')||a.name.localeCompare(b.name,'es'))}
 let camMsg='';
 function renderCamisetas(){
-  if($('v-camisetas').contains(document.activeElement)&&document.activeElement.tagName!=='BUTTON')return; // no pisar mientras alguien escribe
-  const list=camPeople();
+  const ae=document.activeElement;if($('v-camisetas').contains(ae)&&ae.tagName!=='BUTTON'&&ae.id!=='cam-q')return; // no pisar mientras alguien escribe
+  const all=camPeople(),cq=fold($('cam-q').value.trim());
+  const list=all;
+  const shown=cq?all.filter(p=>fold(p.name+' '+(p.nick||'')+' '+(p.dorso||'')).includes(cq)||String(p.num||'')===cq||(p.ideal==='DT'&&cq==='dt')):all;
+  $('cam-qn').hidden=!cq;$('cam-qn').textContent=cq?(shown.length?`${shown.length} de ${all.length}`:'Nadie coincide con el filtro.'):'';
   const nums={};list.forEach(p=>{if(p.num&&p.ideal!=='DT')(nums[p.num]=nums[p.num]||[]).push(p)});
   const dups=Object.entries(nums).filter(([,a])=>a.length>1);
-  $('cam-list').innerHTML=list.map(p=>{const dup=p.num&&nums[p.num].length>1;
+  $('cam-list').innerHTML=shown.map(p=>{const dup=p.num&&nums[p.num].length>1;
     return `<div class="camrow${p.ideal==='DT'?' isdt':''}" data-pid="${p.id}">
       <div class="camwho">${avatar(p,'')}<span><b>${esc(p.name)}</b>${p.nick?` <span class="nick">“${esc(p.nick)}”</span>`:''}${p.ideal==='DT'?' <span class="tag">DT</span>':''}</span></div>
       <div class="camf">
@@ -926,6 +942,7 @@ function renderCamisetas(){
   $('cam-dup').hidden=!dups.length&&!camMsg;
   $('cam-dup').textContent=camMsg?camMsg:dups.length?'Números repetidos: '+dups.map(([n,a])=>`${n} (${a.map(p=>p.nick||shortName(p.name)).join(' y ')})`).join(' · '):'';
 }
+$('cam-q').addEventListener('input',()=>renderCamisetas());
 $('cam-list').addEventListener('change',e=>{const el=e.target.closest('[data-k]');if(!el)return;
   const p=byId(el.closest('[data-pid]').dataset.pid);if(!p)return;const k=el.dataset.k;
   if(k==='num'){const v=parseInt(el.value,10);
@@ -1069,7 +1086,7 @@ document.addEventListener('mouseover',e=>{const f=e.target.closest('.face');if(f
 document.addEventListener('focusin',e=>{const f=e.target.closest('.face');if(f)showTip(f);else hideTip()});
 document.addEventListener('scroll',hideTip,true);
 /* ---------- app instalable y versiones ---------- */
-const APP_VERSION='1.1.1';
+const APP_VERSION='1.1.2';
 (function(){
   const w=document.querySelector('.wrap');const v=document.createElement('p');v.className='appver';v.textContent='Martona United · versión '+APP_VERSION;w.appendChild(v);
   const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
