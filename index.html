@@ -392,7 +392,7 @@ input:disabled{cursor:not-allowed}
 .mnav h2{margin:0}.mnav .btn{min-width:44px;min-height:44px;font-size:1.3rem}
 .tsrow{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line);flex-wrap:wrap}
 .tsrow .who{display:flex;align-items:center;gap:10px;flex:1;min-width:0}
-.tsrow .who>span{min-width:0;flex:1}.tsrow .who b{display:block;overflow-wrap:anywhere}
+.tsrow .who>span:not(.av){min-width:0;flex:1}.tsrow .who b{display:block;overflow-wrap:anywhere}
 .tsrow .av{width:38px;height:38px;font-size:.85rem}.tsrow .av .num,.tsrow .av .foot,.tsrow .av .injw,.tsrow .av .inj{display:none}
 .tsrow .acts{display:flex;gap:6px;flex-wrap:wrap;width:100%;justify-content:flex-end}
 .tsrow .amt{font:800 1rem var(--display);white-space:nowrap;font-variant-numeric:tabular-nums}
@@ -1449,7 +1449,7 @@ document.addEventListener('mouseover',e=>{const f=e.target.closest('.face');if(f
 document.addEventListener('focusin',e=>{const f=e.target.closest('.face');if(f)showTip(f);else hideTip()});
 document.addEventListener('scroll',hideTip,true);
 /* ---------- app instalable y versiones ---------- */
-const APP_VERSION='1.6.1';
+const APP_VERSION='1.6.2';
 (function(){
   const w=document.querySelector('.wrap');const v=document.createElement('p');v.className='appver';v.textContent='Martona United · versión '+APP_VERSION;w.appendChild(v);
   const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
