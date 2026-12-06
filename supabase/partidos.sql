@@ -8,9 +8,11 @@ create table if not exists public.partidos (
   goles_contra  int,
   lugar         text,
   notas         text,
+  logo_rival    text,             -- escudo del rival (imagen chica)
   creado        timestamptz not null default now()
 );
 
+alter table public.partidos add column if not exists logo_rival text;
 alter table public.partidos enable row level security;
 drop policy if exists "leer"   on public.partidos;
 drop policy if exists "crear"  on public.partidos;
