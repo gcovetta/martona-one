@@ -383,6 +383,8 @@ input:disabled{cursor:not-allowed}
 .kidbox legend{padding:0 6px;font-size:.8rem;font-weight:700;color:var(--gold)}
 .kidbox .cammed{margin:0}
 .relev .kidline{margin-top:4px}
+.blurnum{filter:blur(6px);-webkit-user-select:none;user-select:none;pointer-events:none}
+.ejemplo{margin:0;padding:10px 14px;border:1px dashed var(--gold);border-radius:12px;background:rgba(242,195,24,.1);color:var(--ink);font-weight:600;text-align:center}
 </style>
 
 <div class="wrap">
@@ -600,11 +602,13 @@ input:disabled{cursor:not-allowed}
         <div class="wip-tape" aria-hidden="true"></div>
       </div>
 
+      <p class="ejemplo" role="note">Los valores actuales son de ejemplo hasta que carguemos todos los costos.</p>
+
       <div class="panel">
         <h2>Lo que ya sabemos</h2>
         <div class="kv"><span>Tesoreros</span><b>Agus, Garo y Javi</b></div>
-        <div class="kv"><span>Cuota por jugador</span><b>$60.000 / mes</b></div>
-        <div class="kv"><span>Liga ADUES (categoría Mayores)</span><b>$410.000 / mes</b></div>
+        <div class="kv"><span>Cuota por jugador</span><b><span class="blurnum" aria-label="monto de ejemplo">$60.000 / mes</span></b></div>
+        <div class="kv"><span>Liga ADUES (categoría Mayores)</span><b><span class="blurnum" aria-label="monto de ejemplo">$410.000 / mes</span></b></div>
         <div class="kv"><span>Cuotas de la liga</span><b>10 meses, desde el próximo torneo</b></div>
         <div class="kv"><span>Inicio del torneo</span><b class="tbd">A confirmar</b></div>
         <div class="kv"><span>DT y comisión</span><b class="tbd">A confirmar</b></div>
@@ -613,7 +617,7 @@ input:disabled{cursor:not-allowed}
       <div class="panel">
         <h2>Cómo va a funcionar</h2>
         <ol class="steps">
-          <li>Cada mes se abre la caja: cuota de <b>$60.000</b> por jugador.</li>
+          <li>Cada mes se abre la caja: cuota de <b><span class="blurnum" aria-label="monto de ejemplo">$60.000</span></b> por jugador.</li>
           <li>Transferís al alias del equipo y <b>subís el comprobante</b> desde la app. Quedás en amarillo, "Revisar".</li>
           <li>Uno de los tesoreros (Agus, Garo o Javi) lo revisa y lo <b>confirma</b>: pasás a verde, "Pagó".</li>
           <li>Con lo cobrado se paga primero la <b>liga, el DT y la comisión</b>.</li>
@@ -624,10 +628,10 @@ input:disabled{cursor:not-allowed}
       <div class="panel preview" aria-label="Vista previa de la caja, de ejemplo">
         <div class="cajacard">
           <span class="lbl3">Plata en caja hoy</span>
-          <b class="big">$85.000</b>
-          <div class="trio"><div><span>Entró</span><b>$1.020.000</b></div><div><span>Salió</span><b>$935.000</b></div><div><span>Mes pasado</span><b>$0</b></div></div>
+          <b class="big"><span class="blurnum" aria-label="monto de ejemplo">$85.000</span></b>
+          <div class="trio"><div><span>Entró</span><b><span class="blurnum" aria-label="monto de ejemplo">$1.020.000</span></b></div><div><span>Salió</span><b><span class="blurnum" aria-label="monto de ejemplo">$935.000</span></b></div><div><span>Mes pasado</span><b><span class="blurnum" aria-label="monto de ejemplo">$0</span></b></div></div>
         </div>
-        <div class="toolbar"><h2>Cuotas · $60.000</h2><span class="sub2"><b class="gold">17</b> de 23 pagaron</span></div>
+        <div class="toolbar"><h2>Cuotas · <span class="blurnum" aria-label="monto de ejemplo">$60.000</span></h2><span class="sub2"><span class="blurnum"><b class="gold">17</b> de 23</span> pagaron</span></div>
         <div class="pbar"><span style="width:74%"></span></div>
         <div class="prow"><span class="pchip ok">Pagó</span><span class="pchip rev">Revisar</span><span class="pchip debe">Debe</span></div>
         <button class="btn primary" type="button" disabled>Pagué: subir mi comprobante</button>
@@ -1369,7 +1373,7 @@ document.addEventListener('mouseover',e=>{const f=e.target.closest('.face');if(f
 document.addEventListener('focusin',e=>{const f=e.target.closest('.face');if(f)showTip(f);else hideTip()});
 document.addEventListener('scroll',hideTip,true);
 /* ---------- app instalable y versiones ---------- */
-const APP_VERSION='1.5.7';
+const APP_VERSION='1.5.8';
 (function(){
   const w=document.querySelector('.wrap');const v=document.createElement('p');v.className='appver';v.textContent='Martona United · versión '+APP_VERSION;w.appendChild(v);
   const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
