@@ -1302,7 +1302,7 @@ document.addEventListener('mouseover',e=>{const f=e.target.closest('.face');if(f
 document.addEventListener('focusin',e=>{const f=e.target.closest('.face');if(f)showTip(f);else hideTip()});
 document.addEventListener('scroll',hideTip,true);
 /* ---------- app instalable y versiones ---------- */
-const APP_VERSION='1.4.4';
+const APP_VERSION='1.4.5';
 (function(){
   const w=document.querySelector('.wrap');const v=document.createElement('p');v.className='appver';v.textContent='Martona United · versión '+APP_VERSION;w.appendChild(v);
   const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
@@ -1332,11 +1332,14 @@ const APP_VERSION='1.4.4';
 })();
 /* ---------- partidos ---------- */
 const MKEY=KEY+'-partidos';
-const M_SEED=[{id:'m1',date:'2026-12-05',type:'Amistoso',rival:'Martona Selección',gf:0,gc:2,place:'',note:'',photo:'fotos/partido-2026-12-05.webp',logo:'logos/la-martona.webp'}];
+const M_SEED=[{id:'m1',date:'2026-12-05',type:'Amistoso',rival:'Martona Selección',gf:0,gc:2,place:'',note:'',photo:'fotos/partido-2026-12-05.webp',logo:'logos/la-martona.webp'},
+  {id:'m2',date:'2026-12-12',type:'Amistoso',rival:'Rival a confirmar',gf:'',gc:'',place:'',note:'Sábado 16:30 (a confirmar) · Estamos buscando rival',photo:'',logo:''}];
 let M=M_SEED.slice();try{const v=localStorage.getItem(MKEY);if(v)M=JSON.parse(v)}catch(e){}
 // completa foto y escudo del amistoso del 5/12 si una copia vieja no los tiene
 function patchSeed(){M.forEach(m=>{const s0=M_SEED.find(x=>x.id===m.id);if(s0){if(!m.photo)m.photo=s0.photo;if(!m.logo)m.logo=s0.logo}})}
 patchSeed();
+// partidos cargados por mí que todavía no están en la copia guardada del teléfono
+M_SEED.forEach(s0=>{if(!M.some(m=>m.id===s0.id))M.push({...s0})});
 function saveM(){try{localStorage.setItem(MKEY,JSON.stringify(M))}catch(e){}}
 const mFrom=r=>({photo:r.foto||'',logo:r.logo_rival||'',id:r.id,date:r.fecha,type:r.tipo||'Amistoso',rival:r.rival,gf:r.goles_favor??'',gc:r.goles_contra??'',place:r.lugar||'',note:r.notas||''});
 const mTo=m=>({id:m.id,fecha:m.date,tipo:m.type,rival:m.rival,goles_favor:m.gf===''?null:m.gf,goles_contra:m.gc===''?null:m.gc,lugar:m.place||null,notas:m.note||null,logo_rival:m.logo||null,foto:m.photo||null});
@@ -1379,7 +1382,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-img]');if(
   $('ttal-a').innerHTML=rows(TALLES);$('ttal-c').innerHTML=rows(TALLES_HIJO)})();
 document.addEventListener('keydown',e=>{if(e.key==='Escape')lb.hidden=true});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-photo]');if(!b)return;const m=M.find(x=>x.id===b.dataset.photo);if(!m)return;lb.querySelector('img').src=m.photo;lb.querySelector('img').alt=`Foto del partido contra ${m.rival}`;lb.hidden=false});
-const rivalLogo=m=>m.logo?`<img class="mlogo" src="${m.logo}" alt="">`:`<span class="mlogo ini" style="background:hsl(${hue(m.rival)} 35% 32%)">${esc(initials(m.rival))}</span>`;
+const rivalLogo=m=>m.logo?`<img class="mlogo" src="${m.logo}" alt="">`:`<span class="mlogo ini" style="background:hsl(${hue(m.rival)} 35% 32%)">${/a confirmar/i.test(m.rival)?'?':esc(initials(m.rival))}</span>`;
 let mLogo='';
 function mLogoPrev(){$('m-logo-prev').innerHTML=mLogo?`<img src="${mLogo}" alt="">`:'';$('m-logo-prev').classList.toggle('ini',!mLogo)}
 $('m-logo').onchange=e=>{const f=e.target.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>{const img=new Image();img.onload=()=>{
