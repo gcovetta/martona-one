@@ -367,6 +367,7 @@ input:disabled{cursor:not-allowed}
 .admform{display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap;justify-content:center;width:100%}
 .admform label{flex:1;min-width:150px}
 .match.ro{cursor:default;pointer-events:none}
+.sel{user-select:all}
 </style>
 
 <div class="wrap">
@@ -661,6 +662,13 @@ input:disabled{cursor:not-allowed}
           <label for="f-nick">Apodo (opcional)<input id="f-nick" maxlength="24" placeholder="Ej: el Flaco"></label>
           <label for="f-foot">Pierna hábil<select id="f-foot"><option value="">Sin definir</option><option value="D">Derecha</option><option value="I">Izquierda</option><option value="A">Ambas</option></select></label>
         </div>
+        <fieldset class="bdayf"><legend>Contacto (opcional · solo lo ven los admin)</legend>
+          <div class="row2">
+            <label for="f-mail">Email<input id="f-mail" type="email" inputmode="email" autocomplete="off" maxlength="80" placeholder="nombre@mail.com"></label>
+            <label for="f-tel">Teléfono / WhatsApp<input id="f-tel" type="tel" inputmode="tel" autocomplete="off" maxlength="24" placeholder="11 2345 6789"></label>
+          </div>
+          <p class="sub2" id="f-contact-note" style="margin:4px 0 0"></p>
+        </fieldset>
         <div class="row2 ufrow">
           <label for="f-uf">UF (unidad funcional)<input id="f-uf" maxlength="8" inputmode="numeric" placeholder="Ej: 296"></label>
           <label class="chk" for="f-guest"><input type="checkbox" id="f-guest">Es invitado (no tiene UF)</label>
@@ -853,7 +861,7 @@ $('f-ideal').addEventListener('change',syncDT);
 let editing=null, photoData='', delArmed=false;
 function syncGuest(){const g=$('f-guest').checked;$('f-uf').disabled=g;$('f-uf').closest('label').classList.toggle('off',g);if(g)$('f-uf').value=''}
 $('f-guest').onchange=syncGuest;
-function resetForm(){
+function resetForm(){if($('f-contact-note'))$('f-contact-note').textContent='';
   editing=null;photoData='';delArmed=false;$('form').reset();
   $('formTitle').textContent='Sumar jugador nuevo';$('f-save').textContent='Sumar al plantel';
   $('f-warn').hidden=true;nameArmed=false;
@@ -882,7 +890,7 @@ function openSheet(id){
   $('sh-sub').textContent=[p.nick?`“${p.nick}”`:'',p.num?`N° ${p.num}`:''].filter(Boolean).join(' · ')||'Sin apodo ni número';
   const row=(k,v)=>`<dt>${k}</dt><dd>${v}</dd>`;
   $('sh-list').innerHTML=(p.ideal==='DT'?row('Rol','DT (director técnico)'):row('Ideal',p.ideal?POS[p.ideal].n:'Sin definir')+row('2ª opción',p.alt1?POS[p.alt1].n:'—')+row('3ª opción',p.alt2?POS[p.alt2].n:'—'))
-    +row('Pierna',p.foot?FOOT[p.foot]:'Sin definir')+row('UF',p.guest?'Invitado':p.uf?esc(p.uf):'Sin cargar')+row('Cumpleaños',p.bday?bdayTxt(p.bday):'Sin cargar')+row('Estado',p.inj?`<b style="color:#ff8a80">${injTxt(p)}</b>`:'Disponible');
+    +row('Pierna',p.foot?FOOT[p.foot]:'Sin definir')+row('UF',p.guest?'Invitado':p.uf?esc(p.uf):'Sin cargar')+contactRows(p.id,row)+row('Cumpleaños',p.bday?bdayTxt(p.bday):'Sin cargar')+row('Estado',p.inj?`<b style="color:#ff8a80">${injTxt(p)}</b>`:'Disponible');
   $('sheet').hidden=false;$('sh-edit').focus();
 }
 function closeSheet(){$('sheet').hidden=true;sheetId=null}
@@ -895,6 +903,7 @@ function edit(id){
   const p=byId(id);if(!p)return;
   if($('v-plantel').hidden)showTab('plantel');
   editing=id;photoData=p.photo||'';delArmed=false;
+  fillContactFields(p.id);
   $('f-name').value=p.name;$('f-uf').value=p.uf||'';$('f-guest').checked=!!p.guest;syncGuest();syncDT();$('f-nick').value=p.nick||'';$('f-foot').value=p.foot||'';$('f-bd').value=p.bday?String(+p.bday.slice(3)):'';$('f-bm').value=p.bday?String(+p.bday.slice(0,2)):'';$('f-num').value=p.num||'';$('f-ideal').value=p.ideal;$('f-alt1').value=p.alt1||'';$('f-alt2').value=p.alt2||'';$('f-inj').checked=!!p.inj;$('f-weeks').value=weeksLeft(p)??'';syncInj();
   $('formTitle').textContent='Editar ficha';$('f-save').textContent='Guardar cambios';
   $('f-who').textContent=p.name;$('f-warn').hidden=false;nameArmed=false;
@@ -927,10 +936,12 @@ $('form').onsubmit=e=>{
   if(bd&&bm&&+bd>[31,29,31,30,31,30,31,31,30,31,30,31][bm-1])return err('Ese día no existe en ese mes.');
   const bday=bd&&bm?String(bm).padStart(2,'0')+'-'+String(bd).padStart(2,'0'):'';
   const data={name,nick,foot,bday,uf,guest,num,ideal,alt1,alt2,photo:photoData,inj,injWeeks,injSince};
+  const mail=$('f-mail').value.trim(),tel=$('f-tel').value.trim();
+  if(mail&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(mail))return err('Revisá el email: no parece válido.');
   let p;
   if(editing){p=byId(editing);Object.assign(p,data)}
   else{p={id:'p'+Date.now().toString(36),...data};S.players.push(p)}
-  pushPlayer(p);resetForm();render();
+  pushPlayer(p);if(mail||tel)saveContact(p.id,mail,tel);resetForm();render();
 };
 
 /* ---------- conteos ---------- */
@@ -1302,7 +1313,7 @@ document.addEventListener('mouseover',e=>{const f=e.target.closest('.face');if(f
 document.addEventListener('focusin',e=>{const f=e.target.closest('.face');if(f)showTip(f);else hideTip()});
 document.addEventListener('scroll',hideTip,true);
 /* ---------- app instalable y versiones ---------- */
-const APP_VERSION='1.4.5';
+const APP_VERSION='1.5.0';
 (function(){
   const w=document.querySelector('.wrap');const v=document.createElement('p');v.className='appver';v.textContent='Martona United · versión '+APP_VERSION;w.appendChild(v);
   const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
@@ -1423,14 +1434,37 @@ function renderAdmin(){
   const g=id=>document.getElementById(id);
   if(g('adm-in'))g('adm-in').onclick=()=>{adminOpen=true;adminErr='';renderAdmin();g('adm-pin').focus()};
   if(g('adm-cancel'))g('adm-cancel').onclick=()=>{adminOpen=false;renderAdmin()};
-  if(g('adm-out'))g('adm-out').onclick=()=>{try{localStorage.removeItem(KEY+'-admin')}catch(_){};mReset();renderAdmin()};
+  if(g('adm-out'))g('adm-out').onclick=()=>{try{localStorage.removeItem(KEY+'-admin');localStorage.removeItem(KEY+'-apin')}catch(_){};CONT={};mReset();renderAdmin()};
   if(g('adm-form'))g('adm-form').onsubmit=async ev=>{ev.preventDefault();
     const ok=(await sha('martona-admin:'+g('adm-pin').value.trim()))===ADMIN_HASH;
-    if(ok){try{localStorage.setItem(KEY+'-admin','1')}catch(_){};adminOpen=false;adminErr=''}else adminErr='PIN incorrecto.';
+    if(ok){try{localStorage.setItem(KEY+'-admin','1');localStorage.setItem(KEY+'-apin',g('adm-pin').value.trim())}catch(_){};loadContacts();adminOpen=false;adminErr=''}else adminErr='PIN incorrecto.';
     renderAdmin()};
 }
 
+/* ---------- contactos (email y teléfono): se guardan aparte y solo los admin los pueden leer ---------- */
+let CONT={};
+const apin=()=>{try{return localStorage.getItem(KEY+'-apin')||''}catch(e){return ''}};
+async function loadContacts(){
+  if(!sb||!isAdmin()||!apin())return;
+  const {data,error}=await sb.rpc('ver_contactos',{p_pin:apin()});
+  if(error)return;CONT={};(data||[]).forEach(c=>CONT[c.jugador_id]={email:c.email||'',tel:c.telefono||''});
+}
+async function saveContact(id,email,tel){
+  if(isAdmin())CONT[id]={email,tel};
+  if(!sb)return;
+  const {error}=await sb.rpc('guardar_contacto',{p_id:id,p_email:email||null,p_tel:tel||null});
+  if(error)setSync('off','No se pudo guardar el contacto: falta crear la tabla de contactos en Supabase.');
+}
+function fillContactFields(id){
+  const c=isAdmin()?CONT[id]:null;$('f-mail').value=c?.email||'';$('f-tel').value=c?.tel||'';
+  $('f-contact-note').textContent=isAdmin()?'':'Por privacidad no se muestra lo que ya está cargado. Si escribís algo nuevo, reemplaza lo anterior.';
+}
+function contactRows(id,row){
+  if(!isAdmin())return '';const c=CONT[id]||{};
+  const wa=c.tel?c.tel.replace(/\D/g,''):'';
+  return row('Email',c.email?`<span class="sel">${esc(c.email)}</span>`:'Sin cargar')+row('Teléfono',c.tel?`<span class="sel">${esc(c.tel)}</span>${wa?` · <a href="https://wa.me/${wa.startsWith('54')?wa:'549'+wa.replace(/^0/,'')}" target="_blank" rel="noopener">WhatsApp</a>`:''}`:'Sin cargar');
+}
 function render(){hideTip();renderPartidos();renderQ();renderCamisetas();renderTally();renderTemas();const C=counts();renderCancha(C);renderTabla(C);renderPlantel()}
 let t0='partidos';try{t0=sessionStorage.getItem(KEY+'-tab')||'partidos'}catch(e){}
-prev();tReset();mReset();if(!['cancha','partidos','plantel','temas','camisetas','tesoreria','instalar'].includes(t0))t0='partidos';showTab(t0);pull();pullT2();pullM();listen();
+prev();tReset();mReset();loadContacts();if(!['cancha','partidos','plantel','temas','camisetas','tesoreria','instalar'].includes(t0))t0='partidos';showTab(t0);pull();pullT2();pullM();listen();
 </script>
