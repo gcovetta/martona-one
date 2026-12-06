@@ -488,7 +488,7 @@ input:disabled{cursor:not-allowed}
   <section id="v-camisetas" class="view" hidden>
     <div style="display:flex;flex-direction:column;gap:16px">
       <div class="panel">
-        <details class="talles">
+        <details class="talles" open>
           <summary>Tabla de talles (cómo medirse)</summary>
           <div class="tallesin">
             <p class="sub2" style="margin:0">Medí una remera que te quede bien, apoyada sobre la mesa: <b>X</b> = ancho de axila a axila, <b>Y</b> = largo desde el hombro, al lado del cuello, hasta abajo. Elegí el talle con las medidas más parecidas.</p>
@@ -1206,7 +1206,7 @@ document.addEventListener('mouseover',e=>{const f=e.target.closest('.face');if(f
 document.addEventListener('focusin',e=>{const f=e.target.closest('.face');if(f)showTip(f);else hideTip()});
 document.addEventListener('scroll',hideTip,true);
 /* ---------- app instalable y versiones ---------- */
-const APP_VERSION='1.3.6';
+const APP_VERSION='1.3.7';
 (function(){
   const w=document.querySelector('.wrap');const v=document.createElement('p');v.className='appver';v.textContent='Martona United · versión '+APP_VERSION;w.appendChild(v);
   const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
