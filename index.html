@@ -353,6 +353,9 @@ input:disabled{cursor:not-allowed}
 .pchip{min-height:30px;padding:0 12px;border-radius:99px;border:1.5px solid;display:inline-grid;place-items:center;font:800 .8rem var(--display);letter-spacing:.05em;text-transform:uppercase}
 .pchip.ok{background:var(--ok);border-color:var(--ok);color:#06200d}.pchip.rev{color:var(--alt);border-color:var(--alt)}.pchip.debe{color:#ff8a7a;border-color:var(--bad)}
 .btn:disabled{opacity:.6;cursor:not-allowed}
+.kv{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:8px 0;border-top:1px solid var(--line);font-size:.95rem}
+.kv span{color:var(--muted)}.kv b{text-align:right}.kv .tbd{color:var(--alt)}
+.alert{background:rgba(247,168,35,.14);border:1px solid var(--alt);border-radius:10px;padding:10px 12px;font-size:.92rem}
 </style>
 
 <div class="wrap">
@@ -552,6 +555,16 @@ input:disabled{cursor:not-allowed}
       </div>
 
       <div class="panel">
+        <h2>Lo que ya sabemos</h2>
+        <div class="kv"><span>Cuota por jugador</span><b>$60.000 / mes</b></div>
+        <div class="kv"><span>Liga ADUES (categoría Mayores)</span><b>$410.000 / mes</b></div>
+        <div class="kv"><span>Cuotas de la liga</span><b>10 meses, desde el próximo torneo</b></div>
+        <div class="kv"><span>Inicio del torneo</span><b class="tbd">A confirmar</b></div>
+        <div class="kv"><span>DT y comisión</span><b class="tbd">A confirmar</b></div>
+        <div class="alert" role="note"><b>Por confirmar:</b> si hay que pagar además un 20% de lo de la liga ($82.000 por mes) y a qué corresponde.</div>
+      </div>
+
+      <div class="panel">
         <h2>Cómo va a funcionar</h2>
         <ol class="steps">
           <li>Cada mes se abre la caja: cuota de <b>$60.000</b> por jugador.</li>
@@ -572,7 +585,7 @@ input:disabled{cursor:not-allowed}
         <div class="pbar"><span style="width:74%"></span></div>
         <div class="prow"><span class="pchip ok">Pagó</span><span class="pchip rev">Revisar</span><span class="pchip debe">Debe</span></div>
         <button class="btn primary" type="button" disabled>Pagué: subir mi comprobante</button>
-        <p class="sub2" style="margin:0">Vista previa de ejemplo. Falta definir el PIN del tesorero y los montos de liga, DT y comisión.</p>
+        <p class="sub2" style="margin:0">Vista previa de ejemplo. Falta definir el PIN del tesorero, la fecha de inicio del torneo y los montos de DT y comisión.</p>
       </div>
     </div>
   </section>
@@ -1263,7 +1276,7 @@ document.addEventListener('mouseover',e=>{const f=e.target.closest('.face');if(f
 document.addEventListener('focusin',e=>{const f=e.target.closest('.face');if(f)showTip(f);else hideTip()});
 document.addEventListener('scroll',hideTip,true);
 /* ---------- app instalable y versiones ---------- */
-const APP_VERSION='1.4.0';
+const APP_VERSION='1.4.1';
 (function(){
   const w=document.querySelector('.wrap');const v=document.createElement('p');v.className='appver';v.textContent='Martona United · versión '+APP_VERSION;w.appendChild(v);
   const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
