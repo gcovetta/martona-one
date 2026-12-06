@@ -1158,6 +1158,7 @@ const hijoPrecio=p=>kidsOf(p).reduce((a,k)=>a+kidPrecio(k),0);
 const kidTxt=k=>`${k.talle?'talle '+esc(k.talle):'sin talle'} · ${k.tipo==='conjunto'?'conjunto':'camiseta'}${k.modelo?' '+MODELO_CORTO[k.modelo]:''}${k.num!==''&&k.num!=null?' · N° '+esc(k.num):''}${k.dorso?' '+esc(k.dorso):''}`;
 const med=t=>MEDIDAS[t]?`Ancho ${MEDIDAS[t][0]} · Largo ${MEDIDAS[t][1]} cm`:'';
 const dorsoSug=p=>'Ej: '+(p.nick||p.name.trim().split(/\s+/).slice(-1)[0]).toUpperCase();
+const optKid=v=>`<option value="">—</option><optgroup label="Chicos">${TALLES_HIJO.map(x=>`<option value="${x}"${x===v?' selected':''}>${x}</option>`).join('')}</optgroup><optgroup label="Adulto">${TALLES.map(x=>`<option value="${x}"${x===v?' selected':''}>${x}</option>`).join('')}</optgroup>`;
 const opt=(arr,v,first)=>`<option value="">${first}</option>`+arr.map(x=>`<option value="${x}"${x===v?' selected':''}>${x}</option>`).join('');
 function camPeople(){return sorted().sort((a,b)=>(a.ideal==='DT')-(b.ideal==='DT')||a.name.localeCompare(b.name,'es'))}
 let camMsg='';
@@ -1186,7 +1187,7 @@ function renderCamisetas(){
         <label for="ct-${p.id}">Talle<select id="ct-${p.id}" data-k="talle">${opt(TALLES,p.talle,'—')}</select></label>
         <label for="ch-${p.id}">Hijos/as<select id="ch-${p.id}" data-k="nhijos">${[0,1,2,3,4].map(n=>`<option value="${n}"${kidsOf(p).length===n?' selected':''}>${n?n:'No'}</option>`).join('')}</select></label>
         ${kidsOf(p).map((k,i,a)=>`<fieldset class="kidbox" data-kid="${i}"><legend>Hijo/a${a.length>1?' '+(i+1):''}</legend>
-          <label for="cht-${p.id}-${i}">Talle<select id="cht-${p.id}-${i}" data-k="talle">${opt(TALLES_HIJO,k.talle,'—')}</select></label>
+          <label for="cht-${p.id}-${i}">Talle<select id="cht-${p.id}-${i}" data-k="talle">${optKid(k.talle)}</select></label>
           <label for="chn-${p.id}-${i}">N°<input id="chn-${p.id}-${i}" data-k="num" type="number" min="0" max="99" inputmode="numeric" value="${esc(k.num??'')}" placeholder="—"></label>
           <label for="chd-${p.id}-${i}" class="span3">Nombre en la espalda<input id="chd-${p.id}-${i}" class="cdorso" data-k="dorso" maxlength="14" value="${esc(k.dorso||'')}" placeholder="Ej: su nombre" autocapitalize="characters"></label>
           <label for="chm-${p.id}-${i}" class="full">Modelo<select id="chm-${p.id}-${i}" data-k="modelo"><option value="">Elegí…</option>${Object.entries(MODELO_HIJO).map(([v,t])=>`<option value="${v}"${k.modelo===v?' selected':''}>${t}</option>`).join('')}</select></label>
@@ -1202,7 +1203,7 @@ function renderCamisetas(){
   $('cam-sum').innerHTML=`<div class="camstat"><b>${withT.length}</b> de ${list.length} con talle · <b>${list.filter(p=>p.num&&p.ideal!=='DT').length}</b> con número · <b>${list.filter(p=>p.dorso).length}</b> con nombre · <b>${hijos.length}</b> para hijos</div>`
     +(withT.length?`<div class="chips">${count(withT,'talle',TALLES).map(([t,n])=>`<span class="chip"><b>${n}</b> ${t}</span>`).join('')}</div>`:'')
     +(hijos.length?`<p class="hijotot">Lo de los hijos (${hijos.length} de ${conHijos.length} jugador${conHijos.length===1?'':'es'}): <b>${hijos.filter(k=>(k.tipo||'camiseta')==='camiseta').length}</b> camiseta${hijos.filter(k=>(k.tipo||'camiseta')==='camiseta').length===1?'':'s'} y <b>${hijos.filter(k=>k.tipo==='conjunto').length}</b> conjunto${hijos.filter(k=>k.tipo==='conjunto').length===1?'':'s'} · a cobrar <b>${plata(hijos.reduce((a,k)=>a+kidPrecio(k),0))}</b><br><span class="sub2">${Object.entries(MODELO_HIJO).map(([v,t])=>`${t}: ${hijos.filter(k=>k.modelo===v).length}`).join(' · ')}${hijos.some(k=>!k.modelo)?` · sin elegir: ${hijos.filter(k=>!k.modelo).length}`:''}</span></p>`:'')
-    +(hijos.length?`<div class="chips"><span class="sub2">Hijos:</span>${count(hijos,'talle',TALLES_HIJO).map(([t,n])=>`<span class="chip"><b>${n}</b> talle ${t}</span>`).join('')}${hijos.some(k=>!k.talle)?`<span class="chip"><b>${hijos.filter(k=>!k.talle).length}</b> sin talle</span>`:''}</div>`:'')
+    +(hijos.length?`<div class="chips"><span class="sub2">Hijos:</span>${count(hijos,'talle',[...TALLES_HIJO,...TALLES]).map(([t,n])=>`<span class="chip"><b>${n}</b> talle ${t}</span>`).join('')}${hijos.some(k=>!k.talle)?`<span class="chip"><b>${hijos.filter(k=>!k.talle).length}</b> sin talle</span>`:''}</div>`:'')
     +(taken.length?`<p class="sub2" style="margin:0">Números ocupados: ${taken.join(', ')}</p>`:'')+(list.length-withT.length?`<p class="sub2" style="margin:0">Falta talle: ${list.filter(p=>!p.talle).map(p=>esc(p.nick||shortName(p.name))).join(', ')}</p>`:'');
   $('cam-dup').hidden=!dups.length&&!camMsg;
   $('cam-dup').textContent=camMsg?camMsg:dups.length?'Números repetidos: '+dups.map(([n,a])=>`${n} (${a.map(p=>p.nick||shortName(p.name)).join(' y ')})`).join(' · '):'';
@@ -1373,7 +1374,7 @@ document.addEventListener('mouseover',e=>{const f=e.target.closest('.face');if(f
 document.addEventListener('focusin',e=>{const f=e.target.closest('.face');if(f)showTip(f);else hideTip()});
 document.addEventListener('scroll',hideTip,true);
 /* ---------- app instalable y versiones ---------- */
-const APP_VERSION='1.5.8';
+const APP_VERSION='1.5.9';
 (function(){
   const w=document.querySelector('.wrap');const v=document.createElement('p');v.className='appver';v.textContent='Martona United · versión '+APP_VERSION;w.appendChild(v);
   const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
