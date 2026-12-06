@@ -75,3 +75,5 @@ alter table public.jugadores add column if not exists uf text;                  
 alter table public.jugadores add column if not exists invitado boolean not null default false;
 alter table public.jugadores add column if not exists hijo_tipo text;  -- 'camiseta' ($36.000) o 'conjunto' ($50.000)
 alter table public.jugadores add column if not exists hijo_modelo text;  -- 'titular' (blanca) o 'suplente' (verde)
+alter table public.jugadores add column if not exists hijo_num int;     -- número en la camiseta del hijo/a
+alter table public.jugadores add column if not exists hijo_dorso text;  -- nombre en la espalda del hijo/a
