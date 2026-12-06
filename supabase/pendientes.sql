@@ -87,9 +87,11 @@ create table if not exists public.partidos (
   lugar         text,
   notas         text,
   logo_rival    text,             -- escudo del rival (imagen chica)
+  foto          text,             -- foto del partido
   creado        timestamptz not null default now()
 );
 alter table public.partidos add column if not exists logo_rival text;
+alter table public.partidos add column if not exists foto text;
 alter table public.partidos enable row level security;
 drop policy if exists "leer"   on public.partidos;
 drop policy if exists "crear"  on public.partidos;
@@ -100,9 +102,9 @@ create policy "crear"  on public.partidos for insert to anon with check (true);
 create policy "editar" on public.partidos for update to anon using (true) with check (true);
 create policy "borrar" on public.partidos for delete to anon using (true);
 
-insert into public.partidos (id, fecha, tipo, rival, goles_favor, goles_contra)
-values ('m1', '2026-12-05', 'Amistoso', 'Martona Selección', 0, 2)
-on conflict (id) do nothing;
+insert into public.partidos (id, fecha, tipo, rival, goles_favor, goles_contra, foto)
+values ('m1', '2026-12-05', 'Amistoso', 'Martona Selección', 0, 2, 'fotos/partido-2026-12-05.webp')
+on conflict (id) do update set foto = coalesce(public.partidos.foto, excluded.foto);
 
 -- 6) Cambios en vivo para temas y partidos
 do $$ begin alter publication supabase_realtime add table public.tareas;   exception when duplicate_object then null; end $$;
