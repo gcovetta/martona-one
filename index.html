@@ -481,7 +481,7 @@ input:disabled{cursor:not-allowed}
           </div>
         </fieldset>
         <div class="row3">
-          <label for="f-ideal">Posición ideal<select id="f-ideal"></select></label>
+          <label for="f-ideal">Posición ideal (o DT)<select id="f-ideal"></select></label>
           <label for="f-alt1">2ª opción<select id="f-alt1"></select></label>
           <label for="f-alt2">3ª opción<select id="f-alt2"></select></label>
         </div>
@@ -652,8 +652,11 @@ document.querySelectorAll('.shw').forEach(b=>b.onclick=()=>{SHOW[b.dataset.k]=!S
 syncShow();
 
 /* ---------- formulario ---------- */
-const opts=(first)=>`<option value="">${first}</option>`+Object.entries(POS).map(([k,v])=>`<option value="${k}">${v.n}</option>`).join('');
-$('f-ideal').innerHTML=opts('Sin definir');$('f-alt1').innerHTML=opts('—');$('f-alt2').innerHTML=opts('—');
+const opts=(first,noDT)=>`<option value="">${first}</option>`+Object.entries(POS).filter(([k])=>!(noDT&&k==='DT')).map(([k,v])=>`<option value="${k}">${v.n}</option>`).join('');
+$('f-ideal').innerHTML=opts('Sin definir');$('f-alt1').innerHTML=opts('—',1);$('f-alt2').innerHTML=opts('—',1);
+// el DT no elige posiciones alternativas: es solo DT
+function syncDT(){const dt=$('f-ideal').value==='DT';['f-alt1','f-alt2'].forEach(id=>{const l=$(id).closest('label');l.hidden=dt;if(dt)$(id).value=''})}
+$('f-ideal').addEventListener('change',syncDT);
 let editing=null, photoData='', delArmed=false;
 function syncGuest(){const g=$('f-guest').checked;$('f-uf').disabled=g;$('f-uf').closest('label').classList.toggle('off',g);if(g)$('f-uf').value=''}
 $('f-guest').onchange=syncGuest;
@@ -661,7 +664,7 @@ function resetForm(){
   editing=null;photoData='';delArmed=false;$('form').reset();
   $('formTitle').textContent='Sumar jugador nuevo';$('f-save').textContent='Sumar al plantel';
   $('f-warn').hidden=true;nameArmed=false;
-  $('f-cancel').hidden=true;$('f-del').hidden=true;$('f-del').textContent='Borrar';$('f-err').hidden=true;prev();syncInj();syncGuest();
+  $('f-cancel').hidden=true;$('f-del').hidden=true;$('f-del').textContent='Borrar';$('f-err').hidden=true;prev();syncInj();syncGuest();syncDT();
 }
 function prev(){
   const n=$('f-name').value||'?';
@@ -685,7 +688,7 @@ function openSheet(id){
   $('sh-name').textContent=p.name;
   $('sh-sub').textContent=[p.nick?`“${p.nick}”`:'',p.num?`N° ${p.num}`:''].filter(Boolean).join(' · ')||'Sin apodo ni número';
   const row=(k,v)=>`<dt>${k}</dt><dd>${v}</dd>`;
-  $('sh-list').innerHTML=row('Ideal',p.ideal?POS[p.ideal].n:'Sin definir')+row('2ª opción',p.alt1?POS[p.alt1].n:'—')+row('3ª opción',p.alt2?POS[p.alt2].n:'—')
+  $('sh-list').innerHTML=(p.ideal==='DT'?row('Rol','DT (director técnico)'):row('Ideal',p.ideal?POS[p.ideal].n:'Sin definir')+row('2ª opción',p.alt1?POS[p.alt1].n:'—')+row('3ª opción',p.alt2?POS[p.alt2].n:'—'))
     +row('Pierna',p.foot?FOOT[p.foot]:'Sin definir')+row('UF',p.guest?'Invitado':p.uf?esc(p.uf):'Sin cargar')+row('Cumpleaños',p.bday?bdayTxt(p.bday):'Sin cargar')+row('Estado',p.inj?`<b style="color:#ff8a80">${injTxt(p)}</b>`:'Disponible');
   $('sheet').hidden=false;$('sh-edit').focus();
 }
@@ -699,7 +702,7 @@ function edit(id){
   const p=byId(id);if(!p)return;
   if($('v-plantel').hidden)showTab('plantel');
   editing=id;photoData=p.photo||'';delArmed=false;
-  $('f-name').value=p.name;$('f-uf').value=p.uf||'';$('f-guest').checked=!!p.guest;syncGuest();$('f-nick').value=p.nick||'';$('f-foot').value=p.foot||'';$('f-bd').value=p.bday?String(+p.bday.slice(3)):'';$('f-bm').value=p.bday?String(+p.bday.slice(0,2)):'';$('f-num').value=p.num||'';$('f-ideal').value=p.ideal;$('f-alt1').value=p.alt1||'';$('f-alt2').value=p.alt2||'';$('f-inj').checked=!!p.inj;$('f-weeks').value=weeksLeft(p)??'';syncInj();
+  $('f-name').value=p.name;$('f-uf').value=p.uf||'';$('f-guest').checked=!!p.guest;syncGuest();syncDT();$('f-nick').value=p.nick||'';$('f-foot').value=p.foot||'';$('f-bd').value=p.bday?String(+p.bday.slice(3)):'';$('f-bm').value=p.bday?String(+p.bday.slice(0,2)):'';$('f-num').value=p.num||'';$('f-ideal').value=p.ideal;$('f-alt1').value=p.alt1||'';$('f-alt2').value=p.alt2||'';$('f-inj').checked=!!p.inj;$('f-weeks').value=weeksLeft(p)??'';syncInj();
   $('formTitle').textContent='Editar ficha';$('f-save').textContent='Guardar cambios';
   $('f-who').textContent=p.name;$('f-warn').hidden=false;nameArmed=false;
   $('f-cancel').hidden=false;$('f-del').hidden=false;$('f-del').textContent='Borrar';$('f-err').hidden=true;prev();
@@ -713,7 +716,7 @@ $('f-del').onclick=()=>{
 };
 $('form').onsubmit=e=>{
   e.preventDefault();
-  const guest=$('f-guest').checked,uf=guest?'':$('f-uf').value.trim().replace(/^uf\s*/i,''),name=$('f-name').value.trim(),nick=$('f-nick').value.trim(),foot=$('f-foot').value,bd=$('f-bd').value,bm=$('f-bm').value,num=parseInt($('f-num').value,10)||'',ideal=$('f-ideal').value,alt1=$('f-alt1').value,alt2=$('f-alt2').value;
+  const guest=$('f-guest').checked,uf=guest?'':$('f-uf').value.trim().replace(/^uf\s*/i,''),name=$('f-name').value.trim(),nick=$('f-nick').value.trim(),foot=$('f-foot').value,bd=$('f-bd').value,bm=$('f-bm').value,num=parseInt($('f-num').value,10)||'',ideal=$('f-ideal').value,alt1=ideal==='DT'?'':$('f-alt1').value,alt2=ideal==='DT'?'':$('f-alt2').value;
   const err=m=>{$('f-err').textContent=m;$('f-err').hidden=false};
   if(!name)return err('Falta el nombre.');
   if(editing){const o=byId(editing),norm=x=>x.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
@@ -1086,7 +1089,7 @@ document.addEventListener('mouseover',e=>{const f=e.target.closest('.face');if(f
 document.addEventListener('focusin',e=>{const f=e.target.closest('.face');if(f)showTip(f);else hideTip()});
 document.addEventListener('scroll',hideTip,true);
 /* ---------- app instalable y versiones ---------- */
-const APP_VERSION='1.1.3';
+const APP_VERSION='1.1.4';
 (function(){
   const w=document.querySelector('.wrap');const v=document.createElement('p');v.className='appver';v.textContent='Martona United · versión '+APP_VERSION;w.appendChild(v);
   const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
