@@ -287,6 +287,22 @@ mark{background:var(--gold);color:#231a00;border-radius:3px;padding:0 2px}
 .ufrow{align-items:end}
 .chk.off,label.off{opacity:.45}
 input:disabled{cursor:not-allowed}
+.mstats{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;text-align:center}
+.mstats div{background:var(--surface2);border:1px solid var(--line);border-radius:10px;padding:8px 2px;display:flex;flex-direction:column}
+.mstats b{font:800 1.6rem/1 var(--display);color:var(--accent);font-variant-numeric:tabular-nums}
+.mstats span{font:700 .72rem var(--display);letter-spacing:.08em;color:var(--muted)}
+.mlist{display:flex;flex-direction:column}
+.match{display:flex;gap:12px;align-items:flex-start;padding:12px 2px;border:0;border-top:1px solid var(--line);background:none;color:inherit;font:inherit;text-align:left;cursor:pointer;width:100%}
+.match:first-child{border-top:0}
+.mres{flex:none;width:40px;height:40px;border-radius:10px;display:grid;place-items:center;font:800 1.1rem var(--display)}
+.mres.G{background:var(--ok);color:#06200d}.mres.E{background:var(--alt);color:#231a00}.mres.P{background:var(--bad);color:#fff}
+.mres.next{background:var(--surface2);border:1px dashed var(--muted);color:var(--muted);font-size:.72rem}
+.minfo{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
+.mtop{font-size:.8rem;color:var(--muted);text-transform:capitalize}
+.mline{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:8px}
+.mteam{font-weight:700;font-size:.95rem;overflow-wrap:anywhere}
+.mteam:last-child{text-align:right}
+.mscore{font:800 1.5rem var(--display);color:var(--gold);font-variant-numeric:tabular-nums;white-space:nowrap}
 </style>
 
 <div class="wrap">
@@ -297,7 +313,7 @@ input:disabled{cursor:not-allowed}
 
   <div class="tabs" role="tablist">
     <button role="tab" id="tab-cancha" aria-selected="true" data-tab="cancha">Cancha</button>
-    <button role="tab" id="tab-tabla" aria-selected="false" data-tab="tabla">Tabla</button>
+    <button role="tab" id="tab-partidos" aria-selected="false" data-tab="partidos">Partidos</button>
     <button role="tab" id="tab-plantel" aria-selected="false" data-tab="plantel">Plantel</button>
     <button role="tab" id="tab-temas" aria-selected="false" data-tab="temas">Temas <span class="tcount" id="tcount"></span></button>
     <button role="tab" id="tab-camisetas" aria-selected="false" data-tab="camisetas">Camisetas</button>
@@ -368,12 +384,38 @@ input:disabled{cursor:not-allowed}
     </div>
   </section>
 
-  <!-- TABLA -->
-  <section id="v-tabla" class="view" hidden>
-    <div class="panel">
-      <h2>Posiciones del plantel</h2>
-      <span style="color:var(--muted);font-size:.88rem">Los puestos de la táctica <b id="tblForm"></b>; "Nec." es cuántos titulares pide cada uno. Cambiala en la pestaña Cancha. Los nombres en gris eligieron ese puesto como alternativa. Los lesionados no se cuentan.</span>
-      <div class="tbl"><table id="table"></table></div>
+  <!-- PARTIDOS -->
+  <section id="v-partidos" class="view" hidden>
+    <div style="display:flex;flex-direction:column;gap:16px">
+      <div class="panel">
+        <h2>Resumen</h2>
+        <div class="msum" id="m-sum"></div>
+      </div>
+      <div class="panel">
+        <h2>Partidos</h2>
+        <div class="mlist" id="m-list"></div>
+      </div>
+      <form class="panel" id="mform" autocomplete="off">
+        <h2 id="mformTitle">Cargar partido</h2>
+        <div class="row2">
+          <label for="m-date">Fecha<input id="m-date" type="date" required></label>
+          <label for="m-type">Tipo<select id="m-type"><option>Amistoso</option><option>Torneo</option><option>Copa</option></select></label>
+        </div>
+        <label for="m-rival">Rival<input id="m-rival" required maxlength="40" placeholder="Ej: Martona Selección"></label>
+        <div class="row2">
+          <label for="m-gf">Goles nuestros<input id="m-gf" type="number" min="0" max="30" inputmode="numeric" placeholder="—"></label>
+          <label for="m-gc">Goles rival<input id="m-gc" type="number" min="0" max="30" inputmode="numeric" placeholder="—"></label>
+        </div>
+        <label for="m-place">Cancha (opcional)<input id="m-place" maxlength="60" placeholder="Ej: La Martona"></label>
+        <label for="m-note">Notas (opcional)<textarea id="m-note" rows="2" maxlength="400" placeholder="Goles, figura, cómo salió…"></textarea></label>
+        <p class="sub2" style="margin:0">Si el partido todavía no se jugó, dejá los goles vacíos y queda como próximo.</p>
+        <p class="err" id="m-err" hidden></p>
+        <div class="btns">
+          <button class="btn primary" type="submit" id="m-save">Guardar partido</button>
+          <button class="btn" type="button" id="m-cancel" hidden>Cancelar</button>
+          <button class="btn danger" type="button" id="m-del" hidden>Borrar</button>
+        </div>
+      </form>
     </div>
   </section>
 
@@ -601,6 +643,7 @@ let pullT=null;
 function listen(){
   if(!sb)return;
   sb.channel('jugadores').on('postgres_changes',{event:'*',schema:'public',table:'jugadores'},()=>{clearTimeout(pullT);pullT=setTimeout(pull,400)}).subscribe();
+  let tm=null;sb.channel('partidos').on('postgres_changes',{event:'*',schema:'public',table:'partidos'},()=>{clearTimeout(tm);tm=setTimeout(pullM,400)}).subscribe();
   let tt=null;sb.channel('tareas').on('postgres_changes',{event:'*',schema:'public',table:'tareas'},()=>{clearTimeout(tt);tt=setTimeout(pullT2,400)}).subscribe();
 }
 
@@ -636,7 +679,7 @@ function stat(n,need){if(!need)return n?['alt','No se usa']:['ok','—'];return 
 document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
 function showTab(t){
   document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===t));
-  ['cancha','tabla','plantel','temas','camisetas','instalar'].forEach(v=>$('v-'+v).hidden=v!==t);
+  ['cancha','partidos','plantel','temas','camisetas','instalar'].forEach(v=>$('v-'+v).hidden=v!==t);
   const tb=document.querySelector(`.tabs [data-tab="${t}"]`);if(tb)tb.scrollIntoView({block:'nearest',inline:'nearest'});
   try{sessionStorage.setItem(KEY+'-tab',t)}catch(e){}
   render();
@@ -829,6 +872,7 @@ function renderCancha(C){
 
 /* ---------- tabla ---------- */
 function renderTabla(C){
+  if(!$('table'))return; // la solapa Tabla se sacó
   $('tblForm').textContent=FORMS[FORM].n;
   const lab=p=>mk(esc(dn(p)),p)+(p.foot?` <span class="fx">${p.foot==='A'?'ambas':p.foot==='I'?'zurdo':'diestro'}</span>`:'')+(p.inj?` <span style="color:#ff8a80;font-weight:700">(${injTxt(p)})</span>`:'');
   const names=(ip,ap)=>ip.map(lab).concat(ap.map(p=>`<span class="a">${lab(p)}</span>`)).join(', ')||'<span class="a">Nadie</span>';
@@ -1089,7 +1133,7 @@ document.addEventListener('mouseover',e=>{const f=e.target.closest('.face');if(f
 document.addEventListener('focusin',e=>{const f=e.target.closest('.face');if(f)showTip(f);else hideTip()});
 document.addEventListener('scroll',hideTip,true);
 /* ---------- app instalable y versiones ---------- */
-const APP_VERSION='1.1.4';
+const APP_VERSION='1.2.0';
 (function(){
   const w=document.querySelector('.wrap');const v=document.createElement('p');v.className='appver';v.textContent='Martona United · versión '+APP_VERSION;w.appendChild(v);
   const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
@@ -1117,7 +1161,55 @@ const APP_VERSION='1.1.4';
     setInterval(()=>reg.update(),30*60*1000);
   }).catch(()=>{});
 })();
-function render(){hideTip();renderQ();renderCamisetas();renderTally();renderTemas();const C=counts();renderCancha(C);renderTabla(C);renderPlantel()}
+/* ---------- partidos ---------- */
+const MKEY=KEY+'-partidos';
+const M_SEED=[{id:'m1',date:'2026-12-05',type:'Amistoso',rival:'Martona Selección',gf:0,gc:2,place:'',note:''}];
+let M=M_SEED.slice();try{const v=localStorage.getItem(MKEY);if(v)M=JSON.parse(v)}catch(e){}
+function saveM(){try{localStorage.setItem(MKEY,JSON.stringify(M))}catch(e){}}
+const mFrom=r=>({id:r.id,date:r.fecha,type:r.tipo||'Amistoso',rival:r.rival,gf:r.goles_favor??'',gc:r.goles_contra??'',place:r.lugar||'',note:r.notas||''});
+const mTo=m=>({id:m.id,fecha:m.date,tipo:m.type,rival:m.rival,goles_favor:m.gf===''?null:m.gf,goles_contra:m.gc===''?null:m.gc,lugar:m.place||null,notas:m.note||null});
+let mErr='';
+async function pullM(){if(!sb)return;const {data,error}=await sb.from('partidos').select('*').order('fecha',{ascending:false});
+  if(error){mErr='Falta crear la tabla de partidos en Supabase. Mientras tanto se guardan solo en este teléfono.';renderPartidos();return}
+  mErr='';M=data.map(mFrom);saveM();renderPartidos()}
+async function pushM(m){saveM();if(!sb)return;const {error}=await sb.from('partidos').upsert(mTo(m));if(error){mErr='No se pudo guardar en línea: '+error.message;renderPartidos()}}
+async function delM(id){saveM();if(!sb)return;await sb.from('partidos').delete().eq('id',id)}
+const played=m=>m.gf!==''&&m.gc!==''&&m.gf!=null&&m.gc!=null;
+const resOf=m=>!played(m)?'':m.gf>m.gc?'G':m.gf<m.gc?'P':'E';
+const fdate=d=>{const [y,mo,da]=d.split('-').map(Number);return new Date(y,mo-1,da).toLocaleDateString('es-AR',{weekday:'short',day:'numeric',month:'short'})};
+function renderPartidos(){
+  const list=[...M].sort((a,b)=>b.date.localeCompare(a.date));
+  const pj=list.filter(played),g=pj.filter(m=>resOf(m)==='G').length,e=pj.filter(m=>resOf(m)==='E').length,p=pj.filter(m=>resOf(m)==='P').length;
+  const gf=pj.reduce((a,m)=>a+ +m.gf,0),gc=pj.reduce((a,m)=>a+ +m.gc,0);
+  $('m-sum').innerHTML=(mErr?`<p class="err" style="margin:0">${esc(mErr)}</p>`:'')+`<div class="mstats">${[['PJ',pj.length],['G',g],['E',e],['P',p],['GF',gf],['GC',gc]].map(([k,v])=>`<div><b>${v}</b><span>${k}</span></div>`).join('')}</div>`;
+  $('m-list').innerHTML=list.length?list.map(m=>{const r=resOf(m);
+    return `<button type="button" class="match" data-mid="${m.id}">
+      <span class="mres ${r||'next'}">${r||'Próx.'}</span>
+      <span class="minfo"><span class="mtop">${esc(m.type)} · ${fdate(m.date)}${m.place?' · '+esc(m.place):''}</span>
+        <span class="mline"><span class="mteam">Martona United</span><span class="mscore">${played(m)?`${m.gf} - ${m.gc}`:'vs'}</span><span class="mteam">${esc(m.rival)}</span></span>
+        ${m.note?`<span class="tdesc">${esc(m.note)}</span>`:''}</span></button>`}).join(''):'<p class="empty">Todavía no hay partidos cargados.</p>';
+}
+let mEditing=null,mDelArmed=false;
+function mReset(){mEditing=null;mDelArmed=false;$('mform').reset();{const d=new Date();$('m-date').value=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`}
+  $('mformTitle').textContent='Cargar partido';$('m-save').textContent='Guardar partido';$('m-cancel').hidden=true;$('m-del').hidden=true;$('m-del').textContent='Borrar';$('m-err').hidden=true}
+function mEdit(id){const m=M.find(x=>x.id===id);if(!m)return;mEditing=id;mDelArmed=false;
+  $('m-date').value=m.date;$('m-type').value=m.type;$('m-rival').value=m.rival;$('m-gf').value=m.gf;$('m-gc').value=m.gc;$('m-place').value=m.place;$('m-note').value=m.note;
+  $('mformTitle').textContent='Editar partido';$('m-save').textContent='Guardar cambios';$('m-cancel').hidden=false;$('m-del').hidden=false;$('m-err').hidden=true;
+  $('mform').scrollIntoView({behavior:'smooth',block:'start'})}
+$('m-cancel').onclick=mReset;
+$('m-del').onclick=()=>{if(!mDelArmed){mDelArmed=true;$('m-del').textContent='Tocá de nuevo para borrar';return}const id=mEditing;M=M.filter(x=>x.id!==id);delM(id);mReset();renderPartidos()};
+$('mform').onsubmit=e=>{e.preventDefault();
+  const date=$('m-date').value,type=$('m-type').value,rival=$('m-rival').value.trim(),place=$('m-place').value.trim(),note=$('m-note').value.trim();
+  const n=v=>v===''?'':Math.max(0,parseInt(v,10)||0),gf=n($('m-gf').value),gc=n($('m-gc').value);
+  const err=t=>{$('m-err').textContent=t;$('m-err').hidden=false};
+  if(!date)return err('Falta la fecha.');if(!rival)return err('Falta el rival.');
+  if((gf==='')!==(gc===''))return err('Completá los goles de los dos equipos, o dejá los dos vacíos si todavía no se jugó.');
+  let m;if(mEditing){m=M.find(x=>x.id===mEditing);Object.assign(m,{date,type,rival,gf,gc,place,note})}
+  else{m={id:'m'+Date.now().toString(36),date,type,rival,gf,gc,place,note};M.push(m)}
+  pushM(m);mReset();renderPartidos()};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-mid]');if(b)mEdit(b.dataset.mid)});
+
+function render(){hideTip();renderPartidos();renderQ();renderCamisetas();renderTally();renderTemas();const C=counts();renderCancha(C);renderTabla(C);renderPlantel()}
 let t0='cancha';try{t0=sessionStorage.getItem(KEY+'-tab')||'cancha'}catch(e){}
-prev();tReset();showTab(t0);pull();pullT2();listen();
+prev();tReset();mReset();if(!['cancha','partidos','plantel','temas','camisetas','instalar'].includes(t0))t0='cancha';showTab(t0);pull();pullT2();pullM();listen();
 </script>
