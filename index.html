@@ -478,15 +478,6 @@ input:disabled{cursor:not-allowed}
   <section id="v-camisetas" class="view" hidden>
     <div style="display:flex;flex-direction:column;gap:16px">
       <div class="panel">
-        <h2>Indumentaria</h2>
-        <div class="kits">
-          <figure class="kit"><a href="kits/kit-titular.webp" target="_blank" rel="noopener"><img alt="Equipo titular de Martona United: camiseta blanca con franja verde y amarilla y short verde, de frente, de perfil y de espalda" src="kits/kit-titular.webp" loading="lazy" width="1600" height="667"></a><figcaption>Titular<span>Blanca · verde y amarillo</span></figcaption></figure>
-          <figure class="kit"><a href="kits/kit-suplente.webp" target="_blank" rel="noopener"><img alt="Equipo suplente de Martona United: camiseta verde petróleo con franja crema y amarilla y short crudo, de frente, de perfil y de espalda" src="kits/kit-suplente.webp" loading="lazy" width="1600" height="667"></a><figcaption>Suplente<span>Verde petróleo · short crudo</span></figcaption></figure>
-          <figure class="kit"><a href="kits/kit-arquero.webp" target="_blank" rel="noopener"><img alt="Conjunto de arquero de Martona United, violeta, de frente, de perfil y de espalda" src="kits/kit-arquero.webp" loading="lazy" width="1600" height="895"></a><figcaption>Arquero<span>Violeta</span></figcaption></figure>
-          <figure class="kit"><a href="kits/kit-cuerpo-tecnico.webp" target="_blank" rel="noopener"><img alt="Remera amarilla del cuerpo técnico de Martona United, de frente y de espalda con la leyenda Cuerpo Técnico" src="kits/kit-cuerpo-tecnico.webp" loading="lazy" width="1600" height="902"></a><figcaption>Cuerpo técnico<span>Remera amarilla</span></figcaption></figure>
-        </div>
-      </div>
-      <div class="panel">
         <p class="sub2" style="margin:0">Cada uno completa su número, el nombre que quiere en la espalda (apodo, apellido o lo que quiera) y su talle. Si quiere una camiseta para su hijo, marcá <b>Hijo: Sí</b> y elegí el talle del chico. Se guarda solo al cambiar cada dato.</p>
         <div class="search"><label for="cam-q" class="sr">Filtrar camisetas</label>
           <svg class="sico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
@@ -498,6 +489,15 @@ input:disabled{cursor:not-allowed}
       <div class="panel">
         <div class="toolbar"><h2>Pedido de camisetas</h2><button class="btn small" type="button" id="cam-copy">Copiar pedido</button></div>
         <div class="camsum" id="cam-sum"></div>
+      </div>
+      <div class="panel">
+        <h2>Indumentaria</h2>
+        <div class="kits">
+          <figure class="kit"><a href="kits/kit-titular.webp" target="_blank" rel="noopener"><img alt="Equipo titular de Martona United: camiseta blanca con franja verde y amarilla y short verde, de frente, de perfil y de espalda" src="kits/kit-titular.webp" loading="lazy" width="1600" height="667"></a><figcaption>Titular<span>Blanca · verde y amarillo</span></figcaption></figure>
+          <figure class="kit"><a href="kits/kit-suplente.webp" target="_blank" rel="noopener"><img alt="Equipo suplente de Martona United: camiseta verde petróleo con franja crema y amarilla y short crudo, de frente, de perfil y de espalda" src="kits/kit-suplente.webp" loading="lazy" width="1600" height="667"></a><figcaption>Suplente<span>Verde petróleo · short crudo</span></figcaption></figure>
+          <figure class="kit"><a href="kits/kit-arquero.webp" target="_blank" rel="noopener"><img alt="Conjunto de arquero de Martona United, violeta, de frente, de perfil y de espalda" src="kits/kit-arquero.webp" loading="lazy" width="1600" height="895"></a><figcaption>Arquero<span>Violeta</span></figcaption></figure>
+          <figure class="kit"><a href="kits/kit-cuerpo-tecnico.webp" target="_blank" rel="noopener"><img alt="Remera amarilla del cuerpo técnico de Martona United, de frente y de espalda con la leyenda Cuerpo Técnico" src="kits/kit-cuerpo-tecnico.webp" loading="lazy" width="1600" height="902"></a><figcaption>Cuerpo técnico<span>Remera amarilla</span></figcaption></figure>
+        </div>
       </div>
     </div>
   </section>
@@ -1183,7 +1183,7 @@ document.addEventListener('mouseover',e=>{const f=e.target.closest('.face');if(f
 document.addEventListener('focusin',e=>{const f=e.target.closest('.face');if(f)showTip(f);else hideTip()});
 document.addEventListener('scroll',hideTip,true);
 /* ---------- app instalable y versiones ---------- */
-const APP_VERSION='1.3.3';
+const APP_VERSION='1.3.4';
 (function(){
   const w=document.querySelector('.wrap');const v=document.createElement('p');v.className='appver';v.textContent='Martona United · versión '+APP_VERSION;w.appendChild(v);
   const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
