@@ -275,6 +275,12 @@ mark{background:var(--gold);color:#231a00;border-radius:3px;padding:0 2px}
 .camwho .av{width:34px;height:34px;font-size:.8rem;box-shadow:none}
 .camwho .av .num,.camwho .av .foot,.camwho .av .inj,.camwho .av .injw{display:none}
 .camf{display:grid;grid-template-columns:70px repeat(3,minmax(0,1fr));gap:8px}
+.camf .span3{grid-column:span 3}
+.cdorso{text-transform:uppercase;font-family:var(--display);font-weight:800;letter-spacing:.06em}
+.cdorso::placeholder{text-transform:none;font-family:var(--body);font-weight:500;letter-spacing:0}
+.dtnum{display:flex;flex-direction:column;gap:4px}
+.lbl2{font-size:.68rem;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.dtbadge{min-height:40px;display:grid;place-items:center;border-radius:9px;background:var(--gold);color:#231a00;font:800 1.05rem var(--display);letter-spacing:.06em}
 .camf label{font-size:.68rem}
 .camf input,.camf select{padding:8px;min-height:40px}
 .cin.dup{border-color:var(--bad);box-shadow:0 0 0 2px var(--bad)}
@@ -406,7 +412,7 @@ mark{background:var(--gold);color:#231a00;border-radius:3px;padding:0 2px}
         <p class="err" id="cam-dup" hidden></p>
       </div>
       <div class="panel">
-        <p class="sub2" style="margin:0">Cada uno completa su número y talle. Si quiere una camiseta para su hijo, marcá <b>Hijo: Sí</b> y elegí el talle del chico. Se guarda solo al cambiar cada dato.</p>
+        <p class="sub2" style="margin:0">Cada uno completa su número, el nombre que quiere en la espalda (apodo, apellido o lo que quiera) y su talle. Si quiere una camiseta para su hijo, marcá <b>Hijo: Sí</b> y elegí el talle del chico. Se guarda solo al cambiar cada dato.</p>
         <div class="camlist" id="cam-list"></div>
       </div>
     </div>
@@ -559,9 +565,9 @@ function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 /* ---------- Supabase ---------- */
 const sb=(SUPABASE_URL&&SUPABASE_ANON_KEY&&window.supabase)?window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY):null;
 function setSync(cls,txt){const el=$('sync');if(!el)return;el.className='sync '+cls;el.textContent=txt}
-const toRow=p=>({id:p.id,name:p.name,nick:p.nick||null,foot:p.foot||null,cumple:p.bday||null,talle:p.talle||null,hijo:!!p.hijo,hijo_talle:p.hijoTalle||null,num:p.num||null,ideal:p.ideal||null,alt1:p.alt1||null,alt2:p.alt2||null,photo:p.photo||null,
+const toRow=p=>({id:p.id,name:p.name,nick:p.nick||null,foot:p.foot||null,cumple:p.bday||null,talle:p.talle||null,dorso:p.dorso||null,hijo:!!p.hijo,hijo_talle:p.hijoTalle||null,num:p.num||null,ideal:p.ideal||null,alt1:p.alt1||null,alt2:p.alt2||null,photo:p.photo||null,
   inj:!!p.inj,inj_weeks:p.injWeeks||null,inj_since:p.injSince?new Date(p.injSince).toISOString():null});
-const fromRow=r=>({id:r.id,name:r.name,nick:r.nick||'',foot:r.foot||'',bday:r.cumple||'',talle:r.talle||'',hijo:!!r.hijo,hijoTalle:r.hijo_talle||'',num:r.num||'',ideal:r.ideal||'',alt1:r.alt1||'',alt2:r.alt2||'',photo:r.photo||'',
+const fromRow=r=>({id:r.id,name:r.name,nick:r.nick||'',foot:r.foot||'',bday:r.cumple||'',talle:r.talle||'',dorso:r.dorso||'',hijo:!!r.hijo,hijoTalle:r.hijo_talle||'',num:r.num||'',ideal:r.ideal||'',alt1:r.alt1||'',alt2:r.alt2||'',photo:r.photo||'',
   inj:!!r.inj,injWeeks:r.inj_weeks||0,injSince:r.inj_since?Date.parse(r.inj_since):0});
 async function pull(){
   if(!sb){setSync('off','Guardado solo en este dispositivo');return}
@@ -572,7 +578,7 @@ async function pull(){
 async function pushPlayer(p){
   save();if(!sb)return;
   let {error}=await sb.from('jugadores').upsert(toRow(p));
-  if(error&&/nick|foot|cumple|talle|hijo/.test(error.message)){const row=toRow(p);['nick','foot','cumple','talle','hijo','hijo_talle'].forEach(k=>delete row[k]);({error}=await sb.from('jugadores').upsert(row));}
+  if(error&&/nick|foot|cumple|talle|hijo|dorso/.test(error.message)){const row=toRow(p);['nick','foot','cumple','talle','hijo','hijo_talle','dorso'].forEach(k=>delete row[k]);({error}=await sb.from('jugadores').upsert(row));}
   if(error){setSync('off','No se pudo guardar en línea: '+error.message)}else setSync('on','Sincronizado con el equipo');
 }
 async function removePlayer(id){
@@ -891,19 +897,21 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('[data-cmpadd]'
   const k=b.dataset.cmpadd;(k==='all'?CMP.missing.slice():[CMP.missing[+k]]).forEach(addFromList);render();runCompare()});
 /* ---------- camisetas: número, talle y camiseta para el hijo ---------- */
 const TALLES=['XS','S','M','L','XL','XXL','XXXL'],TALLES_HIJO=['2','4','6','8','10','12','14','16'];
+const dorsoSug=p=>'Ej: '+(p.nick||p.name.trim().split(/\s+/).slice(-1)[0]).toUpperCase();
 const opt=(arr,v,first)=>`<option value="">${first}</option>`+arr.map(x=>`<option value="${x}"${x===v?' selected':''}>${x}</option>`).join('');
 function camPeople(){return sorted().sort((a,b)=>(a.ideal==='DT')-(b.ideal==='DT')||a.name.localeCompare(b.name,'es'))}
 let camMsg='';
 function renderCamisetas(){
   if($('v-camisetas').contains(document.activeElement)&&document.activeElement.tagName!=='BUTTON')return; // no pisar mientras alguien escribe
   const list=camPeople();
-  const nums={};list.forEach(p=>{if(p.num)(nums[p.num]=nums[p.num]||[]).push(p)});
+  const nums={};list.forEach(p=>{if(p.num&&p.ideal!=='DT')(nums[p.num]=nums[p.num]||[]).push(p)});
   const dups=Object.entries(nums).filter(([,a])=>a.length>1);
   $('cam-list').innerHTML=list.map(p=>{const dup=p.num&&nums[p.num].length>1;
     return `<div class="camrow${p.ideal==='DT'?' isdt':''}" data-pid="${p.id}">
       <div class="camwho">${avatar(p,'')}<span><b>${esc(p.name)}</b>${p.nick?` <span class="nick">“${esc(p.nick)}”</span>`:''}${p.ideal==='DT'?' <span class="tag">DT</span>':''}</span></div>
       <div class="camf">
-        <label for="cn-${p.id}">N°<input id="cn-${p.id}" class="cin${dup?' dup':''}" data-k="num" type="number" min="0" max="99" inputmode="numeric" value="${esc(p.num||'')}" placeholder="—"></label>
+        ${p.ideal==='DT'?`<div class="dtnum"><span class="lbl2">N°</span><span class="dtbadge">DT</span></div>`:`<label for="cn-${p.id}">N°<input id="cn-${p.id}" class="cin${dup?' dup':''}" data-k="num" type="number" min="0" max="99" inputmode="numeric" value="${esc(p.num||'')}" placeholder="—"></label>`}
+        <label for="cd-${p.id}" class="span3">Nombre en la espalda<input id="cd-${p.id}" class="cdorso" data-k="dorso" maxlength="14" value="${esc(p.dorso||'')}" placeholder="${esc(dorsoSug(p))}" autocapitalize="characters"></label>
         <label for="ct-${p.id}">Talle<select id="ct-${p.id}" data-k="talle">${opt(TALLES,p.talle,'—')}</select></label>
         <label for="ch-${p.id}">Hijo<select id="ch-${p.id}" data-k="hijo"><option value="0"${p.hijo?'':' selected'}>No</option><option value="1"${p.hijo?' selected':''}>Sí</option></select></label>
         ${p.hijo?`<label for="cht-${p.id}">Talle hijo<select id="cht-${p.id}" data-k="hijoTalle">${opt(TALLES_HIJO,p.hijoTalle,'—')}</select></label>`:''}
@@ -911,7 +919,7 @@ function renderCamisetas(){
   const withT=list.filter(p=>p.talle),hijos=list.filter(p=>p.hijo);
   const taken=Object.keys(nums).map(Number).sort((a,b)=>a-b);
   const count=(arr,k,order)=>order.map(t=>[t,arr.filter(p=>p[k]===t).length]).filter(([,n])=>n);
-  $('cam-sum').innerHTML=`<div class="camstat"><b>${withT.length}</b> de ${list.length} con talle · <b>${list.filter(p=>p.num).length}</b> con número · <b>${hijos.length}</b> para hijos</div>`
+  $('cam-sum').innerHTML=`<div class="camstat"><b>${withT.length}</b> de ${list.length} con talle · <b>${list.filter(p=>p.num&&p.ideal!=='DT').length}</b> con número · <b>${list.filter(p=>p.dorso).length}</b> con nombre · <b>${hijos.length}</b> para hijos</div>`
     +(withT.length?`<div class="chips">${count(withT,'talle',TALLES).map(([t,n])=>`<span class="chip"><b>${n}</b> ${t}</span>`).join('')}</div>`:'')
     +(hijos.length?`<div class="chips"><span class="sub2">Hijos:</span>${count(hijos,'hijoTalle',TALLES_HIJO).map(([t,n])=>`<span class="chip"><b>${n}</b> talle ${t}</span>`).join('')}${hijos.some(p=>!p.hijoTalle)?`<span class="chip"><b>${hijos.filter(p=>!p.hijoTalle).length}</b> sin talle</span>`:''}</div>`:'')
     +(taken.length?`<p class="sub2" style="margin:0">Números ocupados: ${taken.join(', ')}</p>`:'')+(list.length-withT.length?`<p class="sub2" style="margin:0">Falta talle: ${list.filter(p=>!p.talle).map(p=>esc(p.nick||shortName(p.name))).join(', ')}</p>`:'');
@@ -921,16 +929,17 @@ function renderCamisetas(){
 $('cam-list').addEventListener('change',e=>{const el=e.target.closest('[data-k]');if(!el)return;
   const p=byId(el.closest('[data-pid]').dataset.pid);if(!p)return;const k=el.dataset.k;
   if(k==='num'){const v=parseInt(el.value,10);
-    const other=!isNaN(v)&&S.players.find(o=>o.id!==p.id&&+o.num===v);
+    const other=!isNaN(v)&&S.players.find(o=>o.id!==p.id&&o.ideal!=='DT'&&+o.num===v);
     if(other){el.value=p.num||'';camMsg=`El ${v} ya lo tiene ${dn(other)}. Elegí otro número.`;el.blur();renderCamisetas();return}
     p.num=isNaN(v)?'':v}
+  else if(k==='dorso'){p.dorso=el.value.trim().toUpperCase().slice(0,14)}
   else if(k==='hijo'){p.hijo=el.value==='1';if(!p.hijo)p.hijoTalle=''}
   else p[k]=el.value;
   camMsg='';pushPlayer(p);el.blur();render()});
 $('cam-copy').onclick=async()=>{
   const list=camPeople();
   const lines=['PEDIDO DE CAMISETAS · MARTONA UNITED',''];
-  list.forEach(p=>lines.push(`${p.num?'N° '+p.num:'Sin número'} · ${p.name}${p.ideal==='DT'?' (DT)':''} · Talle ${p.talle||'—'}`));
+  list.forEach(p=>lines.push(`${p.ideal==='DT'?'DT':p.num?'N° '+p.num:'Sin número'} · ${p.dorso?'"'+p.dorso+'"':'Sin nombre'} · ${p.name} · Talle ${p.talle||'—'}`));
   const hijos=list.filter(p=>p.hijo);
   if(hijos.length){lines.push('','HIJOS');hijos.forEach(p=>lines.push(`${p.name} · Talle ${p.hijoTalle||'—'}`))}
   const txt=lines.join('\n');
@@ -1060,7 +1069,7 @@ document.addEventListener('mouseover',e=>{const f=e.target.closest('.face');if(f
 document.addEventListener('focusin',e=>{const f=e.target.closest('.face');if(f)showTip(f);else hideTip()});
 document.addEventListener('scroll',hideTip,true);
 /* ---------- app instalable y versiones ---------- */
-const APP_VERSION='1.1.0';
+const APP_VERSION='1.1.1';
 (function(){
   const w=document.querySelector('.wrap');const v=document.createElement('p');v.className='appver';v.textContent='Martona United · versión '+APP_VERSION;w.appendChild(v);
   const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
