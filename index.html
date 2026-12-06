@@ -608,7 +608,6 @@ input:disabled{cursor:not-allowed}
         <div class="kv"><span>Cuotas de la liga</span><b>10 meses, desde el próximo torneo</b></div>
         <div class="kv"><span>Inicio del torneo</span><b class="tbd">A confirmar</b></div>
         <div class="kv"><span>DT y comisión</span><b class="tbd">A confirmar</b></div>
-        <div class="alert" role="note"><b>Por confirmar:</b> si hay que pagar además un 20% de lo de la liga ($82.000 por mes) y a qué corresponde.</div>
       </div>
 
       <div class="panel">
@@ -1370,7 +1369,7 @@ document.addEventListener('mouseover',e=>{const f=e.target.closest('.face');if(f
 document.addEventListener('focusin',e=>{const f=e.target.closest('.face');if(f)showTip(f);else hideTip()});
 document.addEventListener('scroll',hideTip,true);
 /* ---------- app instalable y versiones ---------- */
-const APP_VERSION='1.5.6';
+const APP_VERSION='1.5.7';
 (function(){
   const w=document.querySelector('.wrap');const v=document.createElement('p');v.className='appver';v.textContent='Martona United · versión '+APP_VERSION;w.appendChild(v);
   const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
