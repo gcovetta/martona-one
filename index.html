@@ -576,6 +576,7 @@ input:disabled{cursor:not-allowed}
 
       <div class="panel">
         <h2>Lo que ya sabemos</h2>
+        <div class="kv"><span>Tesoreros</span><b>Agus, Garo y Javi</b></div>
         <div class="kv"><span>Cuota por jugador</span><b>$60.000 / mes</b></div>
         <div class="kv"><span>Liga ADUES (categoría Mayores)</span><b>$410.000 / mes</b></div>
         <div class="kv"><span>Cuotas de la liga</span><b>10 meses, desde el próximo torneo</b></div>
@@ -589,7 +590,7 @@ input:disabled{cursor:not-allowed}
         <ol class="steps">
           <li>Cada mes se abre la caja: cuota de <b>$60.000</b> por jugador.</li>
           <li>Transferís al alias del equipo y <b>subís el comprobante</b> desde la app. Quedás en amarillo, "Revisar".</li>
-          <li>El tesorero lo revisa y lo <b>confirma</b>: pasás a verde, "Pagó".</li>
+          <li>Uno de los tesoreros (Agus, Garo o Javi) lo revisa y lo <b>confirma</b>: pasás a verde, "Pagó".</li>
           <li>Con lo cobrado se paga primero la <b>liga, el DT y la comisión</b>.</li>
           <li>Lo que sobra queda para <b>pelotas, pecheras, bebidas</b> y lo que haga falta. El saldo pasa al mes siguiente.</li>
         </ol>
@@ -605,7 +606,7 @@ input:disabled{cursor:not-allowed}
         <div class="pbar"><span style="width:74%"></span></div>
         <div class="prow"><span class="pchip ok">Pagó</span><span class="pchip rev">Revisar</span><span class="pchip debe">Debe</span></div>
         <button class="btn primary" type="button" disabled>Pagué: subir mi comprobante</button>
-        <p class="sub2" style="margin:0">Vista previa de ejemplo. Falta definir el PIN del tesorero, la fecha de inicio del torneo y los montos de DT y comisión.</p>
+        <p class="sub2" style="margin:0">Vista previa de ejemplo. Falta definir el PIN de los tesoreros, la fecha de inicio del torneo y los montos de DT y comisión.</p>
       </div>
     </div>
   </section>
@@ -1296,7 +1297,7 @@ document.addEventListener('mouseover',e=>{const f=e.target.closest('.face');if(f
 document.addEventListener('focusin',e=>{const f=e.target.closest('.face');if(f)showTip(f);else hideTip()});
 document.addEventListener('scroll',hideTip,true);
 /* ---------- app instalable y versiones ---------- */
-const APP_VERSION='1.4.2';
+const APP_VERSION='1.4.3';
 (function(){
   const w=document.querySelector('.wrap');const v=document.createElement('p');v.className='appver';v.textContent='Martona United · versión '+APP_VERSION;w.appendChild(v);
   const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
