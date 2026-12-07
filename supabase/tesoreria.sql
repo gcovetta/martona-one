@@ -25,8 +25,11 @@ create table if not exists public.teso_movs (
   categoria   text not null,
   detalle     text,
   monto       int  not null,
-  comprobante text
+  comprobante text,
+  fondo       text not null default 'caja'  -- 'caja' (cuotas del mes) | 'sponsors' (fondo aparte)
 );
+-- si ya habías creado la tabla antes, esto le agrega la columna:
+alter table public.teso_movs add column if not exists fondo text not null default 'caja';
 
 alter table public.teso_config enable row level security;
 alter table public.teso_pagos  enable row level security;
@@ -40,4 +43,6 @@ create policy "teso_pagos abierta en prueba" on public.teso_pagos for all to ano
 drop policy if exists "teso_movs abierta en prueba" on public.teso_movs;
 create policy "teso_movs abierta en prueba" on public.teso_movs for all to anon using (true) with check (true);
 
-alter publication supabase_realtime add table public.teso_config, public.teso_pagos, public.teso_movs;
+do $$ begin
+  alter publication supabase_realtime add table public.teso_config, public.teso_pagos, public.teso_movs;
+exception when duplicate_object then null; end $$;
