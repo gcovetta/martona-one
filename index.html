@@ -539,12 +539,12 @@ input:disabled{cursor:not-allowed}
       </div>
       </div>
       <div class="panel">
-        <h2>Resumen</h2>
-        <div class="msum" id="m-sum"></div>
-      </div>
-      <div class="panel">
         <h2>Partidos</h2>
         <div class="mlist" id="m-list"></div>
+      </div>
+      <div class="panel">
+        <h2>Resumen</h2>
+        <div class="msum" id="m-sum"></div>
       </div>
       <div class="panel">
         <h2>Sponsors</h2>
@@ -1560,7 +1560,7 @@ document.addEventListener('mouseover',e=>{const f=e.target.closest('.face');if(f
 document.addEventListener('focusin',e=>{const f=e.target.closest('.face');if(f)showTip(f);else hideTip()});
 document.addEventListener('scroll',hideTip,true);
 /* ---------- app instalable y versiones ---------- */
-const APP_VERSION='1.7.6';
+const APP_VERSION='1.7.7';
 (function(){
   const w=document.querySelector('.wrap');const v=document.createElement('p');v.className='appver';v.textContent='Martona United · versión '+APP_VERSION;w.appendChild(v);
   const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
