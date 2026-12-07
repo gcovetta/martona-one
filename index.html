@@ -1572,7 +1572,7 @@ document.addEventListener('mouseover',e=>{const f=e.target.closest('.face');if(f
 document.addEventListener('focusin',e=>{const f=e.target.closest('.face');if(f)showTip(f);else hideTip()});
 document.addEventListener('scroll',hideTip,true);
 /* ---------- app instalable y versiones ---------- */
-const APP_VERSION='1.7.9';
+const APP_VERSION='1.8.0';
 (function(){
   const w=document.querySelector('.wrap');const v=document.createElement('p');v.className='appver';v.textContent='Martona United · versión '+APP_VERSION;w.appendChild(v);
   const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
@@ -1720,11 +1720,14 @@ const tsFail=msg=>{tsErr=msg;renderTeso()};
 async function pullTS(){if(!sb||!isAdmin())return;
   const [c,p,v]=await Promise.all([sb.from('teso_config').select('*').eq('id','main').maybeSingle(),sb.from('teso_pagos').select('*'),sb.from('teso_movs').select('*')]);
   if(c.error||p.error||v.error){tsErr='Faltan las tablas de tesorería en Supabase: por ahora lo que cargues queda solo en este teléfono.';renderTeso();return}
-  tsErr='';if(c.data&&c.data.data)TS.cfg=tsFix(c.data.data);TS.pagos=p.data.map(pFrom);TS.movs=v.data.map(vFrom);
+  tsErr='';if(c.data&&c.data.data)TS.cfg=tsFix(c.data.data);// lo que no se pudo subir sigue en el teléfono: no se pierde al leer la base y se reintenta
+  const pend=TS.pend||{p:[],v:[]},rp=p.data.map(pFrom),rv=v.data.map(vFrom),lp=TS.pagos.filter(x=>pend.p.includes(x.id)&&!rp.some(y=>y.id===x.id)),lv=TS.movs.filter(x=>pend.v.includes(x.id)&&!rv.some(y=>y.id===x.id));
+  TS.pagos=[...rp,...lp];TS.movs=[...rv,...lv];TS.pend={p:[],v:[]};lp.forEach(tsPushP);lv.forEach(tsPushV);
   tsSave();renderTeso()}
-async function tsPushP(x){tsSave();if(!sb)return;const {error}=await sb.from('teso_pagos').upsert(pTo(x));if(error)tsFail('No se pudo guardar en línea: '+error.message)}
+const tsPend=(k,id,bad)=>{TS.pend=TS.pend||{p:[],v:[]};TS.pend[k]=TS.pend[k].filter(i=>i!==id);if(bad)TS.pend[k].push(id);tsSave()};
+async function tsPushP(x){tsSave();if(!sb)return;const {error}=await sb.from('teso_pagos').upsert(pTo(x));tsPend('p',x.id,!!error);if(error)tsFail('No se pudo guardar en línea (queda guardado en este teléfono): '+error.message)}
 async function tsDelP(id){tsSave();if(!sb)return;const {error}=await sb.from('teso_pagos').delete().eq('id',id);if(error)tsFail('No se pudo borrar en línea: '+error.message)}
-async function tsPushV(x){tsSave();if(!sb)return;const {error}=await sb.from('teso_movs').upsert(vTo(x));if(error)tsFail('No se pudo guardar en línea: '+error.message)}
+async function tsPushV(x){tsSave();if(!sb)return;const {error}=await sb.from('teso_movs').upsert(vTo(x));tsPend('v',x.id,!!error);if(error)tsFail(/fondo/.test(error.message)?'Falta correr el SQL nuevo de tesorería (columna fondo): lo de sponsors queda solo en este teléfono hasta que lo corras.':'No se pudo guardar en línea (queda guardado en este teléfono): '+error.message)}
 async function tsDelV(id){tsSave();if(!sb)return;const {error}=await sb.from('teso_movs').delete().eq('id',id);if(error)tsFail('No se pudo borrar en línea: '+error.message)}
 async function tsPushC(){tsSave();if(!sb)return;const {error}=await sb.from('teso_config').upsert({id:'main',data:TS.cfg});if(error)tsFail('No se pudo guardar en línea: '+error.message)}
 function shrink(file,cb){if(file.type==='application/pdf'||/\.pdf$/i.test(file.name)){if(file.size>1.5e6){tsFail('El PDF es muy pesado (máximo 1,5 MB).');return}const rd=new FileReader();rd.onload=()=>cb(rd.result);rd.readAsDataURL(file);return}
