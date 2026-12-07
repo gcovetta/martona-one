@@ -439,6 +439,7 @@ input:disabled{cursor:not-allowed}
 .sptrio{background:var(--bg);border-radius:12px;padding:10px 12px}.sptrio .neg{color:#ff8a7a}
 .tsform.editing{outline:2px solid var(--alt);outline-offset:6px;border-radius:6px}
 .cuotahist{display:flex;flex-direction:column;gap:8px;border-top:1px solid var(--line);padding-top:12px}.cuotahist .kv b{display:flex;align-items:center;gap:8px}
+.faltcopy{display:flex;align-items:center;gap:10px;flex-wrap:wrap}#cam-fmsg{white-space:pre-wrap}
 </style>
 
 <div class="wrap">
@@ -622,6 +623,7 @@ input:disabled{cursor:not-allowed}
         <p class="sub2" id="cam-qn" style="margin:0" hidden></p>
         <p class="err" id="cam-dup" hidden></p>
         <div class="toolbar"><h2>Faltan cargar</h2><span class="sub2" id="cam-faltan"></span></div>
+        <div class="faltcopy"><button type="button" class="btn small primary" id="cam-fcopy">Copiar lista de faltantes</button><span class="sub2" id="cam-fmsg" aria-live="polite">Para pegar en el grupo: quién no cargó talle, número o nombre.</span></div>
         <div class="camlist" id="cam-list"></div>
       </div>
       <div class="panel">
@@ -1319,6 +1321,9 @@ const opt=(arr,v,first)=>`<option value="">${first}</option>`+arr.map(x=>`<optio
 function camPeople(){return sorted().sort((a,b)=>(a.ideal==='DT')-(b.ideal==='DT')||a.name.localeCompare(b.name,'es'))}
 let camMsg='';
 let camEdit=new Set();
+// lista para WhatsApp: a quién le falta talle, número o nombre en la espalda (el DT no lleva número)
+function faltantesTxt(){const L=[];S.players.slice().sort((a,b)=>a.name.localeCompare(b.name,'es')).forEach(p=>{const f=[];if(!p.talle)f.push('talle');if(p.ideal!=='DT'&&!p.num&&p.num!==0)f.push('número');if(p.ideal!=='DT'&&!p.dorso)f.push('nombre');if(f.length)L.push(`• ${p.nick?p.nick+' ('+p.name+')':p.name}: falta ${f.length>1?f.slice(0,-1).join(', ')+' y '+f.at(-1):f[0]}`)});
+  return L.length?`👕 CAMISETAS MARTONA UNITED\nFaltan completar en la app (solapa Camisetas):\n\n${L.join('\n')}\n\n${location.origin+location.pathname}`:'👕 Camisetas: ¡todos completaron talle, número y nombre!'}
 const camDone=p=>!!p.talle&&(p.ideal==='DT'||!!p.num);
 function renderCamisetas(){
   const ae=document.activeElement;if($('v-camisetas').contains(ae)&&ae.tagName!=='BUTTON'&&ae.id!=='cam-q')return; // no pisar mientras alguien escribe
@@ -1530,7 +1535,7 @@ document.addEventListener('mouseover',e=>{const f=e.target.closest('.face');if(f
 document.addEventListener('focusin',e=>{const f=e.target.closest('.face');if(f)showTip(f);else hideTip()});
 document.addEventListener('scroll',hideTip,true);
 /* ---------- app instalable y versiones ---------- */
-const APP_VERSION='1.7.1';
+const APP_VERSION='1.7.2';
 (function(){
   const w=document.querySelector('.wrap');const v=document.createElement('p');v.className='appver';v.textContent='Martona United · versión '+APP_VERSION;w.appendChild(v);
   const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
@@ -1636,6 +1641,7 @@ $('mform').onsubmit=e=>{e.preventDefault();
   pushM(m);mReset();renderPartidos()};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-mid]');if(b&&isAdmin())mEdit(b.dataset.mid)});
 
+$('cam-fcopy').onclick=()=>{const t=faltantesTxt(),b=$('cam-fcopy');(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>{b.textContent='Copiada';$('cam-fmsg').textContent='Ya la podés pegar en WhatsApp.';setTimeout(()=>b.textContent='Copiar lista de faltantes',2500)},()=>{$('cam-fmsg').textContent=t})};
 /* ---------- tesorería (en prueba, solo admin) ---------- */
 const TSKEY=KEY+'-teso';
 const TS_CATS={gasto:['Liga','DT','Comisión','Pelotas','Heladera','Otros'],ingreso:['Aporte','Otros']};
