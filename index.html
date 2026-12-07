@@ -429,6 +429,13 @@ input:disabled{cursor:not-allowed}
 .tlb{font-size:.75rem;color:var(--muted);text-transform:capitalize}
 .tv{display:flex;flex-direction:column;align-items:center;font-size:.68rem;line-height:1.2}.tv .i{color:var(--ok)}.tv .o{color:#ff8a7a}
 .tleg{display:flex;gap:14px;font-size:.8rem;color:var(--muted)}.tleg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.jvcard{display:flex;flex-direction:column;gap:12px;border-radius:14px;padding:14px;background:var(--surface2);border:1.5px solid var(--line)}
+.jvcard.debe{border-color:var(--bad)}.jvcard.rev{border-color:var(--alt)}.jvcard.ok{border-color:var(--ok)}
+.jvhead{display:flex;align-items:center;gap:12px}.jvhead>div{display:flex;flex-direction:column}
+.jvmonto{font:800 2rem/1 var(--display);font-variant-numeric:tabular-nums}
+.jvst{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.jvalias{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:2px 10px;background:var(--bg);border-radius:10px;padding:10px 12px}.jvalias .lbl3{grid-column:1}.jvalias b{grid-column:1;overflow-wrap:anywhere;font-size:1.1rem}.jvalias .btn{grid-column:2;grid-row:1/3}
+.resumen{margin:0;white-space:pre-wrap;font:500 .9rem/1.5 var(--body);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:12px;color:var(--ink);overflow-wrap:anywhere;user-select:text;-webkit-user-select:text}
 </style>
 
 <div class="wrap">
@@ -691,6 +698,13 @@ input:disabled{cursor:not-allowed}
       <div class="cajacard" id="ts-caja"></div>
       <p class="err" id="ts-err" hidden></p>
 
+      <div class="panel jugview">
+        <div class="toolbar"><h2>Vista del jugador</h2><span class="tag">Vista previa</span></div>
+        <p class="sub2" style="margin:0">Así lo va a ver cada jugador cuando lo abramos. Por ahora los jugadores no ven si deben o no.</p>
+        <label for="jv-who">Ver como<select id="jv-who"></select></label>
+        <div id="jv-card"></div>
+      </div>
+
       <div class="panel">
         <div class="toolbar"><h2 id="ts-cuota-h">Cuotas</h2><span class="sub2" id="ts-cuota-n"></span></div>
         <div class="pbar" id="ts-bar"><span></span></div>
@@ -725,6 +739,12 @@ input:disabled{cursor:not-allowed}
       <div class="panel">
         <h2>Cuentas del mes</h2>
         <div id="ts-pres"></div>
+      </div>
+
+      <div class="panel">
+        <div class="toolbar"><h2>Resumen del mes</h2><button type="button" class="btn small primary" id="rs-copy">Copiar</button></div>
+        <p class="sub2" style="margin:0">Para mandar al grupo: qué entró, qué salió y cuánto queda. No nombra a nadie.</p>
+        <pre class="resumen" id="rs-txt"></pre>
       </div>
 
       <details class="panel tscfg">
@@ -1480,7 +1500,7 @@ document.addEventListener('mouseover',e=>{const f=e.target.closest('.face');if(f
 document.addEventListener('focusin',e=>{const f=e.target.closest('.face');if(f)showTip(f);else hideTip()});
 document.addEventListener('scroll',hideTip,true);
 /* ---------- app instalable y versiones ---------- */
-const APP_VERSION='1.6.7';
+const APP_VERSION='1.6.8';
 (function(){
   const w=document.querySelector('.wrap');const v=document.createElement('p');v.className='appver';v.textContent='Martona United · versión '+APP_VERSION;w.appendChild(v);
   const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
@@ -1659,11 +1679,39 @@ function renderTeso(){
   $('ts-pres').innerHTML=`<div class="pres"><h3 class="tsh3">Gastos fijos por mes</h3>${kv(`Inscripción ADUES <span class="sub2">(${C.ligaCuotas} cuotas)</span>`,plata(C.liga))}${kv(`DT${C.dtTbd?' <span class="tbdx">a confirmar</span>':''}`,plata(C.dt))}${kv(`Comisión fútbol <span class="sub2">(${C.comPct}% de ADUES)</span>`,plata(com))}${kv('<b>Total fijos</b>',plata(fijos))}
     <h3 class="tsh3">Gastos variables del mes</h3>${kv('Pelotas',plata(mv.filter(x=>x.tipo==='gasto'&&x.cat==='Pelotas').reduce((a,x)=>a+x.monto,0)))}${kv('Heladera',plata(mv.filter(x=>x.tipo==='gasto'&&x.cat==='Heladera').reduce((a,x)=>a+x.monto,0)))}${kv('Total variables',plata(varM))}
     <h3 class="tsh3">Cuotas</h3>${kv(`Si pagan los ${soc.length} jugadores (${plata(C.cuota)} c/u)`,plata(esper))}${kv('Quedaría después de los fijos',sg(quedaE),quedaE<0?'neg':'pos')}${kv('Cuota mínima para cubrir los fijos',soc.length?plata(Math.ceil(fijos/soc.length/100)*100):'—')}${kv('Cobrado hasta ahora',plata(cobr))}${kv('Falta cobrar',plata(Math.max(0,esper-cobr)))}</div>`;
-  renderTesoDash();
+  renderTesoDash();renderJugView();if(!$('rs-txt').dataset.busy)$('rs-txt').textContent=resumenTxt();
   if(!typing){$('tc-cuota').value=C.cuota;$('tc-liga').value=C.liga;$('tc-lc').value=C.ligaCuotas;$('tc-dt').value=C.dt;$('tc-dtt').checked=!!C.dtTbd;$('tc-com').value=C.comPct;$('tc-alias').value=C.alias;$('tc-ini').value=C.inicio}
   $('ts-wipe').innerHTML=tsWipe?`<span class="btns"><button type="button" class="btn small danger" id="ts-wipe-yes">Sí, borrar todo</button><button type="button" class="btn small" id="ts-wipe-no">Cancelar</button></span><span class="sub2">Se borran ${TS.pagos.length} pago${TS.pagos.length===1?'':'s'} y ${TS.movs.length} gasto${TS.movs.length===1?'':'s'}, también en Supabase. No se puede deshacer. Los montos quedan.</span>`:`<button type="button" class="btn small danger" id="ts-wipe-go">Borrar datos de prueba</button>`;
 }
 const tsQuien=()=>'Garo';
+let jvWho='';try{jvWho=localStorage.getItem(KEY+'-jvwho')||''}catch(e){}
+function renderJugView(){
+  const soc=socios(),sel=$('jv-who');
+  if(document.activeElement!==sel){sel.innerHTML='<option value="">Elegí un jugador…</option>'+soc.map(p=>`<option value="${p.id}"${p.id===jvWho?' selected':''}>${esc(p.nick?p.nick+' · '+p.name:p.name)}</option>`).join('')}
+  const p=soc.find(x=>x.id===jvWho);
+  if(!p){$('jv-card').innerHTML='';return}
+  const C=TS.cfg,x=pagoDe(p.id,tsMes),mes=mesTxt(tsMes).split(' ')[0].toLowerCase();
+  const st=!x?['debe','Todavía no pagaste','Transferí al alias y avisá acá.']:x.estado==='revisar'?['rev','Pago enviado','Un tesorero lo tiene que confirmar.']:['ok','¡Pagado!','Tu cuota de '+mes+' está confirmada. Gracias.'];
+  $('jv-card').innerHTML=`<div class="jvcard ${st[0]}"><div class="jvhead">${avatar(p,'')}<div><span class="lbl3">Tu cuota de ${mes}</span><b class="jvmonto">${plata(x?.monto||C.cuota)}</b></div></div>
+    <div class="jvst"><span class="pchip ${st[0]==='debe'?'debe':st[0]}">${st[1]}</span><span class="sub2">${st[2]}</span></div>
+    ${!x?`<div class="jvalias"><span class="lbl3">Alias</span><b>${C.alias?esc(C.alias):'<span class="sub2">El alias todavía no está cargado</span>'}</b>${C.alias?'<button type="button" class="btn small" id="jv-copy">Copiar</button>':''}</div>
+    <div class="btns"><button type="button" class="btn primary" data-tsavisa="${p.id}">Ya transferí</button><button type="button" class="btn" data-tsup="${p.id}">Subir comprobante</button></div>
+    <p class="sub2" style="margin:0">El comprobante es opcional: puede ser una captura, foto o el PDF de Mercado Pago.</p>`
+    :x.estado==='revisar'&&!x.foto?`<div class="btns"><button type="button" class="btn" data-tsadd="${x.id}">Agregar comprobante</button></div>`:''}</div>`;
+}
+function resumenTxt(){
+  const C=TS.cfg,m=tsMes,soc=socios(),mv=TS.movs.filter(x=>x.fecha.slice(0,7)===m),okM=TS.pagos.filter(x=>x.mes===m&&x.estado==='ok');
+  const cuotas=okM.reduce((a,x)=>a+x.monto,0),ingr=mv.filter(x=>x.tipo==='ingreso'),gas=mv.filter(x=>x.tipo==='gasto').sort((a,b)=>b.monto-a.monto);
+  const entro=cuotas+ingr.reduce((a,x)=>a+x.monto,0),salio=gas.reduce((a,x)=>a+x.monto,0),saldo=saldoHasta(m),prev=saldoHasta(mesAdd(m,-1)),sg=n=>(n<0?'−':'')+plata(Math.abs(n));
+  const nom=x=>x.cat==='Liga'?(x.conc||'Liga ADUES'):x.cat==='Comisión'?'Comisión fútbol':x.cat+(x.conc?' ('+x.conc+')':'');
+  const L=[`⚽ MARTONA UNITED · Caja de ${mesTxt(m).toLowerCase()}`,'',`Saldo del mes anterior: ${sg(prev)}`,'',`💰 ENTRÓ: ${plata(entro)}`,`• Cuotas: ${okM.length} de ${soc.length} × ${plata(C.cuota)} = ${plata(cuotas)}`];
+  ingr.forEach(x=>L.push(`• ${x.cat}${x.conc?' ('+x.conc+')':''}: ${plata(x.monto)}`));
+  L.push('',`💸 SALIÓ: ${plata(salio)}`);
+  if(gas.length)gas.forEach(x=>L.push(`• ${nom(x)}: ${plata(x.monto)}`));else L.push('• Sin gastos todavía');
+  L.push('',`🏦 QUEDA EN CAJA: ${sg(saldo)}`);
+  if(okM.length<soc.length)L.push('',`Faltan confirmar ${soc.length-okM.length} cuota${soc.length-okM.length===1?'':'s'}. Si ya transferiste, avisá en la app.`);
+  if(C.alias)L.push(`Alias: ${C.alias}`);
+  return L.join('\n')}
 let tsRange='mes';
 const CAT_COL={Liga:'#f2c318',DT:'#c9a3ff',Comisión:'#f7a823',Pelotas:'#62d36a',Heladera:'#6ec6ff',Otros:'#a9b79f'};
 function renderTesoDash(){
@@ -1682,6 +1730,7 @@ function renderTesoDash(){
     return `<div class="tcol${d.mm===m?' cur':''}" title="${mesTxt(d.mm)}: entró ${plata(d.in)}, salió ${plata(d.out)}"><div class="tbars"><span class="tin" style="height:${d.in/mx*100}%"></span><span class="tout" style="height:${d.out/mx*100}%"></span></div><span class="tlb">${lb}</span><span class="tv"><b class="i">${k(d.in)}</b><b class="o">${k(d.out)}</b></span></div>`}).join('')}</div><div class="tleg"><span><i class="tin"></i>Entró</span><span><i class="tout"></i>Salió</span></div>`
     :'<p class="empty">Cuando haya pagos y gastos cargados, acá se ve la evolución.</p>';
 }
+$('jv-who').onchange=e=>{jvWho=e.target.value;try{localStorage.setItem(KEY+'-jvwho',jvWho)}catch(_){};e.target.blur();renderTeso()};
 $('ts-prev').onclick=()=>{tsMes=mesAdd(tsMes,-1);renderTeso()};
 $('ts-next').onclick=()=>{tsMes=mesAdd(tsMes,1);renderTeso()};
 $('ts-tipo').onchange=()=>{$('ts-cat').innerHTML=TS_CATS[$('ts-tipo').value].map(c=>`<option>${c}</option>`).join('')};
@@ -1701,6 +1750,8 @@ $('teso-app').addEventListener('click',e=>{const t=e.target.closest('button');if
   else if(d.tsdelm){TS.movs=TS.movs.filter(y=>y.id!==d.tsdelm);tsDelV(d.tsdelm)}
   else if(d.tsfix){const v={Liga:TS.cfg.liga,DT:TS.cfg.dt,'Comisión':comision(TS.cfg)}[d.tsfix];const t0=new Date();const x={id:tsId('g'),fecha:ym(t0)===tsMes?`${tsMes}-${String(t0.getDate()).padStart(2,'0')}`:`${tsMes}-01`,tipo:'gasto',cat:d.tsfix,conc:d.tsfix==='Liga'?`ADUES cuota ${TS.movs.filter(y=>y.cat==='Liga'&&y.tipo==='gasto').length+1}/${TS.cfg.ligaCuotas}`:d.tsfix==='Comisión'?`Comisión ${TS.cfg.comPct}% ADUES`:'',monto:v,foto:''};TS.movs.push(x);tsPushV(x)}
   else if(d.tsrange){tsRange=d.tsrange}
+  else if(t.id==='jv-copy'){navigator.clipboard?.writeText(TS.cfg.alias).then(()=>{t.textContent='Copiado'},()=>{});return}
+  else if(t.id==='rs-copy'){const txt=resumenTxt();(navigator.clipboard?navigator.clipboard.writeText(txt):Promise.reject()).then(()=>{t.textContent='Copiado';setTimeout(()=>t.textContent='Copiar',2000)},()=>{const sel=getSelection(),rg=document.createRange();rg.selectNodeContents($('rs-txt'));sel.removeAllRanges();sel.addRange(rg);t.textContent='Seleccionado: copialo'});return}
   else if(t.id==='ts-copy'){navigator.clipboard?.writeText(TS.cfg.alias).then(()=>{t.textContent='Copiado'},()=>{});return}
   else if(t.id==='ts-wipe-go'){tsWipe=true}
   else if(t.id==='ts-wipe-no'){tsWipe=false}
