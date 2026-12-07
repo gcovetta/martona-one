@@ -14,3 +14,7 @@ Sin las claves de Supabase, la app funciona igual pero guarda solo en el navegad
 ## App instalable y versiones
 - Es una app web instalable (PWA): en iPhone, Safari → Compartir → *Agregar a inicio*; en Android, Chrome → *Instalar app*.
 - **En cada publicación**, subí el número en `APP_VERSION` (index.html) y en `VERSION` (sw.js), los dos iguales. Así la app instalada muestra "Hay una versión nueva · Actualizar".
+
+## Pendientes
+
+- **Tesorería · confirmación automática con Mercado Pago:** que la app lea las transferencias que entran a la cuenta del equipo y marque sola quién pagó (por nombre y monto). Necesita primero la cuenta de Mercado Pago del equipo; después se conecta con un servicio en Supabase.

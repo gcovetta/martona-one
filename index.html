@@ -676,7 +676,7 @@ input:disabled{cursor:not-allowed}
         <div class="pbar" id="ts-bar"><span></span></div>
         <div class="prow" id="ts-leg"></div>
         <div id="ts-list"></div>
-        <input type="file" id="ts-file" accept="image/*" hidden>
+        <input type="file" id="ts-file" accept="image/*,application/pdf" hidden>
       </div>
 
       <div class="panel">
@@ -688,7 +688,7 @@ input:disabled{cursor:not-allowed}
           <label for="ts-conc" class="full">Detalle<input id="ts-conc" maxlength="80" placeholder="Ej: pelotas nuevas"></label>
           <label for="ts-monto">Monto ($)<input id="ts-monto" type="number" min="1" inputmode="numeric" placeholder="0"></label>
           <label for="ts-fecha">Fecha<input id="ts-fecha" type="date"></label>
-          <label for="ts-mfoto" class="full">Comprobante (opcional)<input id="ts-mfoto" type="file" accept="image/*"></label>
+          <label for="ts-mfoto" class="full">Comprobante (opcional)<input id="ts-mfoto" type="file" accept="image/*,application/pdf"></label>
           <div class="btns full"><button class="btn primary" type="submit">Agregar</button></div>
           <p class="err full" id="ts-merr" hidden></p>
         </form>
@@ -1453,7 +1453,7 @@ document.addEventListener('mouseover',e=>{const f=e.target.closest('.face');if(f
 document.addEventListener('focusin',e=>{const f=e.target.closest('.face');if(f)showTip(f);else hideTip()});
 document.addEventListener('scroll',hideTip,true);
 /* ---------- app instalable y versiones ---------- */
-const APP_VERSION='1.6.4';
+const APP_VERSION='1.6.5';
 (function(){
   const w=document.querySelector('.wrap');const v=document.createElement('p');v.className='appver';v.textContent='Martona United · versión '+APP_VERSION;w.appendChild(v);
   const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
@@ -1594,7 +1594,8 @@ async function tsDelP(id){tsSave();if(!sb)return;const {error}=await sb.from('te
 async function tsPushV(x){tsSave();if(!sb)return;const {error}=await sb.from('teso_movs').upsert(vTo(x));if(error)tsFail('No se pudo guardar en línea: '+error.message)}
 async function tsDelV(id){tsSave();if(!sb)return;const {error}=await sb.from('teso_movs').delete().eq('id',id);if(error)tsFail('No se pudo borrar en línea: '+error.message)}
 async function tsPushC(){tsSave();if(!sb)return;const {error}=await sb.from('teso_config').upsert({id:'main',data:TS.cfg});if(error)tsFail('No se pudo guardar en línea: '+error.message)}
-function shrink(file,cb){const rd=new FileReader();rd.onload=()=>{const img=new Image();img.onload=()=>{const z=1400,k=Math.min(1,z/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);cb(c.toDataURL('image/jpeg',.72))};img.onerror=()=>tsFail('No se pudo leer la imagen. Subí una captura o foto del comprobante.');img.src=rd.result};rd.readAsDataURL(file)}
+function shrink(file,cb){if(file.type==='application/pdf'||/\.pdf$/i.test(file.name)){if(file.size>1.5e6){tsFail('El PDF es muy pesado (máximo 1,5 MB).');return}const rd=new FileReader();rd.onload=()=>cb(rd.result);rd.readAsDataURL(file);return}
+  const rd=new FileReader();rd.onload=()=>{const img=new Image();img.onload=()=>{const z=1400,k=Math.min(1,z/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);cb(c.toDataURL('image/jpeg',.72))};img.onerror=()=>tsFail('No se pudo leer la imagen. Subí una captura o foto del comprobante.');img.src=rd.result};rd.readAsDataURL(file)}
 function renderTeso(){
   const on=isAdmin();$('teso-app').hidden=!on;$('teso-wip').hidden=on;if(!on)return;
   const ae=document.activeElement;const typing=$('teso-app').contains(ae)&&/INPUT|SELECT|TEXTAREA/.test(ae.tagName);
@@ -1613,10 +1614,10 @@ function renderTeso(){
   const rowTs=({p,x})=>{
     const st=x?.estado==='ok'?'<span class="pchip ok">Pagó</span>':x?.estado==='revisar'?'<span class="pchip rev">Revisar</span>':'<span class="pchip debe">Debe</span>';
     const ver=x?.foto?`<button type="button" class="btn small" data-tsver="${x.id}">Ver comprobante</button>`:'';
-    const acts=!x?`<button type="button" class="btn small" data-tsup="${p.id}">Subir comprobante</button><button type="button" class="btn small" data-tscash="${p.id}">Pagó en efectivo</button>`
-      :x.estado==='revisar'?`${ver}<button type="button" class="btn small primary" data-tsok="${x.id}">Confirmar</button><button type="button" class="btn small danger" data-tsno="${x.id}">Rechazar</button>`
+    const acts=!x?`<button type="button" class="btn small" data-tsavisa="${p.id}">Ya transfirió</button><button type="button" class="btn small" data-tsup="${p.id}">Subir comprobante</button><button type="button" class="btn small" data-tscash="${p.id}">Pagó en efectivo</button>`
+      :x.estado==='revisar'?`${ver||`<button type="button" class="btn small" data-tsadd="${x.id}">Agregar comprobante</button>`}<button type="button" class="btn small primary" data-tsok="${x.id}">Confirmar</button><button type="button" class="btn small danger" data-tsno="${x.id}">Rechazar</button>`
       :`${ver}<button type="button" class="btn small" data-tsundo="${x.id}">Deshacer</button>`;
-    return `<div class="tsrow"><div class="who">${avatar(p,'')}<span><b>${esc(p.nick||p.name)}${p.guest?' <span class="tag">Invitado</span>':''}</b>${x?`<span class="sub2">${x.estado==='ok'?(x.foto?'Transferencia':'Efectivo')+(x.por?' · confirmó '+esc(x.por):''):'Subió el comprobante'}</span>`:''}</span></div>${st}<div class="acts">${acts}</div></div>`};
+    return `<div class="tsrow"><div class="who">${avatar(p,'')}<span><b>${esc(p.nick||p.name)}${p.guest?' <span class="tag">Invitado</span>':''}</b>${x?`<span class="sub2">${x.estado==='ok'?(x.nota==='efectivo'?'Efectivo':'Transferencia')+(x.por?' · confirmó '+esc(x.por):''):x.foto?'Subió el comprobante':'Avisó que transfirió · revisá en Mercado Pago'}</span>`:''}</span></div>${st}<div class="acts">${acts}</div></div>`};
   const grp=(t,cls,arr,empty)=>`<div class="tsgrp"><h3 class="tsh3 ${cls}">${t} <span class="tscount">${arr.length}</span></h3>${arr.map(rowTs).join('')||`<p class="empty">${empty}</p>`}</div>`;
   const all=soc.map(p=>({p,x:pagoDe(p.id,m)})).sort((a,b)=>a.p.name.localeCompare(b.p.name,'es'));
   $('ts-list').innerHTML=soc.length?grp('Todavía no pagaron','g-debe',all.filter(o=>!o.x),'¡Pagaron todos!')+grp('Pagaron · falta confirmar','g-rev',all.filter(o=>o.x?.estado==='revisar'),'No hay comprobantes para revisar.')+grp('Confirmados','g-ok',all.filter(o=>o.x?.estado==='ok'),'Todavía no hay pagos confirmados.'):'<p class="empty">No hay jugadores cargados en el plantel.</p>';
@@ -1638,14 +1639,19 @@ const tsQuien=()=>'Garo';
 $('ts-prev').onclick=()=>{tsMes=mesAdd(tsMes,-1);renderTeso()};
 $('ts-next').onclick=()=>{tsMes=mesAdd(tsMes,1);renderTeso()};
 $('ts-tipo').onchange=()=>{$('ts-cat').innerHTML=TS_CATS[$('ts-tipo').value].map(c=>`<option>${c}</option>`).join('')};
-$('ts-file').onchange=e=>{const f=e.target.files[0],pid=tsUpFor;e.target.value='';if(!f||!pid)return;
+let tsAddTo=null;
+$('ts-file').onchange=e=>{const f=e.target.files[0],pid=tsUpFor,aid=tsAddTo;e.target.value='';tsAddTo=null;if(!f)return;
+  if(aid){shrink(f,foto=>{const x=TS.pagos.find(y=>y.id===aid);if(x){x.foto=foto;tsPushP(x);renderTeso()}});return}
+  if(!pid)return;
   shrink(f,foto=>{const x={id:tsId('c'),pid,mes:tsMes,monto:TS.cfg.cuota,estado:'revisar',foto,nota:'',ts:Date.now(),por:''};TS.pagos.push(x);tsPushP(x);renderTeso()})};
 $('teso-app').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;const d=t.dataset;
-  if(d.tsup){tsUpFor=d.tsup;$('ts-file').click()}
+  if(d.tsup){tsUpFor=d.tsup;tsAddTo=null;$('ts-file').click()}
+  else if(d.tsadd){tsAddTo=d.tsadd;$('ts-file').click()}
+  else if(d.tsavisa){const x={id:tsId('c'),pid:d.tsavisa,mes:tsMes,monto:TS.cfg.cuota,estado:'revisar',foto:'',nota:'transferencia',ts:Date.now(),por:''};TS.pagos.push(x);tsPushP(x)}
   else if(d.tscash){const x={id:tsId('c'),pid:d.tscash,mes:tsMes,monto:TS.cfg.cuota,estado:'ok',foto:'',nota:'efectivo',ts:Date.now(),por:tsQuien()};TS.pagos.push(x);tsPushP(x)}
   else if(d.tsok){const x=TS.pagos.find(y=>y.id===d.tsok);if(x){x.estado='ok';x.por=tsQuien();tsPushP(x)}}
   else if(d.tsno||d.tsundo){const id=d.tsno||d.tsundo;TS.pagos=TS.pagos.filter(y=>y.id!==id);tsDelP(id)}
-  else if(d.tsver||d.tsverm){const x=d.tsver?TS.pagos.find(y=>y.id===d.tsver):TS.movs.find(y=>y.id===d.tsverm);if(x&&x.foto){lb.querySelector('img').src=x.foto;lb.querySelector('img').alt='Comprobante';lb.setAttribute('aria-label','Comprobante');lb.hidden=false}return}
+  else if(d.tsver||d.tsverm){const x=d.tsver?TS.pagos.find(y=>y.id===d.tsver):TS.movs.find(y=>y.id===d.tsverm);if(x&&x.foto&&x.foto.startsWith('data:application/pdf')){const bin=atob(x.foto.split(',')[1]),u8=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u8[i]=bin.charCodeAt(i);window.open(URL.createObjectURL(new Blob([u8],{type:'application/pdf'})),'_blank');return}if(x&&x.foto){lb.querySelector('img').src=x.foto;lb.querySelector('img').alt='Comprobante';lb.setAttribute('aria-label','Comprobante');lb.hidden=false}return}
   else if(d.tsdelm){TS.movs=TS.movs.filter(y=>y.id!==d.tsdelm);tsDelV(d.tsdelm)}
   else if(d.tsfix){const v={Liga:TS.cfg.liga,DT:TS.cfg.dt,'Comisión':comision(TS.cfg)}[d.tsfix];const t0=new Date();const x={id:tsId('g'),fecha:ym(t0)===tsMes?`${tsMes}-${String(t0.getDate()).padStart(2,'0')}`:`${tsMes}-01`,tipo:'gasto',cat:d.tsfix,conc:d.tsfix==='Liga'?`ADUES cuota ${TS.movs.filter(y=>y.cat==='Liga'&&y.tipo==='gasto').length+1}/${TS.cfg.ligaCuotas}`:d.tsfix==='Comisión'?`Comisión ${TS.cfg.comPct}% ADUES`:'',monto:v,foto:''};TS.movs.push(x);tsPushV(x)}
   else if(t.id==='ts-copy'){navigator.clipboard?.writeText(TS.cfg.alias).then(()=>{t.textContent='Copiado'},()=>{});return}
