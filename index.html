@@ -438,6 +438,7 @@ input:disabled{cursor:not-allowed}
 .resumen{margin:0;white-space:pre-wrap;font:500 .9rem/1.5 var(--body);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:12px;color:var(--ink);overflow-wrap:anywhere;user-select:text;-webkit-user-select:text}
 .sptrio{background:var(--bg);border-radius:12px;padding:10px 12px}.sptrio .neg{color:#ff8a7a}
 .tsform.editing{outline:2px solid var(--alt);outline-offset:6px;border-radius:6px}
+.cuotahist{display:flex;flex-direction:column;gap:8px;border-top:1px solid var(--line);padding-top:12px}.cuotahist .kv b{display:flex;align-items:center;gap:8px}
 </style>
 
 <div class="wrap">
@@ -660,7 +661,7 @@ input:disabled{cursor:not-allowed}
       <div class="panel">
         <h2>Lo que ya sabemos</h2>
         <div class="kv"><span>Tesoreros</span><b>Agus, Garo y Javi</b></div>
-        <div class="kv"><span>Cuota por jugador</span><b><span class="blurnum" aria-label="monto de ejemplo">$60.000 / mes</span></b></div>
+        <div class="kv"><span>Cuota por jugador</span><b><span class="blurnum" aria-label="monto de ejemplo">$50.000 / mes</span></b></div>
         <div class="kv"><span>Liga ADUES (categoría Mayores)</span><b><span class="blurnum" aria-label="monto de ejemplo">$410.000 / mes</span></b></div>
         <div class="kv"><span>Cuotas de la liga</span><b>10 meses, desde el próximo torneo</b></div>
         <div class="kv"><span>Inicio del torneo</span><b class="tbd">A confirmar</b></div>
@@ -670,7 +671,7 @@ input:disabled{cursor:not-allowed}
       <div class="panel">
         <h2>Cómo va a funcionar</h2>
         <ol class="steps">
-          <li>Cada mes se abre la caja: cuota de <b><span class="blurnum" aria-label="monto de ejemplo">$60.000</span></b> por jugador.</li>
+          <li>Cada mes se abre la caja: cuota de <b><span class="blurnum" aria-label="monto de ejemplo">$50.000</span></b> por jugador.</li>
           <li>Transferís al alias del equipo y <b>subís el comprobante</b> desde la app. Quedás en amarillo, "Revisar".</li>
           <li>Uno de los tesoreros (Agus, Garo o Javi) lo revisa y lo <b>confirma</b>: pasás a verde, "Pagó".</li>
           <li>Con lo cobrado se paga primero la <b>liga, el DT y la comisión</b>.</li>
@@ -684,7 +685,7 @@ input:disabled{cursor:not-allowed}
           <b class="big"><span class="blurnum" aria-label="monto de ejemplo">$85.000</span></b>
           <div class="trio"><div><span>Entró</span><b><span class="blurnum" aria-label="monto de ejemplo">$1.020.000</span></b></div><div><span>Salió</span><b><span class="blurnum" aria-label="monto de ejemplo">$935.000</span></b></div><div><span>Mes pasado</span><b><span class="blurnum" aria-label="monto de ejemplo">$0</span></b></div></div>
         </div>
-        <div class="toolbar"><h2>Cuotas · <span class="blurnum" aria-label="monto de ejemplo">$60.000</span></h2><span class="sub2"><span class="blurnum"><b class="gold">17</b> de 23</span> pagaron</span></div>
+        <div class="toolbar"><h2>Cuotas · <span class="blurnum" aria-label="monto de ejemplo">$50.000</span></h2><span class="sub2"><span class="blurnum"><b class="gold">17</b> de 23</span> pagaron</span></div>
         <div class="pbar"><span style="width:74%"></span></div>
         <div class="prow"><span class="pchip ok">Pagó</span><span class="pchip rev">Revisar</span><span class="pchip debe">Debe</span></div>
         <button class="btn primary" type="button" disabled>Pagué: subir mi comprobante</button>
@@ -769,7 +770,6 @@ input:disabled{cursor:not-allowed}
       <details class="panel tscfg">
         <summary><h2>Montos y datos</h2></summary>
         <form id="ts-cfg" class="tsform">
-          <label for="tc-cuota">Cuota por jugador<input id="tc-cuota" type="number" min="0" inputmode="numeric"></label>
           <label for="tc-liga">ADUES por cuota<input id="tc-liga" type="number" min="0" inputmode="numeric"></label>
           <label for="tc-lc">Cuotas de ADUES<input id="tc-lc" type="number" min="1" max="24" inputmode="numeric"></label>
           <label for="tc-com">Comisión (% de ADUES)<input id="tc-com" type="number" min="0" max="100" inputmode="numeric"></label>
@@ -779,6 +779,17 @@ input:disabled{cursor:not-allowed}
           <label for="tc-ini">Inicio del torneo<input id="tc-ini" type="date"></label>
           <div class="btns full"><button class="btn primary" type="submit">Guardar</button><span class="sub2" id="tc-ok" aria-live="polite"></span></div>
         </form>
+        <div class="cuotahist">
+          <h3 class="tsh3">Cuota por jugador</h3>
+          <div id="tc-hist"></div>
+          <form id="tc-qform" class="tsform">
+            <label for="tc-qm">Nueva cuota ($)<input id="tc-qm" type="number" min="1" inputmode="numeric" placeholder="Ej: 55000"></label>
+            <label for="tc-qd">Desde el mes<input id="tc-qd" type="month"></label>
+            <div class="btns full"><button class="btn primary" type="submit">Registrar aumento</button></div>
+            <p class="err full" id="tc-qerr" hidden></p>
+          </form>
+          <p class="sub2" style="margin:0">Los pagos ya registrados quedan con el monto que tenían.</p>
+        </div>
         <div class="dangerbox"><span class="sub2">Cuando termines de probar, podés borrar todos los pagos y gastos de prueba.</span><span id="ts-wipe"></span></div>
       </details>
     </div>
@@ -1519,7 +1530,7 @@ document.addEventListener('mouseover',e=>{const f=e.target.closest('.face');if(f
 document.addEventListener('focusin',e=>{const f=e.target.closest('.face');if(f)showTip(f);else hideTip()});
 document.addEventListener('scroll',hideTip,true);
 /* ---------- app instalable y versiones ---------- */
-const APP_VERSION='1.6.9';
+const APP_VERSION='1.7.0';
 (function(){
   const w=document.querySelector('.wrap');const v=document.createElement('p');v.className='appver';v.textContent='Martona United · versión '+APP_VERSION;w.appendChild(v);
   const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
@@ -1634,11 +1645,15 @@ const SP_CATS={ingreso:SPONS,gasto:['Camisetas','Otros']};
 const fondoOf=x=>x.fondo||'caja';
 const cajaMovs=()=>TS.movs.filter(x=>fondoOf(x)==='caja');
 // gastos fijos: inscripción ADUES en 10 cuotas, DT (a confirmar) y comisión de fútbol = 20% de lo que se paga a ADUES
-const TS_DEF={v:2,cuota:60000,liga:410000,ligaCuotas:10,dt:350000,dtTbd:true,comPct:20,alias:'',inicio:''};
-const tsFix=c=>c&&c.v>=2?{...TS_DEF,...c}:{...TS_DEF,cuota:c?.cuota||TS_DEF.cuota,alias:c?.alias||'',inicio:c?.inicio||''};
+const TS_DEF={v:3,cuotas:[{desde:'2000-01',monto:50000}],liga:410000,ligaCuotas:10,dt:350000,dtTbd:true,comPct:20,alias:'',inicio:''};
+// la cuota tiene historial: cada cambio rige desde un mes; los pagos ya registrados guardan su monto
+const tsFix=c=>{const o=c&&c.v>=2?{...TS_DEF,...c}:{...TS_DEF,alias:c?.alias||'',inicio:c?.inicio||''};if(!Array.isArray(o.cuotas)||!o.cuotas.length||o.v<3)o.cuotas=[{desde:'2000-01',monto:50000}];o.v=3;delete o.cuota;o.cuotas=[...o.cuotas].sort((a,b)=>a.desde.localeCompare(b.desde));return o};
+const cuotaDe=m=>{let v=TS.cfg.cuotas[0].monto;for(const q of TS.cfg.cuotas)if(q.desde<=m)v=q.monto;return v};
+// la cuota pasó de 60.000 (ejemplo) a 50.000: los pagos de prueba con 60.000 se ajustan una vez
+const tsMig60=()=>{const ch=TS.pagos.filter(x=>x.monto===60000);ch.forEach(x=>x.monto=cuotaDe(x.mes));return ch};
 const comision=C=>Math.round(C.liga*C.comPct/100);
 let TS={cfg:{...TS_DEF},pagos:[],movs:[]};
-try{const v=JSON.parse(localStorage.getItem(TSKEY)||'null');if(v)TS={...TS,...v,cfg:tsFix(v.cfg)}}catch(e){}
+try{const v=JSON.parse(localStorage.getItem(TSKEY)||'null');if(v){const old=!(v.cfg&&v.cfg.v>=3);TS={...TS,...v,cfg:tsFix(v.cfg)};if(old)tsMig60()}}catch(e){}
 const tsSave=()=>{try{localStorage.setItem(TSKEY,JSON.stringify(TS))}catch(e){}};
 const ym=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`;
 let tsMes=ym(new Date()),tsErr='',tsWipe=false,tsUpFor=null;
@@ -1659,7 +1674,9 @@ const tsFail=msg=>{tsErr=msg;renderTeso()};
 async function pullTS(){if(!sb||!isAdmin())return;
   const [c,p,v]=await Promise.all([sb.from('teso_config').select('*').eq('id','main').maybeSingle(),sb.from('teso_pagos').select('*'),sb.from('teso_movs').select('*')]);
   if(c.error||p.error||v.error){tsErr='Faltan las tablas de tesorería en Supabase: por ahora lo que cargues queda solo en este teléfono.';renderTeso();return}
-  tsErr='';if(c.data&&c.data.data)TS.cfg=tsFix(c.data.data);TS.pagos=p.data.map(pFrom);TS.movs=v.data.map(vFrom);tsSave();renderTeso()}
+  tsErr='';const old=c.data&&c.data.data&&!(c.data.data.v>=3);if(c.data&&c.data.data)TS.cfg=tsFix(c.data.data);TS.pagos=p.data.map(pFrom);TS.movs=v.data.map(vFrom);
+  if(old){tsMig60().forEach(x=>sb.from('teso_pagos').upsert(pTo(x)).then(()=>{}));sb.from('teso_config').upsert({id:'main',data:TS.cfg}).then(()=>{})}
+  tsSave();renderTeso()}
 async function tsPushP(x){tsSave();if(!sb)return;const {error}=await sb.from('teso_pagos').upsert(pTo(x));if(error)tsFail('No se pudo guardar en línea: '+error.message)}
 async function tsDelP(id){tsSave();if(!sb)return;const {error}=await sb.from('teso_pagos').delete().eq('id',id);if(error)tsFail('No se pudo borrar en línea: '+error.message)}
 async function tsPushV(x){tsSave();if(!sb)return;const {error}=await sb.from('teso_movs').upsert(vTo(x));if(error)tsFail('No se pudo guardar en línea: '+error.message)}
@@ -1678,7 +1695,7 @@ function renderTeso(){
   const prev=saldoHasta(mesAdd(m,-1)),saldo=saldoHasta(m);
   $('ts-caja').innerHTML=`<span class="lbl3">Plata en caja a fin de ${mesTxt(m).split(' ')[0].toLowerCase()}</span><b class="big">${saldo<0?'−':''}${plata(Math.abs(saldo))}</b><div class="trio"><div><span>Entró</span><b>${plata(entro)}</b></div><div><span>Salió</span><b>${plata(salio)}</b></div><div><span>Mes anterior</span><b>${prev<0?'−':''}${plata(Math.abs(prev))}</b></div></div>${C.alias?`<div class="tsalias">Alias: <b>${esc(C.alias)}</b> <button type="button" class="btn small" id="ts-copy">Copiar</button></div>`:''}`;
   const nOk=soc.filter(p=>pagoDe(p.id,m)?.estado==='ok').length,nRev=soc.filter(p=>pagoDe(p.id,m)?.estado==='revisar').length,nDebe=soc.length-nOk-nRev;
-  $('ts-cuota-h').textContent=`Cuotas · ${plata(C.cuota)}`;
+  $('ts-cuota-h').textContent=`Cuotas · ${plata(cuotaDe(m))}`;
   $('ts-cuota-n').innerHTML=`<b class="gold">${nOk}</b> de ${soc.length} pagaron`;
   $('ts-bar').firstElementChild.style.width=(soc.length?Math.round(nOk/soc.length*100):0)+'%';
   $('ts-leg').innerHTML=`<span class="pchip ok">Pagó ${nOk}</span><span class="pchip rev">Revisar ${nRev}</span><span class="pchip debe">Debe ${nDebe}</span>`;
@@ -1699,13 +1716,16 @@ function renderTeso(){
     const fe=$('ts-fecha');if(!tsEdit.ts)if(!fe.value||fe.value.slice(0,7)!==m){const t=new Date();fe.value=ym(t)===m?`${m}-${String(t.getDate()).padStart(2,'0')}`:`${m}-01`}}
   $('ts-movs').innerHTML=mv.map(x=>`<div class="tsrow"><div class="who"><span><b>${['Liga','Comisión'].includes(x.cat)&&x.conc?esc(x.conc):esc(x.cat)+(x.conc?' · '+esc(x.conc):'')}</b><span class="sub2">${fdate(x.fecha)}${x.tipo==='ingreso'?' · ingreso':''}</span></span></div><span class="amt ${x.tipo==='gasto'?'out':'in'}">${x.tipo==='gasto'?'−':'+'}${plata(x.monto)}</span><div class="acts">${x.foto?`<button type="button" class="btn small" data-tsverm="${x.id}">Ver comprobante</button>`:''}<button type="button" class="btn small" data-tsedm="${x.id}">Editar</button><button type="button" class="btn small danger" data-tsdelm="${x.id}">Borrar</button></div></div>`).join('')||'<p class="empty">Todavía no hay gastos cargados este mes.</p>';
   renderSpon(typing);
-  const com=comision(C),fijos=C.liga+C.dt+com,esper=C.cuota*soc.length,cobr=okM.reduce((a,x)=>a+x.monto,0),quedaE=esper-fijos,varM=mv.filter(x=>x.tipo==='gasto'&&!['Liga','DT','Comisión'].includes(x.cat)).reduce((a,x)=>a+x.monto,0);
+  const com=comision(C),fijos=C.liga+C.dt+com,esper=cuotaDe(m)*soc.length,cobr=okM.reduce((a,x)=>a+x.monto,0),quedaE=esper-fijos,varM=mv.filter(x=>x.tipo==='gasto'&&!['Liga','DT','Comisión'].includes(x.cat)).reduce((a,x)=>a+x.monto,0);
   const kv=(l,v,c='')=>`<div class="kv"><span>${l}</span><b class="${c}">${v}</b></div>`,sg=n=>(n<0?'−':'')+plata(Math.abs(n));
   $('ts-pres').innerHTML=`<div class="pres"><h3 class="tsh3">Gastos fijos por mes</h3>${kv(`Inscripción ADUES <span class="sub2">(${C.ligaCuotas} cuotas)</span>`,plata(C.liga))}${kv(`DT${C.dtTbd?' <span class="tbdx">a confirmar</span>':''}`,plata(C.dt))}${kv(`Comisión fútbol <span class="sub2">(${C.comPct}% de ADUES)</span>`,plata(com))}${kv('<b>Total fijos</b>',plata(fijos))}
     <h3 class="tsh3">Gastos variables del mes</h3>${kv('Pelotas',plata(mv.filter(x=>x.tipo==='gasto'&&x.cat==='Pelotas').reduce((a,x)=>a+x.monto,0)))}${kv('Heladera',plata(mv.filter(x=>x.tipo==='gasto'&&x.cat==='Heladera').reduce((a,x)=>a+x.monto,0)))}${kv('Total variables',plata(varM))}
-    <h3 class="tsh3">Cuotas</h3>${kv(`Si pagan los ${soc.length} jugadores (${plata(C.cuota)} c/u)`,plata(esper))}${kv('Quedaría después de los fijos',sg(quedaE),quedaE<0?'neg':'pos')}${kv('Cuota mínima para cubrir los fijos',soc.length?plata(Math.ceil(fijos/soc.length/100)*100):'—')}${kv('Cobrado hasta ahora',plata(cobr))}${kv('Falta cobrar',plata(Math.max(0,esper-cobr)))}</div>`;
+    <h3 class="tsh3">Cuotas</h3>${kv(`Si pagan los ${soc.length} jugadores (${plata(cuotaDe(m))} c/u)`,plata(esper))}${kv('Quedaría después de los fijos',sg(quedaE),quedaE<0?'neg':'pos')}${kv('Cuota mínima para cubrir los fijos',soc.length?plata(Math.ceil(fijos/soc.length/100)*100):'—')}${kv('Cobrado hasta ahora',plata(cobr))}${kv('Falta cobrar',plata(Math.max(0,esper-cobr)))}</div>`;
   renderTesoDash();renderJugView();if(!$('rs-txt').dataset.busy)$('rs-txt').textContent=resumenTxt();
-  if(!typing){$('tc-cuota').value=C.cuota;$('tc-liga').value=C.liga;$('tc-lc').value=C.ligaCuotas;$('tc-dt').value=C.dt;$('tc-dtt').checked=!!C.dtTbd;$('tc-com').value=C.comPct;$('tc-alias').value=C.alias;$('tc-ini').value=C.inicio}
+  const qs=C.cuotas,act=cuotaDe(ym(new Date()));
+  $('tc-hist').innerHTML=`<div class="kv"><span>Cuota actual</span><b>${plata(act)}</b></div>`+(qs.length>1?qs.map((q,i)=>`<div class="kv"><span>${i===0?'Al principio':'Desde '+mesTxt(q.desde).toLowerCase()}</span><b>${plata(q.monto)}${i>0?` <button type="button" class="btn small danger" data-qdel="${i}" aria-label="Borrar el cambio de ${mesTxt(q.desde)}">✕</button>`:''}</b></div>`).join(''):'');
+  if(!typing&&!$('tc-qd').value)$('tc-qd').value=mesAdd(ym(new Date()),1);
+  if(!typing){$('tc-liga').value=C.liga;$('tc-lc').value=C.ligaCuotas;$('tc-dt').value=C.dt;$('tc-dtt').checked=!!C.dtTbd;$('tc-com').value=C.comPct;$('tc-alias').value=C.alias;$('tc-ini').value=C.inicio}
   $('ts-wipe').innerHTML=tsWipe?`<span class="btns"><button type="button" class="btn small danger" id="ts-wipe-yes">Sí, borrar todo</button><button type="button" class="btn small" id="ts-wipe-no">Cancelar</button></span><span class="sub2">Se borran ${TS.pagos.length} pago${TS.pagos.length===1?'':'s'} y ${TS.movs.length} gasto${TS.movs.length===1?'':'s'}, también en Supabase. No se puede deshacer. Los montos quedan.</span>`:`<button type="button" class="btn small danger" id="ts-wipe-go">Borrar datos de prueba</button>`;
 }
 const tsQuien=()=>'Garo';
@@ -1730,7 +1750,7 @@ function renderJugView(){
   if(!p){$('jv-card').innerHTML='';return}
   const C=TS.cfg,x=pagoDe(p.id,tsMes),mes=mesTxt(tsMes).split(' ')[0].toLowerCase();
   const st=!x?['debe','Todavía no pagaste','Transferí al alias y avisá acá.']:x.estado==='revisar'?['rev','Pago enviado','Un tesorero lo tiene que confirmar.']:['ok','¡Pagado!','Tu cuota de '+mes+' está confirmada. Gracias.'];
-  $('jv-card').innerHTML=`<div class="jvcard ${st[0]}"><div class="jvhead">${avatar(p,'')}<div><span class="lbl3">Tu cuota de ${mes}</span><b class="jvmonto">${plata(x?.monto||C.cuota)}</b></div></div>
+  $('jv-card').innerHTML=`<div class="jvcard ${st[0]}"><div class="jvhead">${avatar(p,'')}<div><span class="lbl3">Tu cuota de ${mes}</span><b class="jvmonto">${plata(x?.monto||cuotaDe(tsMes))}</b></div></div>
     <div class="jvst"><span class="pchip ${st[0]==='debe'?'debe':st[0]}">${st[1]}</span><span class="sub2">${st[2]}</span></div>
     ${!x?`<div class="jvalias"><span class="lbl3">Alias</span><b>${C.alias?esc(C.alias):'<span class="sub2">El alias todavía no está cargado</span>'}</b>${C.alias?'<button type="button" class="btn small" id="jv-copy">Copiar</button>':''}</div>
     <div class="btns"><button type="button" class="btn primary" data-tsavisa="${p.id}">Ya transferí</button><button type="button" class="btn" data-tsup="${p.id}">Subir comprobante</button></div>
@@ -1742,7 +1762,7 @@ function resumenTxt(){
   const cuotas=okM.reduce((a,x)=>a+x.monto,0),ingr=mv.filter(x=>x.tipo==='ingreso'),gas=mv.filter(x=>x.tipo==='gasto').sort((a,b)=>b.monto-a.monto);
   const entro=cuotas+ingr.reduce((a,x)=>a+x.monto,0),salio=gas.reduce((a,x)=>a+x.monto,0),saldo=saldoHasta(m),prev=saldoHasta(mesAdd(m,-1)),sg=n=>(n<0?'−':'')+plata(Math.abs(n));
   const nom=x=>x.cat==='Liga'?(x.conc||'Liga ADUES'):x.cat==='Comisión'?'Comisión fútbol':x.cat+(x.conc?' ('+x.conc+')':'');
-  const L=[`⚽ MARTONA UNITED · Caja de ${mesTxt(m).toLowerCase()}`,'',`Saldo del mes anterior: ${sg(prev)}`,'',`💰 ENTRÓ: ${plata(entro)}`,`• Cuotas: ${okM.length} de ${soc.length} × ${plata(C.cuota)} = ${plata(cuotas)}`];
+  const L=[`⚽ MARTONA UNITED · Caja de ${mesTxt(m).toLowerCase()}`,'',`Saldo del mes anterior: ${sg(prev)}`,'',`💰 ENTRÓ: ${plata(entro)}`,`• Cuotas: ${okM.length} de ${soc.length} × ${plata(cuotaDe(m))} = ${plata(cuotas)}`];
   ingr.forEach(x=>L.push(`• ${x.cat}${x.conc?' ('+x.conc+')':''}: ${plata(x.monto)}`));
   L.push('',`💸 SALIÓ: ${plata(salio)}`);
   if(gas.length)gas.forEach(x=>L.push(`• ${nom(x)}: ${plata(x.monto)}`));else L.push('• Sin gastos todavía');
@@ -1777,15 +1797,16 @@ let tsAddTo=null;
 $('ts-file').onchange=e=>{const f=e.target.files[0],pid=tsUpFor,aid=tsAddTo;e.target.value='';tsAddTo=null;if(!f)return;
   if(aid){shrink(f,foto=>{const x=TS.pagos.find(y=>y.id===aid);if(x){x.foto=foto;tsPushP(x);renderTeso()}});return}
   if(!pid)return;
-  shrink(f,foto=>{const x={id:tsId('c'),pid,mes:tsMes,monto:TS.cfg.cuota,estado:'revisar',foto,nota:'',ts:Date.now(),por:''};TS.pagos.push(x);tsPushP(x);renderTeso()})};
+  shrink(f,foto=>{const x={id:tsId('c'),pid,mes:tsMes,monto:cuotaDe(tsMes),estado:'revisar',foto,nota:'',ts:Date.now(),por:''};TS.pagos.push(x);tsPushP(x);renderTeso()})};
 $('teso-app').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;const d=t.dataset;
   if(d.tsup){tsUpFor=d.tsup;tsAddTo=null;$('ts-file').click()}
   else if(d.tsadd){tsAddTo=d.tsadd;$('ts-file').click()}
-  else if(d.tsavisa){const x={id:tsId('c'),pid:d.tsavisa,mes:tsMes,monto:TS.cfg.cuota,estado:'revisar',foto:'',nota:'transferencia',ts:Date.now(),por:''};TS.pagos.push(x);tsPushP(x)}
-  else if(d.tscash){const x={id:tsId('c'),pid:d.tscash,mes:tsMes,monto:TS.cfg.cuota,estado:'ok',foto:'',nota:'efectivo',ts:Date.now(),por:tsQuien()};TS.pagos.push(x);tsPushP(x)}
+  else if(d.tsavisa){const x={id:tsId('c'),pid:d.tsavisa,mes:tsMes,monto:cuotaDe(tsMes),estado:'revisar',foto:'',nota:'transferencia',ts:Date.now(),por:''};TS.pagos.push(x);tsPushP(x)}
+  else if(d.tscash){const x={id:tsId('c'),pid:d.tscash,mes:tsMes,monto:cuotaDe(tsMes),estado:'ok',foto:'',nota:'efectivo',ts:Date.now(),por:tsQuien()};TS.pagos.push(x);tsPushP(x)}
   else if(d.tsok){const x=TS.pagos.find(y=>y.id===d.tsok);if(x){x.estado='ok';x.por=tsQuien();tsPushP(x)}}
   else if(d.tsno||d.tsundo){const id=d.tsno||d.tsundo;TS.pagos=TS.pagos.filter(y=>y.id!==id);tsDelP(id)}
   else if(d.tsver||d.tsverm){const x=d.tsver?TS.pagos.find(y=>y.id===d.tsver):TS.movs.find(y=>y.id===d.tsverm);if(x&&x.foto&&x.foto.startsWith('data:application/pdf')){const bin=atob(x.foto.split(',')[1]),u8=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u8[i]=bin.charCodeAt(i);window.open(URL.createObjectURL(new Blob([u8],{type:'application/pdf'})),'_blank');return}if(x&&x.foto){lb.querySelector('img').src=x.foto;lb.querySelector('img').alt='Comprobante';lb.setAttribute('aria-label','Comprobante');lb.hidden=false}return}
+  else if(d.qdel){TS.cfg.cuotas.splice(+d.qdel,1);tsPushC()}
   else if(d.tsedm){editMov(d.tsedm);return}
   else if(d.tsdelm){['ts','sp'].forEach(k=>{if(tsEdit[k]===d.tsdelm){tsEdit[k]=null;resetMovForm(k)}});TS.movs=TS.movs.filter(y=>y.id!==d.tsdelm);tsDelV(d.tsdelm)}
   else if(d.tsfix){const v={Liga:TS.cfg.liga,DT:TS.cfg.dt,'Comisión':comision(TS.cfg)}[d.tsfix];const t0=new Date();const x={id:tsId('g'),fecha:ym(t0)===tsMes?`${tsMes}-${String(t0.getDate()).padStart(2,'0')}`:`${tsMes}-01`,tipo:'gasto',cat:d.tsfix,conc:d.tsfix==='Liga'?`ADUES cuota ${cajaMovs().filter(y=>y.cat==='Liga'&&y.tipo==='gasto').length+1}/${TS.cfg.ligaCuotas}`:d.tsfix==='Comisión'?`Comisión ${TS.cfg.comPct}% ADUES`:'',monto:v,foto:''};TS.movs.push(x);tsPushV(x)}
@@ -1809,8 +1830,11 @@ function bindMovForm(pre,fondo){
     const f=$(pre+'-mfoto').files[0];if(f)shrink(f,save);else save('')};
   $(pre+'-cancel').onclick=()=>{tsEdit[pre]=null;resetMovForm(pre);renderTeso()}}
 bindMovForm('ts','caja');bindMovForm('sp','sponsors');
+$('tc-qform').onsubmit=e=>{e.preventDefault();const mo=parseInt($('tc-qm').value,10),de=$('tc-qd').value;
+  const bad=!(mo>0)?'Poné el monto de la nueva cuota.':!/^\d{4}-\d{2}$/.test(de)?'Elegí desde qué mes.':'';$('tc-qerr').hidden=!bad;$('tc-qerr').textContent=bad;if(bad)return;
+  TS.cfg.cuotas=[...TS.cfg.cuotas.filter(q=>q.desde!==de),{desde:de,monto:mo}].sort((a,b)=>a.desde.localeCompare(b.desde));tsPushC();$('tc-qm').value='';document.activeElement.blur();renderTeso()};
 $('ts-cfg').onsubmit=e=>{e.preventDefault();const n=id=>Math.max(0,parseInt($(id).value,10)||0);
-  TS.cfg={v:2,cuota:n('tc-cuota'),liga:n('tc-liga'),ligaCuotas:Math.max(1,n('tc-lc')),dt:n('tc-dt'),dtTbd:$('tc-dtt').checked,comPct:Math.min(100,n('tc-com')),alias:$('tc-alias').value.trim(),inicio:$('tc-ini').value};
+  TS.cfg={v:3,cuotas:TS.cfg.cuotas,liga:n('tc-liga'),ligaCuotas:Math.max(1,n('tc-lc')),dt:n('tc-dt'),dtTbd:$('tc-dtt').checked,comPct:Math.min(100,n('tc-com')),alias:$('tc-alias').value.trim(),inicio:$('tc-ini').value};
   tsPushC();document.activeElement.blur();$('tc-ok').textContent='Guardado';setTimeout(()=>$('tc-ok').textContent='',2500);renderTeso()};
 /* ---------- modo admin: solo Garo carga y edita partidos ---------- */
 // Es un candado de la app, no una seguridad real: alcanza para que nadie cargue partidos por error.
