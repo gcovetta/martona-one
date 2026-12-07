@@ -409,6 +409,26 @@ input:disabled{cursor:not-allowed}
 .tsh3.g-debe{color:#ff8a7a}.tsh3.g-rev{color:var(--alt)}.tsh3.g-ok{color:var(--ok)}
 .tscount{font:800 .8rem var(--display);min-width:24px;height:22px;padding:0 7px;border-radius:99px;border:1.5px solid currentColor;display:inline-grid;place-items:center}
 .tsgrp>.empty{padding:6px 0 10px;border-top:1px solid var(--line)}
+.segs{display:flex;border:1px solid var(--line);border-radius:99px;padding:3px;gap:3px}
+.seg{min-height:34px;padding:0 14px;border-radius:99px;border:0;background:transparent;color:var(--muted);font:700 .85rem var(--display);letter-spacing:.05em;text-transform:uppercase;cursor:pointer}
+.seg[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
+.dtot{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap}
+.dtot>div:first-child{display:flex;flex-direction:column}.dtot b{font:800 1.8rem/1.1 var(--display);font-variant-numeric:tabular-nums}
+.dsplit{display:flex;gap:16px;width:100%;font-size:.85rem;color:var(--muted)}.dsplit b{font:800 .95rem var(--display);color:var(--ink);font-variant-numeric:tabular-nums}
+.stack{display:flex;height:14px;border-radius:7px;overflow:hidden;gap:2px;background:var(--bg)}
+.cbars{display:flex;flex-direction:column;gap:8px}
+.cbar{display:grid;grid-template-columns:84px minmax(0,1fr) 9.5em;align-items:center;gap:8px;font-size:.88rem}
+.cn{display:flex;align-items:center;gap:6px;min-width:0}.cn i{width:10px;height:10px;border-radius:3px;flex:none}
+.ct{height:10px;background:var(--bg);border-radius:5px;overflow:hidden}.ct span{display:block;height:100%;border-radius:5px}
+.cv{font:800 .92rem var(--display);font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right}.cv small{color:var(--muted);font-weight:600;font-family:var(--body)}
+.trend{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;align-items:end}
+.tcol{display:flex;flex-direction:column;align-items:center;gap:4px;border-radius:8px;padding:4px 0}.tcol.cur{background:var(--surface2)}
+.tbars{height:110px;display:flex;align-items:flex-end;gap:3px;width:100%;justify-content:center}
+.tbars span{width:38%;max-width:16px;border-radius:4px 4px 0 0;min-height:2px}
+.tin{background:var(--ok)}.tout{background:#ff8a7a}
+.tlb{font-size:.75rem;color:var(--muted);text-transform:capitalize}
+.tv{display:flex;flex-direction:column;align-items:center;font-size:.68rem;line-height:1.2}.tv .i{color:var(--ok)}.tv .o{color:#ff8a7a}
+.tleg{display:flex;gap:14px;font-size:.8rem;color:var(--muted)}.tleg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
 </style>
 
 <div class="wrap">
@@ -693,6 +713,13 @@ input:disabled{cursor:not-allowed}
           <p class="err full" id="ts-merr" hidden></p>
         </form>
         <div id="ts-movs"></div>
+      </div>
+
+      <div class="panel">
+        <div class="toolbar"><h2>Gastos por tipo</h2><div class="segs" role="group" aria-label="Período"><button type="button" class="seg" data-tsrange="mes" aria-pressed="true">Mes</button><button type="button" class="seg" data-tsrange="todo" aria-pressed="false">Todo</button></div></div>
+        <div id="ts-dash"></div>
+        <h3 class="tsh3">Entró y salió · últimos 6 meses</h3>
+        <div id="ts-trend"></div>
       </div>
 
       <div class="panel">
@@ -1453,7 +1480,7 @@ document.addEventListener('mouseover',e=>{const f=e.target.closest('.face');if(f
 document.addEventListener('focusin',e=>{const f=e.target.closest('.face');if(f)showTip(f);else hideTip()});
 document.addEventListener('scroll',hideTip,true);
 /* ---------- app instalable y versiones ---------- */
-const APP_VERSION='1.6.6';
+const APP_VERSION='1.6.7';
 (function(){
   const w=document.querySelector('.wrap');const v=document.createElement('p');v.className='appver';v.textContent='Martona United · versión '+APP_VERSION;w.appendChild(v);
   const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
@@ -1632,10 +1659,29 @@ function renderTeso(){
   $('ts-pres').innerHTML=`<div class="pres"><h3 class="tsh3">Gastos fijos por mes</h3>${kv(`Inscripción ADUES <span class="sub2">(${C.ligaCuotas} cuotas)</span>`,plata(C.liga))}${kv(`DT${C.dtTbd?' <span class="tbdx">a confirmar</span>':''}`,plata(C.dt))}${kv(`Comisión fútbol <span class="sub2">(${C.comPct}% de ADUES)</span>`,plata(com))}${kv('<b>Total fijos</b>',plata(fijos))}
     <h3 class="tsh3">Gastos variables del mes</h3>${kv('Pelotas',plata(mv.filter(x=>x.tipo==='gasto'&&x.cat==='Pelotas').reduce((a,x)=>a+x.monto,0)))}${kv('Heladera',plata(mv.filter(x=>x.tipo==='gasto'&&x.cat==='Heladera').reduce((a,x)=>a+x.monto,0)))}${kv('Total variables',plata(varM))}
     <h3 class="tsh3">Cuotas</h3>${kv(`Si pagan los ${soc.length} jugadores (${plata(C.cuota)} c/u)`,plata(esper))}${kv('Quedaría después de los fijos',sg(quedaE),quedaE<0?'neg':'pos')}${kv('Cuota mínima para cubrir los fijos',soc.length?plata(Math.ceil(fijos/soc.length/100)*100):'—')}${kv('Cobrado hasta ahora',plata(cobr))}${kv('Falta cobrar',plata(Math.max(0,esper-cobr)))}</div>`;
+  renderTesoDash();
   if(!typing){$('tc-cuota').value=C.cuota;$('tc-liga').value=C.liga;$('tc-lc').value=C.ligaCuotas;$('tc-dt').value=C.dt;$('tc-dtt').checked=!!C.dtTbd;$('tc-com').value=C.comPct;$('tc-alias').value=C.alias;$('tc-ini').value=C.inicio}
   $('ts-wipe').innerHTML=tsWipe?`<span class="btns"><button type="button" class="btn small danger" id="ts-wipe-yes">Sí, borrar todo</button><button type="button" class="btn small" id="ts-wipe-no">Cancelar</button></span><span class="sub2">Se borran ${TS.pagos.length} pago${TS.pagos.length===1?'':'s'} y ${TS.movs.length} gasto${TS.movs.length===1?'':'s'}, también en Supabase. No se puede deshacer. Los montos quedan.</span>`:`<button type="button" class="btn small danger" id="ts-wipe-go">Borrar datos de prueba</button>`;
 }
 const tsQuien=()=>'Garo';
+let tsRange='mes';
+const CAT_COL={Liga:'#f2c318',DT:'#c9a3ff',Comisión:'#f7a823',Pelotas:'#62d36a',Heladera:'#6ec6ff',Otros:'#a9b79f'};
+function renderTesoDash(){
+  const m=tsMes,g=TS.movs.filter(x=>x.tipo==='gasto'&&(tsRange==='todo'?x.fecha.slice(0,7)<=m:x.fecha.slice(0,7)===m));
+  document.querySelectorAll('[data-tsrange]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tsrange===tsRange));
+  const tot=g.reduce((a,x)=>a+x.monto,0),by=TS_CATS.gasto.map(c=>[c,g.filter(x=>x.cat===c).reduce((a,x)=>a+x.monto,0)]).filter(([,v])=>v>0).sort((a,b)=>b[1]-a[1]);
+  const fijos=by.filter(([c])=>['Liga','DT','Comisión'].includes(c)).reduce((a,[,v])=>a+v,0);
+  $('ts-dash').innerHTML=tot?`<div class="dtot"><div><span class="lbl3">Total gastado ${tsRange==='todo'?'hasta '+mesTxt(m).toLowerCase():'en '+mesTxt(m).split(' ')[0].toLowerCase()}</span><b>${plata(tot)}</b></div><div class="dsplit"><span>Fijos <b>${plata(fijos)}</b></span><span>Variables <b>${plata(tot-fijos)}</b></span></div></div>
+    <div class="stack" aria-hidden="true">${by.map(([c,v])=>`<span style="flex:${v};background:${CAT_COL[c]}"></span>`).join('')}</div>
+    <div class="cbars">${by.map(([c,v])=>`<div class="cbar"><span class="cn"><i style="background:${CAT_COL[c]}"></i>${c}</span><span class="ct"><span style="width:${Math.max(2,v/by[0][1]*100)}%;background:${CAT_COL[c]}"></span></span><span class="cv">${plata(v)} <small>${Math.round(v/tot*100)}%</small></span></div>`).join('')}</div>`
+    :`<p class="empty">Todavía no hay gastos ${tsRange==='todo'?'cargados':'este mes'}.</p>`;
+  const ms=[5,4,3,2,1,0].map(k=>mesAdd(m,-k)),data=ms.map(mm=>{const mv=TS.movs.filter(x=>x.fecha.slice(0,7)===mm);
+    return {mm,in:TS.pagos.filter(x=>x.estado==='ok'&&x.mes===mm).reduce((a,x)=>a+x.monto,0)+mv.filter(x=>x.tipo==='ingreso').reduce((a,x)=>a+x.monto,0),out:mv.filter(x=>x.tipo==='gasto').reduce((a,x)=>a+x.monto,0)}});
+  const mx=Math.max(1,...data.map(d=>Math.max(d.in,d.out))),k=n=>n>=1e6?(n/1e6).toFixed(1).replace('.',',')+'M':n>=1e3?Math.round(n/1e3)+'k':String(n);
+  $('ts-trend').innerHTML=data.some(d=>d.in||d.out)?`<div class="trend">${data.map(d=>{const [y,mo]=d.mm.split('-').map(Number),lb=new Date(y,mo-1,1).toLocaleDateString('es-AR',{month:'short'}).replace('.','');
+    return `<div class="tcol${d.mm===m?' cur':''}" title="${mesTxt(d.mm)}: entró ${plata(d.in)}, salió ${plata(d.out)}"><div class="tbars"><span class="tin" style="height:${d.in/mx*100}%"></span><span class="tout" style="height:${d.out/mx*100}%"></span></div><span class="tlb">${lb}</span><span class="tv"><b class="i">${k(d.in)}</b><b class="o">${k(d.out)}</b></span></div>`}).join('')}</div><div class="tleg"><span><i class="tin"></i>Entró</span><span><i class="tout"></i>Salió</span></div>`
+    :'<p class="empty">Cuando haya pagos y gastos cargados, acá se ve la evolución.</p>';
+}
 $('ts-prev').onclick=()=>{tsMes=mesAdd(tsMes,-1);renderTeso()};
 $('ts-next').onclick=()=>{tsMes=mesAdd(tsMes,1);renderTeso()};
 $('ts-tipo').onchange=()=>{$('ts-cat').innerHTML=TS_CATS[$('ts-tipo').value].map(c=>`<option>${c}</option>`).join('')};
@@ -1654,6 +1700,7 @@ $('teso-app').addEventListener('click',e=>{const t=e.target.closest('button');if
   else if(d.tsver||d.tsverm){const x=d.tsver?TS.pagos.find(y=>y.id===d.tsver):TS.movs.find(y=>y.id===d.tsverm);if(x&&x.foto&&x.foto.startsWith('data:application/pdf')){const bin=atob(x.foto.split(',')[1]),u8=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u8[i]=bin.charCodeAt(i);window.open(URL.createObjectURL(new Blob([u8],{type:'application/pdf'})),'_blank');return}if(x&&x.foto){lb.querySelector('img').src=x.foto;lb.querySelector('img').alt='Comprobante';lb.setAttribute('aria-label','Comprobante');lb.hidden=false}return}
   else if(d.tsdelm){TS.movs=TS.movs.filter(y=>y.id!==d.tsdelm);tsDelV(d.tsdelm)}
   else if(d.tsfix){const v={Liga:TS.cfg.liga,DT:TS.cfg.dt,'Comisión':comision(TS.cfg)}[d.tsfix];const t0=new Date();const x={id:tsId('g'),fecha:ym(t0)===tsMes?`${tsMes}-${String(t0.getDate()).padStart(2,'0')}`:`${tsMes}-01`,tipo:'gasto',cat:d.tsfix,conc:d.tsfix==='Liga'?`ADUES cuota ${TS.movs.filter(y=>y.cat==='Liga'&&y.tipo==='gasto').length+1}/${TS.cfg.ligaCuotas}`:d.tsfix==='Comisión'?`Comisión ${TS.cfg.comPct}% ADUES`:'',monto:v,foto:''};TS.movs.push(x);tsPushV(x)}
+  else if(d.tsrange){tsRange=d.tsrange}
   else if(t.id==='ts-copy'){navigator.clipboard?.writeText(TS.cfg.alias).then(()=>{t.textContent='Copiado'},()=>{});return}
   else if(t.id==='ts-wipe-go'){tsWipe=true}
   else if(t.id==='ts-wipe-no'){tsWipe=false}
