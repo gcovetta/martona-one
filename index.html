@@ -440,6 +440,17 @@ input:disabled{cursor:not-allowed}
 .tsform.editing{outline:2px solid var(--alt);outline-offset:6px;border-radius:6px}
 .cuotahist{display:flex;flex-direction:column;gap:8px;border-top:1px solid var(--line);padding-top:12px}.cuotahist .kv b{display:flex;align-items:center;gap:8px}
 .faltcopy{display:flex;align-items:center;gap:10px;flex-wrap:wrap}#cam-fmsg{white-space:pre-wrap}
+.tsrow.c{flex-wrap:nowrap;gap:8px;padding:5px 0;min-height:44px}
+.tsrow.c .who{gap:8px}.tsrow.c .av{width:30px;height:30px;font-size:.7rem;border-width:1.5px}
+.tsrow.c .nm{display:flex;flex-direction:column;min-width:0;line-height:1.15}
+.tsrow.c .nm b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:.95rem}
+.tsrow.c .nm small{color:var(--muted);font-size:.72rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tsrow.c .inv{font-style:normal;font-size:.68rem;color:var(--muted);font-weight:600}
+.tsrow.c .acts{width:auto;flex:none;gap:4px;flex-wrap:nowrap}
+.ib{width:36px;height:36px;border-radius:9px;border:1px solid var(--line);background:var(--surface2);color:var(--ink);font-size:1rem;display:grid;place-items:center;cursor:pointer;padding:0}
+.ib.ok{background:var(--ok);color:#0d2a14;border-color:var(--ok);font-weight:900}.ib.no{color:#ff8a7a}
+.cb{height:36px;padding:0 10px;border-radius:9px;border:1px solid var(--line);background:var(--surface2);color:var(--ink);font:700 .78rem var(--display);letter-spacing:.04em;text-transform:uppercase;cursor:pointer}
+.tsgrp .tsh3{margin:12px 0 2px}
 </style>
 
 <div class="wrap">
@@ -713,7 +724,7 @@ input:disabled{cursor:not-allowed}
       <div class="panel">
         <div class="toolbar"><h2 id="ts-cuota-h">Cuotas</h2><span class="sub2" id="ts-cuota-n"></span></div>
         <div class="pbar" id="ts-bar"><span></span></div>
-        <div class="prow" id="ts-leg"></div>
+        <div class="prow" id="ts-leg" hidden></div>
         <div id="ts-list"></div>
         <input type="file" id="ts-file" accept="image/*,application/pdf" hidden>
       </div>
@@ -1540,7 +1551,7 @@ document.addEventListener('mouseover',e=>{const f=e.target.closest('.face');if(f
 document.addEventListener('focusin',e=>{const f=e.target.closest('.face');if(f)showTip(f);else hideTip()});
 document.addEventListener('scroll',hideTip,true);
 /* ---------- app instalable y versiones ---------- */
-const APP_VERSION='1.7.4';
+const APP_VERSION='1.7.5';
 (function(){
   const w=document.querySelector('.wrap');const v=document.createElement('p');v.className='appver';v.textContent='Martona United · versión '+APP_VERSION;w.appendChild(v);
   const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
@@ -1711,13 +1722,14 @@ function renderTeso(){
   $('ts-cuota-n').innerHTML=`<b class="gold">${nOk}</b> de ${soc.length} pagaron`;
   $('ts-bar').firstElementChild.style.width=(soc.length?Math.round(nOk/soc.length*100):0)+'%';
   $('ts-leg').innerHTML=`<span class="pchip ok">Pagó ${nOk}</span><span class="pchip rev">Revisar ${nRev}</span><span class="pchip debe">Debe ${nDebe}</span>`;
+  const ib=(attr,id,ico,lbl,cls='',n='')=>`<button type="button" class="ib ${cls}" ${attr}="${id}" aria-label="${lbl}${n?' · '+esc(n):''}" title="${lbl}">${ico}</button>`;
   const rowTs=({p,x})=>{
-    const st=x?.estado==='ok'?'<span class="pchip ok">Pagó</span>':x?.estado==='revisar'?'<span class="pchip rev">Revisar</span>':'<span class="pchip debe">Debe</span>';
-    const ver=x?.foto?`<button type="button" class="btn small" data-tsver="${x.id}">Ver comprobante</button>`:'';
-    const acts=!x?`<button type="button" class="btn small" data-tsavisa="${p.id}">Ya transfirió</button><button type="button" class="btn small" data-tsup="${p.id}">Subir comprobante</button>`
-      :x.estado==='revisar'?`${ver||`<button type="button" class="btn small" data-tsadd="${x.id}">Agregar comprobante</button>`}<button type="button" class="btn small primary" data-tsok="${x.id}">Confirmar</button><button type="button" class="btn small danger" data-tsno="${x.id}">Rechazar</button>`
-      :`${ver}<button type="button" class="btn small" data-tsundo="${x.id}">Deshacer</button>`;
-    return `<div class="tsrow"><div class="who">${avatar(p,'')}<span><b>${esc(p.nick||p.name)}${p.guest?' <span class="tag">Invitado</span>':''}</b>${x?`<span class="sub2">${x.estado==='ok'?(x.nota==='efectivo'?'Efectivo':'Transferencia')+(x.por?' · confirmó '+esc(x.por):''):x.foto?'Subió el comprobante':'Avisó que transfirió · revisá en Mercado Pago'}</span>`:''}</span></div>${st}<div class="acts">${acts}</div></div>`};
+    const ver=x?.foto?ib('data-tsver',x.id,'👁','Ver comprobante','',p.nick||p.name):'';
+    const acts=!x?`<button type="button" class="cb" data-tsavisa="${p.id}" aria-label="Ya transfirió · ${esc(p.nick||p.name)}">Transfirió</button>${ib('data-tsup',p.id,'📎','Subir comprobante','',p.nick||p.name)}`
+      :x.estado==='revisar'?`${ver||ib('data-tsadd',x.id,'📎','Agregar comprobante','',p.nick||p.name)}${ib('data-tsok',x.id,'✓','Confirmar','ok',p.nick||p.name)}${ib('data-tsno',x.id,'✕','Rechazar','no',p.nick||p.name)}`
+      :`${ver}${ib('data-tsundo',x.id,'↺','Deshacer','',p.nick||p.name)}`;
+    const sub=x?(x.estado==='ok'?(x.foto?'con comprobante':'transferencia')+(x.por?' · '+esc(x.por):''):x.foto?'subió comprobante':'avisó · ver en MP'):'';
+    return `<div class="tsrow c"><span class="who">${avatar(p,'')}<span class="nm"><b>${esc(p.nick||p.name)}${p.guest?' <i class="inv">inv.</i>':''}</b>${sub?`<small>${sub}</small>`:''}</span></span><span class="acts">${acts}</span></div>`};
   const grp=(t,cls,arr,empty)=>`<div class="tsgrp"><h3 class="tsh3 ${cls}">${t} <span class="tscount">${arr.length}</span></h3>${arr.map(rowTs).join('')||`<p class="empty">${empty}</p>`}</div>`;
   const all=soc.map(p=>({p,x:pagoDe(p.id,m)})).sort((a,b)=>a.p.name.localeCompare(b.p.name,'es'));
   $('ts-list').innerHTML=soc.length?grp('Todavía no pagaron','g-debe',all.filter(o=>!o.x),'¡Pagaron todos!')+grp('Pagaron · falta confirmar','g-rev',all.filter(o=>o.x?.estado==='revisar'),'No hay comprobantes para revisar.')+grp('Confirmados','g-ok',all.filter(o=>o.x?.estado==='ok'),'Todavía no hay pagos confirmados.'):'<p class="empty">No hay jugadores cargados en el plantel.</p>';
