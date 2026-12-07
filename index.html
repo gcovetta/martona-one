@@ -1453,7 +1453,7 @@ document.addEventListener('mouseover',e=>{const f=e.target.closest('.face');if(f
 document.addEventListener('focusin',e=>{const f=e.target.closest('.face');if(f)showTip(f);else hideTip()});
 document.addEventListener('scroll',hideTip,true);
 /* ---------- app instalable y versiones ---------- */
-const APP_VERSION='1.6.5';
+const APP_VERSION='1.6.6';
 (function(){
   const w=document.querySelector('.wrap');const v=document.createElement('p');v.className='appver';v.textContent='Martona United · versión '+APP_VERSION;w.appendChild(v);
   const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
@@ -1614,7 +1614,7 @@ function renderTeso(){
   const rowTs=({p,x})=>{
     const st=x?.estado==='ok'?'<span class="pchip ok">Pagó</span>':x?.estado==='revisar'?'<span class="pchip rev">Revisar</span>':'<span class="pchip debe">Debe</span>';
     const ver=x?.foto?`<button type="button" class="btn small" data-tsver="${x.id}">Ver comprobante</button>`:'';
-    const acts=!x?`<button type="button" class="btn small" data-tsavisa="${p.id}">Ya transfirió</button><button type="button" class="btn small" data-tsup="${p.id}">Subir comprobante</button><button type="button" class="btn small" data-tscash="${p.id}">Pagó en efectivo</button>`
+    const acts=!x?`<button type="button" class="btn small" data-tsavisa="${p.id}">Ya transfirió</button><button type="button" class="btn small" data-tsup="${p.id}">Subir comprobante</button>`
       :x.estado==='revisar'?`${ver||`<button type="button" class="btn small" data-tsadd="${x.id}">Agregar comprobante</button>`}<button type="button" class="btn small primary" data-tsok="${x.id}">Confirmar</button><button type="button" class="btn small danger" data-tsno="${x.id}">Rechazar</button>`
       :`${ver}<button type="button" class="btn small" data-tsundo="${x.id}">Deshacer</button>`;
     return `<div class="tsrow"><div class="who">${avatar(p,'')}<span><b>${esc(p.nick||p.name)}${p.guest?' <span class="tag">Invitado</span>':''}</b>${x?`<span class="sub2">${x.estado==='ok'?(x.nota==='efectivo'?'Efectivo':'Transferencia')+(x.por?' · confirmó '+esc(x.por):''):x.foto?'Subió el comprobante':'Avisó que transfirió · revisá en Mercado Pago'}</span>`:''}</span></div>${st}<div class="acts">${acts}</div></div>`};
