@@ -1535,7 +1535,7 @@ document.addEventListener('mouseover',e=>{const f=e.target.closest('.face');if(f
 document.addEventListener('focusin',e=>{const f=e.target.closest('.face');if(f)showTip(f);else hideTip()});
 document.addEventListener('scroll',hideTip,true);
 /* ---------- app instalable y versiones ---------- */
-const APP_VERSION='1.7.2';
+const APP_VERSION='1.7.3';
 (function(){
   const w=document.querySelector('.wrap');const v=document.createElement('p');v.className='appver';v.textContent='Martona United · versión '+APP_VERSION;w.appendChild(v);
   const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
@@ -1680,9 +1680,7 @@ const tsFail=msg=>{tsErr=msg;renderTeso()};
 async function pullTS(){if(!sb||!isAdmin())return;
   const [c,p,v]=await Promise.all([sb.from('teso_config').select('*').eq('id','main').maybeSingle(),sb.from('teso_pagos').select('*'),sb.from('teso_movs').select('*')]);
   if(c.error||p.error||v.error){tsErr='Faltan las tablas de tesorería en Supabase: por ahora lo que cargues queda solo en este teléfono.';renderTeso();return}
-  tsErr='';const loc=TS.cfg;TS.cfg=c.data&&c.data.data?tsFix(c.data.data):loc;const old=!TS.cfg.mig50;TS.pagos=p.data.map(pFrom);TS.movs=v.data.map(vFrom);
-  // una sola vez: los pagos de prueba cargados con 60.000 pasan a la cuota real de 50.000 (también en Supabase)
-  if(old){tsMig60().forEach(x=>sb.from('teso_pagos').upsert(pTo(x)).then(()=>{}));TS.cfg.mig50=true;sb.from('teso_config').upsert({id:'main',data:TS.cfg}).then(()=>{})}
+  tsErr='';if(c.data&&c.data.data)TS.cfg=tsFix(c.data.data);TS.pagos=p.data.map(pFrom);TS.movs=v.data.map(vFrom);
   tsSave();renderTeso()}
 async function tsPushP(x){tsSave();if(!sb)return;const {error}=await sb.from('teso_pagos').upsert(pTo(x));if(error)tsFail('No se pudo guardar en línea: '+error.message)}
 async function tsDelP(id){tsSave();if(!sb)return;const {error}=await sb.from('teso_pagos').delete().eq('id',id);if(error)tsFail('No se pudo borrar en línea: '+error.message)}
