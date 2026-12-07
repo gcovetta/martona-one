@@ -451,6 +451,7 @@ input:disabled{cursor:not-allowed}
 .ib.ok{background:var(--ok);color:#0d2a14;border-color:var(--ok);font-weight:900}.ib.no{color:#ff8a7a}
 .cb{height:36px;padding:0 10px;border-radius:9px;border:1px solid var(--line);background:var(--surface2);color:var(--ink);font:700 .78rem var(--display);letter-spacing:.04em;text-transform:uppercase;cursor:pointer}
 .tsgrp .tsh3{margin:12px 0 2px}
+.hurtrow .bdd{color:#ff8a80}.bdrow.hurtrow .av .inj{display:block;width:14px;height:14px;left:-4px;top:-4px}.bdrow.hurtrow .av .inj::before{width:8px;height:2.5px}.bdrow.hurtrow .av .inj::after{width:2.5px;height:8px}
 </style>
 
 <div class="wrap">
@@ -532,6 +533,10 @@ input:disabled{cursor:not-allowed}
       <div class="panel bdnews" id="bdnews">
         <div class="toolbar"><h2>Cumpleaños</h2><span class="sub2" id="bdnews-m"></span></div>
         <div id="bdnews-list"></div>
+      <div class="panel bdnews" id="injnews">
+        <div class="toolbar"><h2>Lesionados</h2><span class="sub2" id="injnews-n"></span></div>
+        <div id="injnews-list"></div>
+      </div>
       </div>
       <div class="panel">
         <h2>Resumen</h2>
@@ -1443,6 +1448,10 @@ function renderBdNews(){
   h+=[...mes,...prox].map(row).join('');
   if(!h)h=`<p class="empty">${all.length?'Nadie cumple este mes.':'Todavía nadie cargó su cumpleaños. Se carga en la ficha de cada jugador.'}</p>`;
   $('bdnews-list').innerHTML=h;
+  // lesionados: los que tienen semanas cargadas, primero los que vuelven antes
+  const inj=S.players.filter(p=>p.inj).map(p=>({p,w:weeksLeft(p)})).sort((a,b)=>(a.w??99)-(b.w??99));
+  $('injnews-n').textContent=inj.length?`${inj.length} fuera`:'';
+  $('injnews-list').innerHTML=inj.length?inj.map(({p,w})=>`<button type="button" class="bdrow hurtrow" data-id="${p.id}">${avatar(p,'')}<span class="bdn">${esc(dn(p))}</span><span class="bdd">${w===null?'sin fecha':w===0?'por volver':`vuelve en ${w} sem.`}</span></button>`).join(''):'<p class="empty">No hay lesionados. ¡Todos disponibles!</p>';
 }
 function renderBday(){renderBdNews();
   const list=S.players.filter(p=>p.bday).map(p=>({p,d:daysTo(p.bday)})).filter(x=>x.d<=7).sort((a,b)=>a.d-b.d);
@@ -1551,7 +1560,7 @@ document.addEventListener('mouseover',e=>{const f=e.target.closest('.face');if(f
 document.addEventListener('focusin',e=>{const f=e.target.closest('.face');if(f)showTip(f);else hideTip()});
 document.addEventListener('scroll',hideTip,true);
 /* ---------- app instalable y versiones ---------- */
-const APP_VERSION='1.7.5';
+const APP_VERSION='1.7.6';
 (function(){
   const w=document.querySelector('.wrap');const v=document.createElement('p');v.className='appver';v.textContent='Martona United · versión '+APP_VERSION;w.appendChild(v);
   const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
