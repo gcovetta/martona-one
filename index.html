@@ -474,6 +474,23 @@ input:disabled{cursor:not-allowed}
 .fsum{margin-left:auto;font:700 .82rem/1.2 var(--body);color:var(--muted);text-align:right;min-width:0}
 .fold[open]{gap:12px}.fold>.segs{align-self:flex-start}
 .spproy{margin-bottom:10px}.spproy .pbar{margin-top:6px}
+.exec{display:flex;flex-direction:column;gap:12px}
+.exhero{background:#efe6cc;color:#0f2b1c;border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:12px}
+.exh2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.exh2>div{display:flex;flex-direction:column;min-width:0}.exh2>div+div{border-left:1px solid #c9bd99;padding-left:10px}
+.exh2 .lbl3{color:#3d5a47}.exh2 b{font:800 clamp(1.3rem,6.6vw,2rem)/1.1 var(--display);font-variant-numeric:tabular-nums;white-space:nowrap}.exh2 b.pos{color:#1d7a3a}.exh2 b.neg{color:#b3261e}
+.wfs{display:flex;flex-direction:column;gap:6px;border-top:1px solid #c9bd99;padding-top:10px}
+.wf{display:grid;grid-template-columns:7.2em minmax(0,1fr) auto;align-items:center;gap:8px;font-size:.82rem;color:#3d5a47}.wf b{font:800 .95rem var(--display);color:#0f2b1c;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.wf.b span:first-child{font-weight:700;color:#0f2b1c}.wf.b b{font-size:1.1rem}
+.wft{position:relative;height:14px}.wft i{position:absolute;top:0;bottom:0;border-radius:4px}
+.exhero>small{font-size:.75rem;color:#3d5a47}
+.exsec{gap:0}.exhd{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:4px}.exhd h2{margin:0;font-size:1.15rem;line-height:1.15}
+.exv{font:800 1.05rem var(--display);font-variant-numeric:tabular-nums;white-space:nowrap}.exhd .exv{font-size:1.35rem}
+.exv.pos{color:var(--ok)}.exv.neg{color:#ff8a7a}.exv.gold{color:var(--gold)}.exv.mut{color:var(--muted)}
+.exl{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px solid var(--line)}.exl>div{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.exl>div>b{font-size:.95rem}.exl small{font-size:.75rem;color:var(--muted)}
+.exbar{display:block;height:6px;background:var(--bg);border-radius:3px;overflow:hidden;margin-top:4px}.exbar i{display:block;height:100%}
+.exhelp{font-size:.78rem;color:var(--muted);margin:-2px 0 4px}.exok{flex:none;width:40px;height:40px}
+.expausa{border:1.5px dashed #8c6fc4;background:rgba(201,163,255,.06)}.expausa .exhd{flex-direction:column;align-items:flex-start;gap:2px}.expausa h2{color:#c9a3ff;font-size:1rem!important}.expausa .exhd .exv{font-size:1.05rem;color:var(--muted)}.expausa small{font-size:.8rem;color:var(--muted)}
 </style>
 
 <div class="wrap">
@@ -740,9 +757,11 @@ input:disabled{cursor:not-allowed}
 
       <h2 class="secth">Cómo estamos</h2>
 
-      <div class="cajacard" id="ts-caja"></div>
+      <div id="ts-exec" class="exec"></div>
+      <h2 class="secth">Más detalle</h2>
+      <div class="cajacard" id="ts-caja" hidden></div>
       <p class="err" id="ts-err" hidden></p>
-      <div class="kpis" id="ts-kpi"></div>
+      <div class="kpis" id="ts-kpi" hidden></div>
 
       <details class="panel fold">
         <summary><h2>Cuentas</h2><span class="fsum" id="fs-pres"></span></summary>
@@ -1636,7 +1655,7 @@ document.addEventListener('mouseover',e=>{const f=e.target.closest('.face');if(f
 document.addEventListener('focusin',e=>{const f=e.target.closest('.face');if(f)showTip(f);else hideTip()});
 document.addEventListener('scroll',hideTip,true);
 /* ---------- app instalable y versiones ---------- */
-const APP_VERSION='1.9.4';
+const APP_VERSION='2.0.0';
 (function(){
   const w=document.querySelector('.wrap');const v=document.createElement('p');v.className='appver';v.textContent='Martona United · versión '+APP_VERSION;w.appendChild(v);
   const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
@@ -1865,6 +1884,7 @@ function renderTeso(){
   {const PD=TS.cfg.pend||[];$('pd-n').textContent=PD.length?`${PD.length} · ${plata(pendTot())}`:'';
    $('pd-list').innerHTML=PD.map(x=>`<div class="tsrow c"><span class="who"><span class="nm"><b>${esc(x.item)}</b><small><span class="org ${x.fondo==='sponsors'?'s':''}">${x.fondo==='sponsors'?'Sponsors':'Cuotas'}</span> · ${esc(x.cat)}</small></span></span><span class="amt out">${plata(x.monto)}</span><span class="acts"><button type="button" class="ib ok" data-pdok="${x.id}" aria-label="Ya se pagó: ${esc(x.item)}" title="Ya se pagó">✓</button><button type="button" class="ib no" data-pddel="${x.id}" aria-label="Borrar ${esc(x.item)}" title="Borrar">✕</button></span></div>`).join('')||'<p class="empty">No hay gastos pendientes de pago.</p>';
    if(!typing){const L=$('pd-f').value==='sponsors'?SP_CATS.gasto:TS_CATS.gasto,cs=$('pd-c'),cv=cs.value;cs.innerHTML=L.map(c=>`<option>${c}</option>`).join('');if(L.includes(cv))cs.value=cv}}
+  renderExec(m,soc,okM);
   renderTesoDash();renderJugView();if(!$('rs-txt').dataset.busy)$('rs-txt').textContent=resumenTxt();
   const qs=C.cuotas,act=cuotaDe(ym(new Date()));if(!typing)$('tc-rinv').value=C.recInv||0;
   $('tc-hist').innerHTML=`<div class="kv"><span>Cuota actual</span><b>${plata(act)}</b></div>`+(qs.length>1?qs.map((q,i)=>`<div class="kv"><span>${i===0?'Al principio':'Desde '+mesTxt(q.desde).toLowerCase()}</span><b>${plata(q.monto)}${i>0?` <button type="button" class="btn small danger" data-qdel="${i}" aria-label="Borrar el cambio de ${mesTxt(q.desde)}">✕</button>`:''}</b></div>`).join(''):'');
@@ -1958,7 +1978,7 @@ $('ts-file').onchange=e=>{const f=e.target.files[0],pid=tsUpFor,aid=tsAddTo;e.ta
   shrink(f,foto=>{if(pagoDe(pid,tsMes))return;const x={id:tsId('c'),pid,mes:tsMes,monto:cuotaP(pid,tsMes),estado:'revisar',foto,nota:'',ts:Date.now(),por:''};TS.pagos.push(x);tsPushP(x);renderTeso()})};
 $('teso-app').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;const d=t.dataset;
   // evita pagos dobles por doble toque
-  if(t.disabled)return;if(d.tsavisa||d.tsok){t.disabled=true}
+  if(t.disabled)return;if(d.tsavisa||d.tsok||d.expay||d.pdok){t.disabled=true}
   if(d.tsup){tsUpFor=d.tsup;tsAddTo=null;$('ts-file').click()}
   else if(d.tsadd){tsAddTo=d.tsadd;$('ts-file').click()}
   else if(d.tsavisa){if(pagoDe(d.tsavisa,tsMes))return;const x={id:tsId('c'),pid:d.tsavisa,mes:tsMes,monto:cuotaP(d.tsavisa,tsMes),estado:'revisar',foto:'',nota:'transferencia',ts:Date.now(),por:''};TS.pagos.push(x);tsPushP(x)}
@@ -1966,6 +1986,10 @@ $('teso-app').addEventListener('click',e=>{const t=e.target.closest('button');if
   else if(d.tsok){const x=TS.pagos.find(y=>y.id===d.tsok);if(x){x.estado='ok';x.por=tsQuien();tsPushP(x)}}
   else if(d.tsno||d.tsundo){const id=d.tsno||d.tsundo;TS.pagos=TS.pagos.filter(y=>y.id!==id);tsDelP(id)}
   else if(d.tsver||d.tsverm){const x=d.tsver?TS.pagos.find(y=>y.id===d.tsver):TS.movs.find(y=>y.id===d.tsverm);if(x&&x.foto&&x.foto.startsWith('data:application/pdf')){const bin=atob(x.foto.split(',')[1]),u8=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u8[i]=bin.charCodeAt(i);window.open(URL.createObjectURL(new Blob([u8],{type:'application/pdf'})),'_blank');return}if(x&&x.foto){lb.querySelector('img').src=x.foto;lb.querySelector('img').alt='Comprobante';lb.setAttribute('aria-label','Comprobante');lb.hidden=false}return}
+  else if(d.expay){const today=(()=>{const t=new Date();return `${ym(t)}-${String(t.getDate()).padStart(2,'0')}`})();
+    if(d.expay==='pd'){t.dataset.pdok=d.id;const x=(TS.cfg.pend||[]).find(y=>y.id===d.id);if(x){const g={id:tsId('g'),fecha:today,tipo:'gasto',cat:x.cat,conc:x.item,monto:x.monto,foto:'',fondo:x.fondo};TS.movs.push(g);tsPushV(g);TS.cfg.pend=TS.cfg.pend.filter(y=>y.id!==x.id);tsPushC()}}
+    else if(d.expay==='cam'){const v=presuFalta();if(v){const g={id:tsId('g'),fecha:today,tipo:'gasto',cat:'Camisetas',conc:'Saldo camisetas',monto:v,foto:'',fondo:'sponsors'};TS.movs.push(g);tsPushV(g)}}
+    else if(d.expay==='fix'){const c=d.id,g={id:tsId('g'),fecha:ym(new Date())===tsMes?today:`${tsMes}-01`,tipo:'gasto',cat:c,conc:c==='Liga'?`ADUES cuota ${cajaMovs().filter(y=>y.cat==='Liga'&&y.tipo==='gasto').length+1}/${TS.cfg.ligaCuotas}`:c==='Comisión'?`Comisión ${TS.cfg.comPct}% ADUES`:c==='Verano'?'Torneo de Verano ADUES':'',monto:fixMonto(c),foto:''};TS.movs.push(g);tsPushV(g)}}
   else if(d.pdok){const x=(TS.cfg.pend||[]).find(y=>y.id===d.pdok);if(x){const t=new Date(),g={id:tsId('g'),fecha:`${ym(t)}-${String(t.getDate()).padStart(2,'0')}`,tipo:'gasto',cat:x.cat,conc:x.item,monto:x.monto,foto:'',fondo:x.fondo};TS.movs.push(g);tsPushV(g);TS.cfg.pend=TS.cfg.pend.filter(y=>y.id!==x.id);tsPushC()}}
   else if(d.pddel){TS.cfg.pend=(TS.cfg.pend||[]).filter(y=>y.id!==d.pddel);tsPushC()}
   else if(d.pdel){TS.cfg.spPresu.splice(+d.pdel,1);tsPushC()}
@@ -2006,6 +2030,52 @@ $('tc-qform').onsubmit=e=>{e.preventDefault();const mo=parseInt($('tc-qm').value
 $('ts-cfg').onsubmit=e=>{e.preventDefault();const n=id=>Math.max(0,parseInt($(id).value,10)||0);
   TS.cfg={v:3,mig50:true,mig450:true,spComp:TS.cfg.spComp||{},spPresu:TS.cfg.spPresu||[],pend:TS.cfg.pend||[],spProy:TS.cfg.spProy||0,cuotas:TS.cfg.cuotas,recInv:TS.cfg.recInv||0,liga:n('tc-liga'),ligaCuotas:Math.max(1,n('tc-lc')),verano:n('tc-ver'),dt:n('tc-dt'),dtTbd:$('tc-dtt').checked,comPct:Math.min(100,n('tc-com')),alias:$('tc-alias').value.trim(),inicio:$('tc-ini').value,veranoDesde:$('tc-vd').value,dtDesde:$('tc-dd').value||'2026-12'};
   tsPushC();document.activeElement.blur();$('tc-ok').textContent='Guardado';setTimeout(()=>$('tc-ok').textContent='',2500);renderTeso()};
+
+// tablero ejecutivo: qué hay, qué entró, qué falta entrar, qué hay que pagar y qué se pagó
+function renderExec(m,soc,okM){
+  const C=TS.cfg,sg=n=>(n<0?'−':'')+plata(Math.abs(n)),inM=x=>x.fecha.slice(0,7)===m;
+  const caja=saldoHasta(m)+spHasta(m),prev=saldoHasta(mesAdd(m,-1))+spHasta(mesAdd(m,-1));
+  const cMv=cajaMovs().filter(inM),sMv=TS.movs.filter(x=>fondoOf(x)==='sponsors'&&inM(x));
+  const cuotas=okM.reduce((a,x)=>a+x.monto,0),extra=cMv.filter(x=>x.tipo==='ingreso'),spIn=sMv.filter(x=>x.tipo==='ingreso');
+  const spAcum=TS.movs.filter(x=>fondoOf(x)==='sponsors'&&x.tipo==='ingreso'&&x.fecha.slice(0,7)<=m).reduce((a,x)=>a+x.monto,0),proy=C.spProy||0;
+  const entro=cuotas+extra.reduce((a,x)=>a+x.monto,0)+spIn.reduce((a,x)=>a+x.monto,0);
+  const esper=soc.reduce((a,p)=>a+cuotaP(p.id,m),0),faltaC=Math.max(0,esper-cuotas),nOk=okM.length,faltaS=Math.max(0,proy-spAcum),falta=faltaC+faltaS;
+  const PD=TS.cfg.pend||[],camF=presuFalta();
+  const fixV=FIJAS.filter(c=>fixOn(c,m)&&fixMonto(c)>0&&!cMv.some(x=>x.tipo==='gasto'&&x.cat===c)&&!PD.some(x=>x.cat===c));
+  const pagar=[...(camF?[{k:'cam',n:'Saldo camisetas',s:`Lo que falta de ${plata((C.spPresu||[]).reduce((a,x)=>a+x.monto,0))}`,v:camF,o:'Sponsors'}]:[]),
+    ...PD.map(x=>({k:'pd',id:x.id,n:x.item,s:x.cat,v:x.monto,o:x.fondo==='sponsors'?'Sponsors':'Cuotas'})),
+    ...fixV.map(c=>({k:'fix',id:c,n:FIX_NOM[c],s:'Fijo del mes',v:fixMonto(c),o:'Cuotas'}))];
+  const aPagar=pagar.reduce((a,x)=>a+x.v,0),cierre=caja+falta-aPagar;
+  const pag0=[...cMv,...sMv].filter(x=>x.tipo==='gasto'),pagT=pag0.reduce((a,x)=>a+x.monto,0),pg={};
+  // agrupa pagos con el mismo concepto (por ej. un adelanto hecho en dos transferencias)
+  pag0.forEach(x=>{const k=fondoOf(x)+'|'+x.cat+'|'+(x.conc||'');if(pg[k]){pg[k].monto+=x.monto;if(x.fecha>pg[k].fecha)pg[k].fecha=x.fecha}else pg[k]={...x}});
+  const pag=Object.values(pg).sort((a,b)=>b.monto-a.monto);
+  const PAU=FIJAS.filter(c=>!fixOn(c,m)),pauT=PAU.reduce((a,c)=>a+fixMonto(c),0);
+  // cascada
+  const S=Math.max(1,Math.max(caja,0)+falta,aPagar),w=v=>Math.max(0.5,Math.abs(v)/S*100).toFixed(1);
+  const top=Math.max(caja,0)+falta;
+  const wf=(l,v,wd,off,c,b)=>`<div class="wf${b?' b':''}"><span>${l}</span><span class="wft"><i style="left:${off}%;width:${wd}%;background:${c}"></i></span><b>${v}</b></div>`;
+  const ln=(n,s,v,c='',extra='')=>`<div class="exl"><div><b>${n}</b><small>${s}</small>${extra}</div><span class="exv ${c}">${v}</span></div>`;
+  const bar=(p,c)=>`<span class="exbar"><i style="width:${Math.min(100,p)}%;background:${c}"></i></span>`;
+  const org=o=>`<b class="org ${o==='Sponsors'?'s':''}">${o}</b>`;
+  const mesN=mesTxt(m).split(' ')[0].toLowerCase();
+  $('ts-exec').innerHTML=`<div class="exhero">
+    <div class="exh2"><div><span class="lbl3">Hay en caja</span><b>${sg(caja)}</b></div><div><span class="lbl3">Cierre proyectado</span><b class="${cierre<0?'neg':'pos'}">${sg(cierre)}</b></div></div>
+    <div class="wfs">${prev?wf('Mes anterior',sg(prev),w(prev),0,'#7a8f6f'):''}${wf('Hay en caja',sg(caja),w(caja),0,'#3d6b4f')}${wf('+ Falta entrar',plata(falta),w(falta),(Math.max(caja,0)/S*100).toFixed(1),'#c9a100')}${wf('− A pagar',plata(aPagar),w(aPagar),Math.max(0,(top-aPagar)/S*100).toFixed(1),'#e0634f')}${wf('= Queda',sg(cierre),w(cierre),0,cierre<0?'#e0634f':'#1d7a3a',true)}</div>
+    <small>Si entra todo lo que falta y pagamos todo lo confirmado.</small></div>
+  <div class="panel exsec"><div class="exhd"><h2>Entró</h2><b class="exv pos">${plata(entro)}</b></div>
+    ${ln(`Cuotas de ${mesN}`,`${nOk} de ${soc.length} pagaron · ${plata(cuotaDe(m))} c/u`,plata(cuotas),'',bar(soc.length?nOk/soc.length*100:0,'var(--ok)'))}
+    ${extra.map(x=>ln(esc(x.cat)+(x.conc?' · '+esc(x.conc):''),fdate(x.fecha)+' · Cuotas',plata(x.monto))).join('')}
+    ${spIn.length?ln('Sponsors',spIn.map(x=>esc(x.cat)).join(', '),plata(spIn.reduce((a,x)=>a+x.monto,0)),'',proy?bar(spAcum/proy*100,'var(--gold)')+`<small>${Math.round(spAcum/proy*100)}% de ${plata(proy)} proyectado</small>`:''):''}</div>
+  <div class="panel exsec"><div class="exhd"><h2>Falta entrar</h2><b class="exv gold">${plata(falta)}</b></div>
+    ${proy?ln('Sponsors pendientes',`Para llegar a ${plata(proy)}`,plata(faltaS),faltaS?'gold':'mut'):''}
+    ${ln(`Cuotas de ${mesN}`,faltaC?`Faltan ${soc.length-nOk} jugador${soc.length-nOk===1?'':'es'}`:'Todos al día',plata(faltaC),faltaC?'gold':'mut')}</div>
+  <div class="panel exsec"><div class="exhd"><h2>A pagar · confirmados</h2><b class="exv neg">${plata(aPagar)}</b></div><small class="exhelp">Tocá ✓ cuando se pague: pasa a "Pagado".</small>
+    ${pagar.map(x=>`<div class="exl"><div><b>${esc(x.n)}</b><small>${esc(x.s)} · ${org(x.o)}</small></div><span class="exv neg">${plata(x.v)}</span><button type="button" class="ib ok exok" data-expay="${x.k}" data-id="${x.id||''}" aria-label="Ya se pagó: ${esc(x.n)}" title="Ya se pagó">✓</button></div>`).join('')||'<p class="empty">Nada pendiente de pago.</p>'}</div>
+  <div class="panel exsec"><div class="exhd"><h2>Pagado</h2><b class="exv">${plata(pagT)}</b></div>
+    ${pag.map(x=>ln(['Liga','Comisión','Verano'].includes(x.cat)&&x.conc?esc(x.conc):(x.conc&&x.cat==='Camisetas'?esc(x.conc):esc(x.cat)+(x.conc?' · '+esc(x.conc):'')),`${fdate(x.fecha)} · ${org(fondoOf(x)==='sponsors'?'Sponsors':'Cuotas')}`,plata(x.monto))).join('')||'<p class="empty">Todavía no se pagó nada este mes.</p>'}</div>
+  ${PAU.length?`<div class="panel exsec expausa"><div class="exhd"><h2>En pausa · arranca con el torneo</h2><b class="exv">${plata(pauT)}${!C.verano&&PAU.includes('Verano')?' + verano':''}/mes</b></div><small>${PAU.map(c=>FIX_NOM[c]+(c==='Verano'&&!C.verano?': monto a confirmar':' '+plata(fixMonto(c)))).join(' · ')}. No suman hasta que arranquen.</small></div>`:''}`;
+}
 /* ---------- modo admin: solo Garo carga y edita partidos ---------- */
 // Es un candado de la app, no una seguridad real: alcanza para que nadie cargue partidos por error.
 const ADMIN_HASH='83e8822b33be4a6c7cb88716a92d38fd481b79f991ca5d5f8e6fdf908c3c1a9e';
