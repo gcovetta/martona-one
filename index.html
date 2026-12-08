@@ -1326,9 +1326,9 @@ function renderCancha(C){
     if(p.inj)return;
     new Set([p.alt1,p.alt2].filter(Boolean).map(c=>POS[c].l)).forEach(l=>{if(l!=='DT'&&(!p.ideal||l!==POS[p.ideal].l))la[l]++});
   });
-  const loaded=S.players.filter(p=>p.ideal).length;
-  const nInj=S.players.filter(p=>p.inj).length;
-  $('countTot').textContent=`${loaded} de ${S.players.length} con posición cargada${nInj?` · ${nInj} lesionado${nInj>1?'s':''}`:''}`;
+  const JJ=S.players.filter(p=>p.ideal!=='DT'),loaded=JJ.filter(p=>p.ideal).length;
+  const nInj=JJ.filter(p=>p.inj).length;
+  $('countTot').textContent=`${loaded} de ${JJ.length} jugadores con posición cargada${nInj?` · ${nInj} lesionado${nInj>1?'s':''}`:''}`;
   $('lines').innerHTML=LINES.map(([k,lbl])=>{const st=stat(li[k],need[k]);
     return `<div class="lineCard"><div class="t"><span class="lbl">${lbl}</span><span class="pill ${st[0]}">${st[1]}</span></div>
       <div class="t"><span class="n">${li[k]}</span><span class="sub">de ${need[k]} titular${need[k]>1?'es':''}</span></div>
@@ -1562,11 +1562,12 @@ function renderBday(){renderBdNews();
   $('bday').innerHTML=h;$('bday').hidden=!h||!$('v-partidos').hidden; // en Inicio ya está el recuadro de cumpleaños
 }
 function renderTally(){renderBday();
-  const n=S.players.length,pos=S.players.filter(p=>p.ideal).length,inj=S.players.filter(p=>p.inj).length;
+  // el DT no cuenta como jugador
+  const J=S.players.filter(p=>p.ideal!=='DT'),hasDT=J.length<S.players.length,n=J.length,pos=J.filter(p=>p.ideal).length,inj=J.filter(p=>p.inj).length;
   if(!$('v-camisetas').hidden){ // en Camisetas: jugadores, relevadas, faltan y de chicos
-    const rel=S.players.filter(camDone).length,falt=n-rel,kids=S.players.reduce((a,p)=>a+kidsOf(p).length,0);
-    $('tally').innerHTML=`<span><b>${n}</b> jugador${n===1?'':'es'}</span><span><b>${rel}</b> relevada${rel===1?'':'s'}</span><span class="${falt?'bad':''}"><b>${falt}</b> falta${falt===1?'':'n'}</span><span><b>${kids}</b> de chicos pedida${kids===1?'':'s'}</span>`;return}
-  $('tally').innerHTML=`<span><b>${n}</b> jugador${n===1?'':'es'} anotado${n===1?'':'s'}</span><span><b>${pos}</b> con posición cargada</span>${inj?`<span><b>${inj}</b> lesionado${inj>1?'s':''}</span>`:''}`;
+    const rel=S.players.filter(camDone).length,falt=S.players.length-rel,kids=S.players.reduce((a,p)=>a+kidsOf(p).length,0);
+    $('tally').innerHTML=`<span><b>${n}</b> jugador${n===1?'':'es'}${hasDT?' + DT':''}</span><span><b>${rel}</b> relevada${rel===1?'':'s'}</span><span class="${falt?'bad':''}"><b>${falt}</b> falta${falt===1?'':'n'}</span><span><b>${kids}</b> de chicos pedida${kids===1?'':'s'}</span>`;return}
+  $('tally').innerHTML=`<span><b>${n}</b> jugador${n===1?'':'es'} anotado${n===1?'':'s'}${hasDT?' + DT':''}</span><span><b>${pos}</b> con posición cargada</span>${inj?`<span><b>${inj}</b> lesionado${inj>1?'s':''}</span>`:''}`;
 }
 /* ---------- temas varios (tareas) ---------- */
 const TKEY=KEY+'-tareas';
@@ -1658,7 +1659,7 @@ document.addEventListener('mouseover',e=>{const f=e.target.closest('.face');if(f
 document.addEventListener('focusin',e=>{const f=e.target.closest('.face');if(f)showTip(f);else hideTip()});
 document.addEventListener('scroll',hideTip,true);
 /* ---------- app instalable y versiones ---------- */
-const APP_VERSION='2.0.2';
+const APP_VERSION='2.0.3';
 (function(){
   const w=document.querySelector('.wrap');const v=document.createElement('p');v.className='appver';v.textContent='Martona United · versión '+APP_VERSION;w.appendChild(v);
   const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
