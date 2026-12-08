@@ -386,7 +386,7 @@ input:disabled{cursor:not-allowed}
 .blurnum{filter:blur(6px);-webkit-user-select:none;user-select:none;pointer-events:none}
 .ejemplo{margin:0;padding:10px 14px;border:1px dashed var(--gold);border-radius:12px;background:rgba(242,195,24,.1);color:var(--ink);font-weight:600;text-align:center}
 .tesoapp{display:flex;flex-direction:column;gap:16px}
-.testbar{display:flex;flex-direction:column;gap:2px;padding:10px 14px;border-radius:12px;border:1.5px dashed var(--alt3);background:rgba(201,163,255,.1);font-size:.9rem}
+.testbar{display:flex;flex-direction:row;flex-wrap:wrap;align-items:baseline;gap:4px 10px;padding:8px 14px;border-radius:12px;border:1.5px dashed var(--alt3);background:rgba(201,163,255,.1);font-size:.9rem}
 .testbar b{font:800 1rem var(--display);letter-spacing:.06em;text-transform:uppercase;color:var(--alt3)}
 .mnav{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .mnav h2{margin:0}.mnav .btn{min-width:44px;min-height:44px;font-size:1.3rem}
@@ -457,6 +457,13 @@ input:disabled{cursor:not-allowed}
 .sptbl tr.zero td{color:var(--muted)}.sptbl .falta{color:#ff8a7a;font-weight:700}.sptbl tfoot td{font-weight:800!important;border-bottom:0;border-top:2px solid var(--gold)}
 .spcomp summary{cursor:pointer;color:var(--gold);font-weight:600;font-size:.9rem;padding:4px 0}.spcomp[open] summary{margin-bottom:8px}
 .tblwrap{overflow-x:auto}
+.secth{margin:10px 0 -4px;font:800 .85rem var(--display);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);display:flex;align-items:center;gap:10px}.secth::after{content:'';flex:1;height:1px;background:var(--line)}
+.kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.kpi{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:2px;min-width:0}
+.kpi span{font-size:.75rem;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}.kpi b{font:800 1.35rem/1.1 var(--display);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}.kpi b small{font-size:.8rem;color:var(--muted)}
+.kpi.warn b{color:var(--alt)}.kpi.bad b{color:#ff8a7a}
+@media(min-width:620px){.kpis{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.tsjump{color:var(--gold);font-weight:700;white-space:nowrap}#ts-cargar{scroll-margin-top:12px}
 </style>
 
 <div class="wrap">
@@ -717,19 +724,43 @@ input:disabled{cursor:not-allowed}
     </div>
     <!-- tesorería real, en prueba: solo se ve con el PIN de admin -->
     <div id="teso-app" class="tesoapp" hidden>
-      <div class="testbar" role="status"><b>Modo prueba</b><span>Esto lo ves solo vos, con el PIN de admin. El resto del plantel sigue viendo "En construcción".</span></div>
+      <div class="testbar" role="status"><b>Modo prueba</b><span>Solo lo ves vos (admin). <a href="#ts-cargar" class="tsjump">Ir a cargar ↓</a></span></div>
 
       <div class="mnav"><button type="button" class="btn small" id="ts-prev" aria-label="Mes anterior">‹</button><h2 id="ts-mes" aria-live="polite"></h2><button type="button" class="btn small" id="ts-next" aria-label="Mes siguiente">›</button></div>
 
+      <h2 class="secth">Cómo estamos</h2>
+
       <div class="cajacard" id="ts-caja"></div>
       <p class="err" id="ts-err" hidden></p>
+      <div class="kpis" id="ts-kpi"></div>
 
-      <div class="panel jugview">
-        <div class="toolbar"><h2>Vista del jugador</h2><span class="tag">Vista previa</span></div>
-        <p class="sub2" style="margin:0">Así lo va a ver cada jugador cuando lo abramos. Por ahora los jugadores no ven si deben o no.</p>
-        <label for="jv-who">Ver como<select id="jv-who"></select></label>
-        <div id="jv-card"></div>
+      <div class="panel">
+        <h2>Cuentas del mes</h2>
+        <div id="ts-pres"></div>
       </div>
+
+      <div class="panel">
+        <div class="toolbar"><h2>Gastos por tipo</h2><div class="segs" role="group" aria-label="Período"><button type="button" class="seg" data-tsrange="mes" aria-pressed="true">Mes</button><button type="button" class="seg" data-tsrange="todo" aria-pressed="false">Todo</button></div></div>
+        <div id="ts-dash"></div>
+        <h3 class="tsh3">Entró y salió · últimos 6 meses</h3>
+        <div id="ts-trend"></div>
+      </div>
+
+      <div class="panel">
+        <div class="toolbar"><h2>Fondo sponsors</h2><span class="tag">Aparte de la caja</span></div>
+        <p class="sub2" style="margin:0">Lo que ponen los sponsors y en qué se usa (camisetas del equipo y demás). No se mezcla con las cuotas del mes.</p>
+        <div class="trio sptrio" id="sp-tot"></div>
+        <h3 class="tsh3">Aportes por sponsor</h3>
+        <div id="sp-by"></div>
+      </div>
+
+      <div class="panel">
+        <div class="toolbar"><h2>Resumen del mes</h2><button type="button" class="btn small primary" id="rs-copy">Copiar</button></div>
+        <p class="sub2" style="margin:0">Para mandar al grupo: qué entró, qué salió y cuánto queda. No nombra a nadie.</p>
+        <pre class="resumen" id="rs-txt"></pre>
+      </div>
+
+      <h2 class="secth" id="ts-cargar">Cargar y gestionar</h2>
 
       <div class="panel">
         <div class="toolbar"><h2 id="ts-cuota-h">Cuotas</h2><span class="sub2" id="ts-cuota-n"></span></div>
@@ -756,9 +787,7 @@ input:disabled{cursor:not-allowed}
       </div>
 
       <div class="panel">
-        <div class="toolbar"><h2>Fondo sponsors</h2><span class="tag">Aparte de la caja</span></div>
-        <p class="sub2" style="margin:0">Lo que ponen los sponsors y en qué se usa (camisetas del equipo y demás). No se mezcla con las cuotas del mes.</p>
-        <div class="trio sptrio" id="sp-tot"></div>
+        <div class="toolbar"><h2>Cargar en fondo sponsors</h2><span class="tag">Aparte de la caja</span></div>
         <form id="sp-mform" class="tsform">
           <label for="sp-tipo">Tipo<select id="sp-tipo"><option value="ingreso">Ingreso</option><option value="gasto">Gasto</option></select></label>
           <label for="sp-cat">Sponsor<select id="sp-cat"></select></label>
@@ -769,8 +798,6 @@ input:disabled{cursor:not-allowed}
           <div class="btns full"><button class="btn primary" type="submit" id="sp-sub">Agregar</button><button class="btn" type="button" id="sp-cancel" hidden>Cancelar</button></div>
           <p class="err full" id="sp-merr" hidden></p>
         </form>
-        <h3 class="tsh3">Por sponsor</h3>
-        <div id="sp-by"></div>
         <details class="spcomp"><summary>Montos comprometidos por sponsor</summary>
           <form id="sp-cform" class="tsform"></form>
         </details>
@@ -778,22 +805,11 @@ input:disabled{cursor:not-allowed}
         <div id="sp-movs"></div>
       </div>
 
-      <div class="panel">
-        <div class="toolbar"><h2>Gastos por tipo</h2><div class="segs" role="group" aria-label="Período"><button type="button" class="seg" data-tsrange="mes" aria-pressed="true">Mes</button><button type="button" class="seg" data-tsrange="todo" aria-pressed="false">Todo</button></div></div>
-        <div id="ts-dash"></div>
-        <h3 class="tsh3">Entró y salió · últimos 6 meses</h3>
-        <div id="ts-trend"></div>
-      </div>
-
-      <div class="panel">
-        <h2>Cuentas del mes</h2>
-        <div id="ts-pres"></div>
-      </div>
-
-      <div class="panel">
-        <div class="toolbar"><h2>Resumen del mes</h2><button type="button" class="btn small primary" id="rs-copy">Copiar</button></div>
-        <p class="sub2" style="margin:0">Para mandar al grupo: qué entró, qué salió y cuánto queda. No nombra a nadie.</p>
-        <pre class="resumen" id="rs-txt"></pre>
+      <div class="panel jugview">
+        <div class="toolbar"><h2>Vista del jugador</h2><span class="tag">Vista previa</span></div>
+        <p class="sub2" style="margin:0">Así lo va a ver cada jugador cuando lo abramos. Por ahora los jugadores no ven si deben o no.</p>
+        <label for="jv-who">Ver como<select id="jv-who"></select></label>
+        <div id="jv-card"></div>
       </div>
 
       <details class="panel tscfg">
@@ -1572,7 +1588,7 @@ document.addEventListener('mouseover',e=>{const f=e.target.closest('.face');if(f
 document.addEventListener('focusin',e=>{const f=e.target.closest('.face');if(f)showTip(f);else hideTip()});
 document.addEventListener('scroll',hideTip,true);
 /* ---------- app instalable y versiones ---------- */
-const APP_VERSION='1.8.0';
+const APP_VERSION='1.8.1';
 (function(){
   const w=document.querySelector('.wrap');const v=document.createElement('p');v.className='appver';v.textContent='Martona United · versión '+APP_VERSION;w.appendChild(v);
   const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
@@ -1688,10 +1704,10 @@ const SP_CATS={ingreso:SPONS,gasto:['Camisetas','Otros']};
 const fondoOf=x=>x.fondo||'caja';
 const cajaMovs=()=>TS.movs.filter(x=>fondoOf(x)==='caja');
 // gastos fijos: inscripción ADUES en 10 cuotas, DT (a confirmar) y comisión de fútbol = 20% de lo que se paga a ADUES
-const TS_DEF={v:3,cuotas:[{desde:'2000-01',monto:50000}],liga:410000,ligaCuotas:10,dt:350000,dtTbd:true,comPct:20,verano:0,alias:'',inicio:''};
+const TS_DEF={v:3,cuotas:[{desde:'2000-01',monto:50000}],liga:410000,ligaCuotas:10,dt:450000,dtTbd:false,comPct:20,verano:0,alias:'',inicio:''};
 const FIJAS=['Liga','Verano','DT','Comisión'];
 // la cuota tiene historial: cada cambio rige desde un mes; los pagos ya registrados guardan su monto
-const tsFix=c=>{const o=c&&c.v>=2?{...TS_DEF,...c}:{...TS_DEF,alias:c?.alias||'',inicio:c?.inicio||''};if(!Array.isArray(o.cuotas)||!o.cuotas.length||o.v<3)o.cuotas=[{desde:'2000-01',monto:50000}];o.v=3;delete o.cuota;o.cuotas=[...o.cuotas].sort((a,b)=>a.desde.localeCompare(b.desde));return o};
+const tsFix=c=>{const o=c&&c.v>=2?{...TS_DEF,...c}:{...TS_DEF,alias:c?.alias||'',inicio:c?.inicio||''};if(!Array.isArray(o.cuotas)||!o.cuotas.length||o.v<3)o.cuotas=[{desde:'2000-01',monto:50000}];o.v=3;delete o.cuota;if(!o.mig450){if(o.dt===350000){o.dt=450000;o.dtTbd=false}o.mig450=true}o.cuotas=[...o.cuotas].sort((a,b)=>a.desde.localeCompare(b.desde));return o};
 const cuotaDe=m=>{let v=TS.cfg.cuotas[0].monto;for(const q of TS.cfg.cuotas)if(q.desde<=m)v=q.monto;return v};
 // la cuota pasó de 60.000 (ejemplo) a 50.000: los pagos de prueba con 60.000 se ajustan una vez
 // invitados: pagan la cuota más un recargo opcional (0 = igual que los socios, todavía sin definir)
@@ -1770,6 +1786,8 @@ function renderTeso(){
   $('ts-pres').innerHTML=`<div class="pres"><h3 class="tsh3">Gastos fijos por mes</h3>${kv(`Inscripción ADUES <span class="sub2">(${C.ligaCuotas} cuotas)</span>`,plata(C.liga))}${kv(`Torneo de Verano ADUES${C.verano?'':' <span class="tbdx">monto a confirmar</span>'}`,C.verano?plata(C.verano):'—')}${kv(`DT${C.dtTbd?' <span class="tbdx">a confirmar</span>':''}`,plata(C.dt))}${kv(`Comisión fútbol <span class="sub2">(${C.comPct}% de ADUES)</span>`,plata(com))}${kv('<b>Total fijos</b>',plata(fijos))}
     <h3 class="tsh3">Gastos variables del mes</h3>${kv('Pelotas',plata(mv.filter(x=>x.tipo==='gasto'&&x.cat==='Pelotas').reduce((a,x)=>a+x.monto,0)))}${kv('Heladera',plata(mv.filter(x=>x.tipo==='gasto'&&x.cat==='Heladera').reduce((a,x)=>a+x.monto,0)))}${kv('Total variables',plata(varM))}
     <h3 class="tsh3">Cuotas</h3>${kv(`Si pagan los ${soc.length} jugadores (${plata(cuotaDe(m))} c/u${C.recInv&&soc.some(p=>p.guest)?`, invitados ${plata(cuotaDe(m)+C.recInv)}`:''})`,plata(esper))}${kv('Quedaría después de los fijos',sg(quedaE),quedaE<0?'neg':'pos')}${kv('Cuota mínima para cubrir los fijos',soc.length?plata(Math.ceil(fijos/soc.length/100)*100):'—')}${kv('Cobrado hasta ahora',plata(cobr))}${kv('Falta cobrar',plata(Math.max(0,esper-cobr)))}</div>`;
+  {const nRv=soc.filter(p=>pagoDe(p.id,m)?.estado==='revisar').length,sp=TS.movs.filter(x=>fondoOf(x)==='sponsors'),spQ=sp.reduce((a,x)=>a+(x.tipo==='ingreso'?x.monto:-x.monto),0),falta=Math.max(0,soc.reduce((a,p)=>a+cuotaP(p.id,m),0)-okM.reduce((a,x)=>a+x.monto,0));
+   $('ts-kpi').innerHTML=`<div class="kpi"><span>Cuotas pagas</span><b>${nOk}<small>/${soc.length}</small></b></div><div class="kpi ${nRv?'warn':''}"><span>Por confirmar</span><b>${nRv}</b></div><div class="kpi ${falta?'bad':''}"><span>Falta cobrar</span><b>${plata(falta)}</b></div><div class="kpi"><span>Fondo sponsors</span><b>${spQ<0?'−':''}${plata(Math.abs(spQ))}</b></div>`}
   renderTesoDash();renderJugView();if(!$('rs-txt').dataset.busy)$('rs-txt').textContent=resumenTxt();
   const qs=C.cuotas,act=cuotaDe(ym(new Date()));if(!typing)$('tc-rinv').value=C.recInv||0;
   $('tc-hist').innerHTML=`<div class="kv"><span>Cuota actual</span><b>${plata(act)}</b></div>`+(qs.length>1?qs.map((q,i)=>`<div class="kv"><span>${i===0?'Al principio':'Desde '+mesTxt(q.desde).toLowerCase()}</span><b>${plata(q.monto)}${i>0?` <button type="button" class="btn small danger" data-qdel="${i}" aria-label="Borrar el cambio de ${mesTxt(q.desde)}">✕</button>`:''}</b></div>`).join(''):'');
@@ -1892,7 +1910,7 @@ $('tc-qform').onsubmit=e=>{e.preventDefault();const mo=parseInt($('tc-qm').value
   const bad=!(mo>0)?'Poné el monto de la nueva cuota.':!/^\d{4}-\d{2}$/.test(de)?'Elegí desde qué mes.':'';$('tc-qerr').hidden=!bad;$('tc-qerr').textContent=bad;if(bad)return;
   TS.cfg.cuotas=[...TS.cfg.cuotas.filter(q=>q.desde!==de),{desde:de,monto:mo}].sort((a,b)=>a.desde.localeCompare(b.desde));tsPushC();$('tc-qm').value='';document.activeElement.blur();renderTeso()};
 $('ts-cfg').onsubmit=e=>{e.preventDefault();const n=id=>Math.max(0,parseInt($(id).value,10)||0);
-  TS.cfg={v:3,mig50:true,spComp:TS.cfg.spComp||{},cuotas:TS.cfg.cuotas,recInv:TS.cfg.recInv||0,liga:n('tc-liga'),ligaCuotas:Math.max(1,n('tc-lc')),verano:n('tc-ver'),dt:n('tc-dt'),dtTbd:$('tc-dtt').checked,comPct:Math.min(100,n('tc-com')),alias:$('tc-alias').value.trim(),inicio:$('tc-ini').value};
+  TS.cfg={v:3,mig50:true,mig450:true,spComp:TS.cfg.spComp||{},cuotas:TS.cfg.cuotas,recInv:TS.cfg.recInv||0,liga:n('tc-liga'),ligaCuotas:Math.max(1,n('tc-lc')),verano:n('tc-ver'),dt:n('tc-dt'),dtTbd:$('tc-dtt').checked,comPct:Math.min(100,n('tc-com')),alias:$('tc-alias').value.trim(),inicio:$('tc-ini').value};
   tsPushC();document.activeElement.blur();$('tc-ok').textContent='Guardado';setTimeout(()=>$('tc-ok').textContent='',2500);renderTeso()};
 /* ---------- modo admin: solo Garo carga y edita partidos ---------- */
 // Es un candado de la app, no una seguridad real: alcanza para que nadie cargue partidos por error.
