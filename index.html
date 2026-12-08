@@ -1636,7 +1636,7 @@ document.addEventListener('mouseover',e=>{const f=e.target.closest('.face');if(f
 document.addEventListener('focusin',e=>{const f=e.target.closest('.face');if(f)showTip(f);else hideTip()});
 document.addEventListener('scroll',hideTip,true);
 /* ---------- app instalable y versiones ---------- */
-const APP_VERSION='1.9.3';
+const APP_VERSION='1.9.4';
 (function(){
   const w=document.querySelector('.wrap');const v=document.createElement('p');v.className='appver';v.textContent='Martona United · versión '+APP_VERSION;w.appendChild(v);
   const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
@@ -1955,11 +1955,13 @@ let tsAddTo=null;
 $('ts-file').onchange=e=>{const f=e.target.files[0],pid=tsUpFor,aid=tsAddTo;e.target.value='';tsAddTo=null;if(!f)return;
   if(aid){shrink(f,foto=>{const x=TS.pagos.find(y=>y.id===aid);if(x){x.foto=foto;tsPushP(x);renderTeso()}});return}
   if(!pid)return;
-  shrink(f,foto=>{const x={id:tsId('c'),pid,mes:tsMes,monto:cuotaP(pid,tsMes),estado:'revisar',foto,nota:'',ts:Date.now(),por:''};TS.pagos.push(x);tsPushP(x);renderTeso()})};
+  shrink(f,foto=>{if(pagoDe(pid,tsMes))return;const x={id:tsId('c'),pid,mes:tsMes,monto:cuotaP(pid,tsMes),estado:'revisar',foto,nota:'',ts:Date.now(),por:''};TS.pagos.push(x);tsPushP(x);renderTeso()})};
 $('teso-app').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;const d=t.dataset;
+  // evita pagos dobles por doble toque
+  if(t.disabled)return;if(d.tsavisa||d.tsok){t.disabled=true}
   if(d.tsup){tsUpFor=d.tsup;tsAddTo=null;$('ts-file').click()}
   else if(d.tsadd){tsAddTo=d.tsadd;$('ts-file').click()}
-  else if(d.tsavisa){const x={id:tsId('c'),pid:d.tsavisa,mes:tsMes,monto:cuotaP(d.tsavisa,tsMes),estado:'revisar',foto:'',nota:'transferencia',ts:Date.now(),por:''};TS.pagos.push(x);tsPushP(x)}
+  else if(d.tsavisa){if(pagoDe(d.tsavisa,tsMes))return;const x={id:tsId('c'),pid:d.tsavisa,mes:tsMes,monto:cuotaP(d.tsavisa,tsMes),estado:'revisar',foto:'',nota:'transferencia',ts:Date.now(),por:''};TS.pagos.push(x);tsPushP(x)}
   else if(d.tscash){const x={id:tsId('c'),pid:d.tscash,mes:tsMes,monto:cuotaDe(tsMes),estado:'ok',foto:'',nota:'efectivo',ts:Date.now(),por:tsQuien()};TS.pagos.push(x);tsPushP(x)}
   else if(d.tsok){const x=TS.pagos.find(y=>y.id===d.tsok);if(x){x.estado='ok';x.por=tsQuien();tsPushP(x)}}
   else if(d.tsno||d.tsundo){const id=d.tsno||d.tsundo;TS.pagos=TS.pagos.filter(y=>y.id!==id);tsDelP(id)}
