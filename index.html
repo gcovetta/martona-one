@@ -469,6 +469,10 @@ input:disabled{cursor:not-allowed}
 .org{font-weight:700;color:var(--ink)}.org.s{color:var(--gold)}
 .pausa{border:1.5px dashed #8c6fc4;background:rgba(201,163,255,.06);border-radius:12px;padding:8px 12px;margin-top:10px}
 .pausa .tsh3{color:#c9a3ff}.pausa .kv span,.pausa .kv b{color:var(--muted)}.pausa .kv small{display:block;font-size:.75rem;color:#c9a3ff}
+.fold>summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:44px}.fold>summary::-webkit-details-marker{display:none}
+.fold>summary h2{margin:0;font-size:1.1rem;white-space:nowrap}.fold:not([open]){gap:0;padding-top:10px;padding-bottom:10px}.fold>summary::after{content:'▾';color:var(--muted);font-size:.9rem;transition:transform .15s}.fold[open]>summary::after{transform:rotate(180deg)}
+.fsum{margin-left:auto;font:700 .82rem/1.2 var(--body);color:var(--muted);text-align:right;min-width:0}
+.fold[open]{gap:12px}.fold>.segs{align-self:flex-start}
 </style>
 
 <div class="wrap">
@@ -739,38 +743,40 @@ input:disabled{cursor:not-allowed}
       <p class="err" id="ts-err" hidden></p>
       <div class="kpis" id="ts-kpi"></div>
 
-      <div class="panel">
-        <h2>Cuentas del mes</h2>
+      <details class="panel fold">
+        <summary><h2>Cuentas</h2><span class="fsum" id="fs-pres"></span></summary>
         <div id="ts-pres"></div>
-      </div>
+      </details>
 
-      <div class="panel">
-        <div class="toolbar"><h2>Movimientos del mes</h2><div class="segs" role="group" aria-label="Origen"><button type="button" class="seg" data-tsorig="Todo" aria-pressed="true">Todo</button><button type="button" class="seg" data-tsorig="Cuotas" aria-pressed="false">Cuotas</button><button type="button" class="seg" data-tsorig="Sponsors" aria-pressed="false">Sponsors</button></div></div>
+      <details class="panel fold">
+        <summary><h2>Movimientos</h2><span class="fsum" id="fs-mov"></span></summary>
+        <div class="segs" role="group" aria-label="Origen"><button type="button" class="seg" data-tsorig="Todo" aria-pressed="true">Todo</button><button type="button" class="seg" data-tsorig="Cuotas" aria-pressed="false">Cuotas</button><button type="button" class="seg" data-tsorig="Sponsors" aria-pressed="false">Sponsors</button></div>
         <div id="ts-allmov"></div>
-      </div>
+      </details>
 
-      <div class="panel">
-        <div class="toolbar"><h2>Gastos por tipo</h2><div class="segs" role="group" aria-label="Período"><button type="button" class="seg" data-tsrange="mes" aria-pressed="true">Mes</button><button type="button" class="seg" data-tsrange="todo" aria-pressed="false">Todo</button></div></div>
+      <details class="panel fold">
+        <summary><h2>Gastos</h2><span class="fsum" id="fs-dash"></span></summary>
+        <div class="segs" role="group" aria-label="Período"><button type="button" class="seg" data-tsrange="mes" aria-pressed="true">Mes</button><button type="button" class="seg" data-tsrange="todo" aria-pressed="false">Todo</button></div>
         <div id="ts-dash"></div>
         <h3 class="tsh3">Entró y salió · últimos 6 meses</h3>
         <div id="ts-trend"></div>
-      </div>
+      </details>
 
-      <div class="panel">
-        <div class="toolbar"><h2>Sponsors e indumentaria</h2><span class="tag">Una sola vez</span></div>
-        <p class="sub2" style="margin:0">Lo que ponen los sponsors y en qué se usa (camisetas del equipo y demás). No se mezcla con las cuotas del mes.</p>
+      <details class="panel fold">
+        <summary><h2>Sponsors</h2><span class="fsum" id="fs-sp"></span></summary>
+        <p class="sub2" style="margin:0">Una sola vez: lo que pusieron los sponsors y la indumentaria que pagan.</p>
         <div class="trio sptrio" id="sp-tot"></div>
         <h3 class="tsh3">Aportes por sponsor</h3>
         <div id="sp-by"></div>
         <h3 class="tsh3">Indumentaria a pagar con el fondo</h3>
         <div id="sp-pres"></div>
-      </div>
+      </details>
 
-      <div class="panel">
-        <div class="toolbar"><h2>Resumen del mes</h2><button type="button" class="btn small primary" id="rs-copy">Copiar</button></div>
-        <p class="sub2" style="margin:0">Para mandar al grupo: qué entró, qué salió y cuánto queda. No nombra a nadie.</p>
+      <details class="panel fold">
+        <summary><h2>Resumen</h2><span class="fsum" id="fs-rs"></span></summary>
+        <div class="btns"><button type="button" class="btn small primary" id="rs-copy">Copiar</button><span class="sub2">Qué entró, qué salió y cuánto queda. No nombra a nadie.</span></div>
         <pre class="resumen" id="rs-txt"></pre>
-      </div>
+      </details>
 
       <h2 class="secth" id="ts-cargar">Cargar y gestionar</h2>
 
@@ -1610,7 +1616,7 @@ document.addEventListener('mouseover',e=>{const f=e.target.closest('.face');if(f
 document.addEventListener('focusin',e=>{const f=e.target.closest('.face');if(f)showTip(f);else hideTip()});
 document.addEventListener('scroll',hideTip,true);
 /* ---------- app instalable y versiones ---------- */
-const APP_VERSION='1.9.0';
+const APP_VERSION='1.9.1';
 (function(){
   const w=document.querySelector('.wrap');const v=document.createElement('p');v.className='appver';v.textContent='Martona United · versión '+APP_VERSION;w.appendChild(v);
   const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
@@ -1831,6 +1837,8 @@ function renderTeso(){
     <h3 class="tsh3">Cuotas</h3>${kv(`Si pagan los ${soc.length} jugadores (${plata(cuotaDe(m))} c/u${C.recInv&&soc.some(p=>p.guest)?`, invitados ${plata(cuotaDe(m)+C.recInv)}`:''})`,plata(esper))}${kv('Quedaría después de los fijos',sg(quedaE),quedaE<0?'neg':'pos')}${kv(PAU.length?'Cuota mínima para los fijos de hoy':'Cuota mínima para cubrir los fijos',soc.length?plata(Math.ceil(fijos/soc.length/100)*100):'—')}${kv('Cobrado hasta ahora',plata(cobr))}${kv('Falta cobrar',plata(Math.max(0,esper-cobr)))}</div>`;
   {const nRv=soc.filter(p=>pagoDe(p.id,m)?.estado==='revisar').length,sp=TS.movs.filter(x=>fondoOf(x)==='sponsors'),spQ=sp.reduce((a,x)=>a+(x.tipo==='ingreso'?x.monto:-x.monto),0),falta=Math.max(0,soc.reduce((a,p)=>a+cuotaP(p.id,m),0)-okM.reduce((a,x)=>a+x.monto,0));
    $('ts-kpi').innerHTML=`<div class="kpi"><span>Cuotas pagas</span><b>${nOk}<small>/${soc.length}</small></b></div><div class="kpi ${nRv?'warn':''}"><span>Por confirmar</span><b>${nRv}</b></div><div class="kpi ${falta?'bad':''}"><span>Falta cobrar</span><b>${plata(falta)}</b></div><div class="kpi ${saldo+spHasta(m)-comprometido()<0?'bad':''}"><span>Libre de verdad</span><b>${(()=>{const l=saldo+spHasta(m)-comprometido();return (l<0?'−':'')+plata(Math.abs(l))})()}</b></div>`}
+  {const spm=TS.movs.filter(x=>fondoOf(x)==='sponsors'&&x.fecha.slice(0,7)===m).length,g=cajaMovs().filter(x=>x.tipo==='gasto'&&x.fecha.slice(0,7)===m).reduce((a,x)=>a+x.monto,0),cp=comprometido();
+   $('fs-pres').textContent=`fijos ${plata(fijos)}${PAU.length?' · '+PAU.length+' en pausa':''}`;$('fs-mov').textContent=`${mv.length+spm+(okM.length?1:0)} en el mes · cuotas y sponsors`;$('fs-dash').textContent=`${plata(g)} por tipo`;$('fs-sp').textContent=cp?`indumentaria: falta ${plata(cp)}`:'indumentaria al día';$('fs-rs').textContent='para mandar al grupo'}
   renderTesoDash();renderJugView();if(!$('rs-txt').dataset.busy)$('rs-txt').textContent=resumenTxt();
   const qs=C.cuotas,act=cuotaDe(ym(new Date()));if(!typing)$('tc-rinv').value=C.recInv||0;
   $('tc-hist').innerHTML=`<div class="kv"><span>Cuota actual</span><b>${plata(act)}</b></div>`+(qs.length>1?qs.map((q,i)=>`<div class="kv"><span>${i===0?'Al principio':'Desde '+mesTxt(q.desde).toLowerCase()}</span><b>${plata(q.monto)}${i>0?` <button type="button" class="btn small danger" data-qdel="${i}" aria-label="Borrar el cambio de ${mesTxt(q.desde)}">✕</button>`:''}</b></div>`).join(''):'');
