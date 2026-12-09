@@ -512,7 +512,7 @@ input:disabled{cursor:not-allowed}
 .shsec{display:flex;flex-direction:column;gap:2px;border-top:1px solid var(--line);padding-top:10px;margin-top:4px}.shsec h3{margin:0 0 4px;font:800 .8rem var(--display);letter-spacing:.1em;text-transform:uppercase;color:var(--gold);display:flex;gap:8px;align-items:center}
 .shsec .kv{display:flex;justify-content:space-between;gap:10px;padding:4px 0;font-size:.92rem}.shsec .kv b{text-align:right}.shsec .pos{color:var(--ok)}.shsec .neg{color:var(--neg)}.shsec .gold{color:var(--gold)}
 .sheet{max-height:88vh;overflow-y:auto}
-.shirts{display:flex;align-items:flex-end;justify-content:center;gap:10px;flex-wrap:wrap}.shirt,.kidshirt{margin:4px 0 0;display:flex;flex-direction:column;align-items:center;gap:4px}.shirts svg{height:auto;filter:drop-shadow(0 6px 10px rgba(0,0,0,.25))}.shirts svg.big{width:min(190px,52vw)}.kidshirt svg{width:min(96px,26vw)}.kidshirts{display:flex;gap:8px}
+.shirts{display:flex;align-items:flex-end;justify-content:center;gap:10px;flex-wrap:wrap}.shirt,.kidshirt{margin:4px 0 0;display:flex;flex-direction:column;align-items:center;gap:4px}.shirts svg{height:auto;border-radius:12px}.shirts svg.big{width:min(210px,56vw)}.kidshirt svg{width:min(100px,27vw)}.kidshirts{display:flex;gap:8px}
 </style>
 
 <div class="wrap">
@@ -1227,18 +1227,19 @@ function openSheet(id){
   const sec=(t,h)=>`<section class="shsec"><h3>${t}</h3>${h}</section>`,kv=(k,v)=>`<div class="kv"><span>${k}</span><b>${v}</b></div>`;
   const kids=kidsOf(p);
   // la camiseta de espaldas con el número y el nombre que eligió
-  const nm=dt?(p.dorso||'DT'):(p.dorso||''),nu=dt?'DT':(p.num||p.num===0?String(p.num):''),fs=nm.length>9?Math.max(15,Math.round(26*9/nm.length)):26;
-  const KIT={titular:['#f1ead4','#0f3b24','#0f3b24'],suplente:['#11593a','#f1ead4','#f1ead4'],arquero:['#6a43b0','#f1ead4','#f1ead4']};
-  const shirtSvg=(nm,nu,k,big,lbl)=>{const [body,line,ink]=KIT[k]||KIT.titular,f=nm.length>9?Math.max(15,Math.round(26*9/nm.length)):26,isTxt=isNaN(+nu);
-    return `<svg viewBox="0 0 220 220" class="${big?'big':''}" role="img" aria-label="${lbl}: ${esc(nm||'sin nombre')} ${esc(nu||'sin número')}">
-    <path d="M70 18 L40 28 L6 62 L30 92 L50 80 L50 206 Q110 214 170 206 L170 80 L190 92 L214 62 L180 28 L150 18 Q110 30 70 18 Z" fill="${body}" stroke="#0f3b24" stroke-width="3" stroke-linejoin="round"/>
-    <path d="M70 18 Q110 34 150 18" fill="none" stroke="${line}" stroke-width="7" stroke-linecap="round"/>
-    <path d="M6 62 L30 92 M214 62 L190 92" stroke="${line}" stroke-width="9" stroke-linecap="round"/>
-    <path d="M10 66 L28 88 M210 66 L192 88" stroke="#f2c318" stroke-width="2.5" stroke-linecap="round"/>
-    <text x="110" y="66" text-anchor="middle" font-family="Barlow Condensed, Arial Narrow, sans-serif" font-weight="800" font-size="${f}" letter-spacing="1.5" fill="${ink}">${esc(nm||'NOMBRE')}</text>
-    <text x="110" y="${isTxt?150:166}" text-anchor="middle" font-family="Barlow Condensed, Arial Narrow, sans-serif" font-weight="800" font-size="${isTxt?64:(nu.length>1?92:100)}" fill="${ink}" stroke="#f2c318" stroke-width="2" paint-order="stroke">${esc(nu||'?')}</text></svg>`};
+  const nm=dt?(p.dorso||p.nick||p.name.split(' ')[0]).toUpperCase():(p.dorso||''),nu=dt?'':(p.num||p.num===0?String(p.num):''),fs=nm.length>9?Math.max(15,Math.round(26*9/nm.length)):26;
+  // camiseta real de espaldas (foto del modelo) con el nombre y el número encima
+  const KIT={titular:{img:'kits/back-titular.webp',w:337,h:390,cx:170,ny:47,nfs:21,uy:152,ufs:104,ink:'#0f5a32'},
+    suplente:{img:'kits/back-suplente.webp',w:337,h:406,cx:170,ny:47,nfs:21,uy:152,ufs:104,ink:'#efe3c2'},
+    arquero:{img:'kits/back-arquero.webp',w:400,h:630,cx:200,ny:88,nfs:26,uy:236,ufs:140,ink:'#fbf8ff'},
+    dt:{img:'kits/back-cuerpo-tecnico.webp',w:560,h:655,cx:285,ny:250,nfs:40,uy:0,ufs:0,ink:'#0f4a2a'}};
+  const shirtSvg=(nm,nu,k,big,lbl)=>{const K=KIT[k]||KIT.titular,lim=k==='dt'?14:9,f=nm.length>lim?Math.max(12,Math.round(K.nfs*lim/nm.length)):K.nfs;
+    return `<svg viewBox="0 0 ${K.w} ${K.h}" class="${big?'big':''}" role="img" aria-label="${lbl}: ${esc(nm||'sin nombre')}${nu?' '+esc(nu):''}">
+    <image href="${K.img}" width="${K.w}" height="${K.h}"/>
+    <text x="${K.cx}" y="${K.ny}" text-anchor="middle" font-family="Barlow Condensed, Arial Narrow, sans-serif" font-weight="800" font-size="${f}" letter-spacing="1.2" fill="${K.ink}">${esc(nm||(k==='dt'?'':'NOMBRE'))}</text>
+    ${K.ufs?`<text x="${K.cx}" y="${K.uy}" text-anchor="middle" font-family="Barlow Condensed, Arial Narrow, sans-serif" font-weight="800" font-size="${(nu||'?').length>1?K.ufs*.92:K.ufs}" letter-spacing="-2" fill="${K.ink}">${esc(nu||'?')}</text>`:''}</svg>`};
   const kidsS=kidsOf(p).map((k,i,a)=>`<figure class="kidshirt">${shirtSvg(k.dorso||'',k.num!==''&&k.num!=null?String(k.num):'',k.modelo||'titular',false,'Camiseta del hijo/a')}<figcaption class="sub2">Hijo/a${a.length>1?' '+(i+1):''}${k.talle?' · talle '+esc(k.talle):''}</figcaption></figure>`).join('');
-  const shirt=`<div class="shirts"><figure class="shirt">${shirtSvg(nm,nu,'titular',true,'Camiseta de espaldas')}${!nm||!nu?`<figcaption class="sub2">${!nu&&!nm?'Todavía no eligió número ni nombre':!nu?'Falta elegir el número':'Falta elegir el nombre'}</figcaption>`:''}</figure>${kidsS?`<div class="kidshirts">${kidsS}</div>`:''}</div>`;
+  const shirt=`<div class="shirts"><figure class="shirt">${shirtSvg(nm,nu,dt?'dt':(p.ideal==='ARQ'?'arquero':'titular'),true,'Camiseta de espaldas')}${!dt&&(!nm||!nu)?`<figcaption class="sub2">${!nu&&!nm?'Todavía no eligió número ni nombre':!nu?'Falta elegir el número':'Falta elegir el nombre'}</figcaption>`:''}</figure>${kidsS?`<div class="kidshirts">${kidsS}</div>`:''}</div>`;
   $('sh-shirt').innerHTML=shirt;
   let more=sec('Camiseta',kv('Número',dt?'DT':(p.num||p.num===0?p.num:'<span class="sub2">sin cargar</span>'))+kv('Nombre en la espalda',p.dorso?esc(p.dorso):'<span class="sub2">sin cargar</span>')+kv('Talle',p.talle?p.talle:'<span class="sub2">sin cargar</span>')
     +kids.map((k,i,a)=>kv(`Hijo/a${a.length>1?' '+(i+1):''}`,kidTxt(k))).join('')+(kids.length?kv('A pagar por lo de los hijos',plata(hijoPrecio(p))):''));
@@ -1717,7 +1718,7 @@ document.addEventListener('mouseover',e=>{const f=e.target.closest('.face');if(f
 document.addEventListener('focusin',e=>{const f=e.target.closest('.face');if(f)showTip(f);else hideTip()});
 document.addEventListener('scroll',hideTip,true);
 /* ---------- app instalable y versiones ---------- */
-const APP_VERSION='2.2.0';
+const APP_VERSION='2.2.1';
 (function(){
   const w=document.querySelector('.wrap');const v=document.createElement('p');v.className='appver';v.textContent='Martona United · versión '+APP_VERSION;w.appendChild(v);
   const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
