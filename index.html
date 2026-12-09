@@ -550,6 +550,7 @@ input:disabled{cursor:not-allowed}
 .cn-foot i{width:9px;height:9px;border-radius:50%;background:#62d36a;animation:cnp 1.4s ease-in-out infinite}.cn-foot b{color:#f2c318;font-variant-numeric:tabular-nums;font-weight:600}
 @keyframes cnp{0%,100%{box-shadow:0 0 0 0 rgba(98,211,106,.6)}50%{box-shadow:0 0 0 6px rgba(98,211,106,0)}}
 @media (prefers-reduced-motion:reduce){.cn-foot i{animation:none}}
+.feet{display:inline-block;vertical-align:-3px;flex:none}.footv{display:inline-flex;align-items:center;gap:6px}.foot .feet{vertical-align:0}.foot{padding:0 2px}
 </style>
 
 <div class="wrap">
@@ -1265,9 +1266,13 @@ const ringVar={ok:'var(--ok)',alt:'var(--alt)',alt3:'var(--alt3)','':'var(--mute
 function avatar(p,f){
   const inner=p.photo?`<img src="${p.photo}" alt="">`:esc(initials(p.name));
   const bg=p.photo?'':`background:hsl(${hue(p.name)} 38% 36%)`;
-  return `<span class="av${p.inj?' hurt':''}" style="--ring:${ringVar[f||'']};${bg}">${inner}${p.inj?'<span class="inj" title="Lesionado"></span>':''}${p.foot?`<span class="foot f${p.foot}" title="Pierna hábil: ${FOOT[p.foot]}">${p.foot}</span>`:''}${weeksLeft(p)!==null?`<span class="injw" title="Semanas para recuperarse">${weeksLeft(p)}S</span>`:''}${p.num?`<span class="num">${esc(p.num)}</span>`:''}</span>`;
+  return `<span class="av${p.inj?' hurt':''}" style="--ring:${ringVar[f||'']};${bg}">${inner}${p.inj?'<span class="inj" title="Lesionado"></span>':''}${p.foot&&FOOT[p.foot]?`<span class="foot f${p.foot}" title="Pierna hábil: ${FOOT[p.foot]}">${feet(p.foot,11)}</span>`:''}${weeksLeft(p)!==null?`<span class="injw" title="Semanas para recuperarse">${weeksLeft(p)}S</span>`:''}${p.num?`<span class="num">${esc(p.num)}</span>`:''}</span>`;
 }
 const FOOT={D:'Derecha',I:'Izquierda',A:'Ambas'};
+// dos pies: el hábil pintado, el otro solo con el contorno (ambos: los dos pintados)
+const FOOTP='<path d="M5.2 21.5c-2.8 0-4-2.4-3.6-5.4.4-2.9 1.2-4.3 1-6.8C2.4 6.7 3.6 5 5.6 5c2.2 0 3.4 1.8 3.1 4.4-.3 2.5-1 4.1-.7 6.6.4 3-.3 5.5-2.8 5.5z"/><circle cx="3" cy="3" r="1.7"/><circle cx="5.6" cy="2" r="1.05"/><circle cx="7.5" cy="2.6" r=".9"/><circle cx="8.9" cy="3.9" r=".75"/>';
+const feet=(f,h=18)=>{const on=k=>f==='A'||f===k,st=k=>on(k)?'fill="currentColor" stroke="currentColor"':'fill="none" stroke="currentColor"';
+  return `<svg class="feet" width="${Math.round(h*1.05)}" height="${h}" viewBox="0 0 22 22" role="img" aria-label="Pierna hábil: ${FOOT[f]||'sin definir'}"><g ${st('I')} stroke-width="1.1" transform="translate(10.5,0) scale(-1,1)">${FOOTP}</g><g ${st('D')} stroke-width="1.1" transform="translate(11.5,0)">${FOOTP}</g></svg>`};
 const dn=p=>p.nick?`${p.name} “${p.nick}”`:p.name;
 // búsqueda por nombre, apellido o apodo (sin importar tildes ni mayúsculas)
 let Q='';
@@ -1338,7 +1343,7 @@ function openSheet(id){
   $('sh-sub').textContent=[p.nick?`“${p.nick}”`:'',p.num?`N° ${p.num}`:''].filter(Boolean).join(' · ')||'Sin apodo ni número';
   const row=(k,v)=>`<dt>${k}</dt><dd>${v}</dd>`;
   $('sh-list').innerHTML=(p.ideal==='DT'?row('Rol','DT (director técnico)'):row('Ideal',p.ideal?POS[p.ideal].n:'Sin definir')+row('2ª opción',p.alt1?POS[p.alt1].n:'—')+row('3ª opción',p.alt2?POS[p.alt2].n:'—'))
-    +row('Pierna',p.foot?FOOT[p.foot]:'Sin definir')+row('UF',p.guest?'Invitado':p.uf?esc(p.uf):'Sin cargar')+contactRows(p.id,row)+row('Cumpleaños',p.bday?bdayTxt(p.bday):'Sin cargar')+row('Estado',p.inj?`<b style="color:#ff8a80">${injTxt(p)}</b>`:'Disponible');
+    +row('Pierna',p.foot&&FOOT[p.foot]?`<span class="footv">${feet(p.foot,20)} ${FOOT[p.foot]}</span>`:'Sin definir')+row('UF',p.guest?'Invitado':p.uf?esc(p.uf):'Sin cargar')+contactRows(p.id,row)+row('Cumpleaños',p.bday?bdayTxt(p.bday):'Sin cargar')+row('Estado',p.inj?`<b style="color:#ff8a80">${injTxt(p)}</b>`:'Disponible');
   // perfil del jugador: chips, camiseta, tareas y (admin) cuotas
   // carnet: lo ve cada uno en su propio perfil (y el admin en todos)
   const showCard=id===myId||isAdmin();$('sh-head').hidden=showCard;
@@ -1354,7 +1359,7 @@ function openSheet(id){
     tick();clearInterval(window._cnT);window._cnT=setInterval(tick,1000)}
   else $('sh-card').innerHTML='';
   const dt=p.ideal==='DT',chip=(t,c='')=>`<span class="shc ${c}">${t}</span>`;
-  $('sh-chips').innerHTML=(dt?chip('DT','gold'):p.ideal?chip(POS[p.ideal].n,'gold'):'')+(p.inj?chip('Lesionado · '+injTxt(p),'bad'):chip('Disponible','ok'))+(p.guest?chip('Invitado'):'')+(p.foot&&FOOT[p.foot]?chip('Pierna '+FOOT[p.foot].toLowerCase()):'');
+  $('sh-chips').innerHTML=(dt?chip('DT','gold'):p.ideal?chip(POS[p.ideal].n,'gold'):'')+(p.inj?chip('Lesionado · '+injTxt(p),'bad'):chip('Disponible','ok'))+(p.guest?chip('Invitado'):'')+(p.foot&&FOOT[p.foot]?chip(feet(p.foot,20)):'');
   const sec=(t,h)=>`<section class="shsec"><h3>${t}</h3>${h}</section>`,kv=(k,v)=>`<div class="kv"><span>${k}</span><b>${v}</b></div>`;
   const kids=kidsOf(p);
   // la camiseta de espaldas con el número y el nombre que eligió
@@ -1712,7 +1717,7 @@ function renderPlantel(){
   const shown=sorted().filter(qm);
   $('list').innerHTML=shown.length?shown.map(p=>`<button type="button" class="pl" data-id="${p.id}">${avatar(p,p.ideal?'ok':'')}
     <span class="info"><span class="nm">${esc(p.name)}${p.nick?`<span class="nick">“${esc(p.nick)}”</span>`:''}${p.ideal?'':'<span class="tag">falta posición</span>'}${p.inj?`<span class="tag inj-t">${injTxt(p)}</span>`:''}</span>
-    <span class="ps">${p.foot?`Pierna ${FOOT[p.foot].toLowerCase()} · `:""}${p.ideal?`<b>${POS[p.ideal].n}</b>${p.alt1?' · '+POS[p.alt1].n:''}${p.alt2?' · '+POS[p.alt2].n:''}`:(p.alt1||p.alt2?'Sin ideal · '+[p.alt1,p.alt2].filter(Boolean).map(c=>POS[c].n).join(' · '):'Sin cargar')}</span></span></button>`).join('')
+    <span class="ps">${p.foot&&FOOT[p.foot]?`${feet(p.foot,17)} · `:""}${p.ideal?`<b>${POS[p.ideal].n}</b>${p.alt1?' · '+POS[p.alt1].n:''}${p.alt2?' · '+POS[p.alt2].n:''}`:(p.alt1||p.alt2?'Sin ideal · '+[p.alt1,p.alt2].filter(Boolean).map(c=>POS[c].n).join(' · '):'Sin cargar')}</span></span></button>`).join('')
     :(Q?'<p class="empty">Nadie coincide con la búsqueda.</p>':'<p class="empty">Todavía no hay jugadores. Sumá el primero con el formulario.</p>');
 }
 
@@ -1851,7 +1856,7 @@ document.addEventListener('mouseover',e=>{const f=e.target.closest('.face');if(f
 document.addEventListener('focusin',e=>{const f=e.target.closest('.face');if(f)showTip(f);else hideTip()});
 document.addEventListener('scroll',hideTip,true);
 /* ---------- app instalable y versiones ---------- */
-const APP_VERSION='2.6.0';
+const APP_VERSION='2.6.1';
 document.getElementById('verchip').textContent='v'+APP_VERSION;
 (function(){
   const w=document.querySelector('.wrap');const v=document.createElement('p');v.className='appver';v.textContent='Martona United · versión '+APP_VERSION;w.appendChild(v);
