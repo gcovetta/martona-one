@@ -1140,7 +1140,7 @@ if(document.readyState==='complete')done();else addEventListener('load',done);se
   <!-- PLANTEL -->
   <section id="v-plantel" class="view" hidden>
     <div style="display:flex;flex-direction:column;gap:16px">
-      <p class="mehint" id="meHint" hidden><b>¿Cuál sos vos?</b> Buscá tu nombre en la lista de abajo, tocalo y elegí <b>"Soy yo"</b>. Desde ahí, "Mi perfil" arriba te lleva directo a tu ficha.</p>
+      <p class="mehint" id="meHint" hidden><b>¿Cuál sos vos?</b> Buscá tu nombre en la lista de abajo, tocalo y elegí <b>"Este soy yo"</b>. Desde ahí, "Mi perfil" arriba te lleva directo a tu ficha.</p>
       <details class="panel fold" id="formbox">
       <summary><h2 id="formTitle">Sumar jugador nuevo</h2></summary>
       <form id="form" autocomplete="off" class="pform">
@@ -1436,14 +1436,14 @@ function openSheet(id){
   if(isAdmin()&&!dt&&typeof TS!=='undefined'){const mine=TS.pagos.filter(x=>x.pid===p.id),ok=mine.filter(x=>x.estado==='ok'),cur=pagoDe(p.id,ym(new Date()));
     more+=sec('Cuotas <span class="tag">solo admin</span>',kv(`Cuota de ${mesTxt(ym(new Date())).split(' ')[0].toLowerCase()}`,cur?.estado==='ok'?'<b class="pos">Pagó</b>':cur?'<b class="gold">Falta confirmar</b>':'<b class="neg">Debe</b>')+kv('Cuotas pagadas',`${ok.length} · ${plata(ok.reduce((a,x)=>a+x.monto,0))}`))}
   $('sh-more').innerHTML=more;
-  $('sh-me').textContent=myId===p.id?'✓ Este soy yo':'Soy yo';$('sh-me').setAttribute('aria-pressed',myId===p.id);
+  $('sh-me').textContent=myId===p.id?'Cambiar jugador':'Este soy yo';$('sh-me').removeAttribute('aria-pressed');
   $('sheet').hidden=false;$('sh-edit').focus();
 }
 // "Mi perfil": cada uno marca cuál es su ficha (queda guardado en su celular)
 let myId='';try{myId=localStorage.getItem(KEY+'-me')||''}catch(e){}
 function renderMe(){const p=myId&&byId(myId);$('meAv').innerHTML=p?avatar(p,''):'';$('meBtn').classList.toggle('has',!!p)}
 $('meBtn').onclick=()=>{if(myId&&byId(myId))openSheet(myId);else{showTab('plantel');const m=$('meHint');if(m){m.hidden=false;m.scrollIntoView({behavior:'smooth',block:'center'})}}};
-$('sh-me').onclick=()=>{myId=myId===sheetId?'':sheetId;try{localStorage.setItem(KEY+'-me',myId)}catch(e){};renderMe();openSheet(sheetId)};
+$('sh-me').onclick=()=>{const was=myId===sheetId;myId=was?'':sheetId;try{localStorage.setItem(KEY+'-me',myId)}catch(e){};renderMe();if(was){closeSheet();$('meBtn').click()}else openSheet(sheetId)};
 function closeSheet(){$('sheet').hidden=true;sheetId=null;clearInterval(window._cnT)}
 // el DNI propio se guarda también en este celular, así cada uno lo ve en su carnet sin PIN
 const myDni=()=>{try{return localStorage.getItem(KEY+'-mydni')||''}catch(e){return ''}};
@@ -1908,7 +1908,7 @@ document.addEventListener('mouseover',e=>{const f=e.target.closest('.face');if(f
 document.addEventListener('focusin',e=>{const f=e.target.closest('.face');if(f)showTip(f);else hideTip()});
 document.addEventListener('scroll',hideTip,true);
 /* ---------- app instalable y versiones ---------- */
-const APP_VERSION='2.7.1';
+const APP_VERSION='2.7.2';
 document.getElementById('verchip').textContent='v'+APP_VERSION;
 (function(){
   const w=document.querySelector('.wrap');const v=document.createElement('p');v.className='appver';v.textContent='Martona United · versión '+APP_VERSION;w.appendChild(v);
