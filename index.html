@@ -575,7 +575,7 @@ input:disabled{cursor:not-allowed}
 #splash .sp-shirt svg{width:100%;height:auto;display:block}
 #splash .sp-bar{width:min(220px,60vw);height:4px;border-radius:4px;background:#1c5a37;overflow:hidden;margin-top:10px;animation-delay:.38s}
 #splash .sp-bar i{display:block;height:100%;width:8%;background:#f2c230;border-radius:4px;animation:spLd 1.4s .4s ease-out forwards}
-#splash .sp-hi{font:600 .95rem var(--body);color:#bcd3c2;min-height:1.2em;animation-delay:.45s}
+#splash .sp-hi{font:600 .95rem var(--body);color:#bcd3c2;min-height:1.2em;text-align:center;max-width:280px;animation-delay:.45s}
 @keyframes spUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 @keyframes spLd{to{width:100%}}
 @media (prefers-reduced-motion:reduce){#splash>*,#splash .sp-bar i{animation:none}#splash .sp-bar i{width:100%}}
@@ -593,6 +593,8 @@ input:disabled{cursor:not-allowed}
 (function(){var S=document.getElementById('splash');
 try{if(sessionStorage.getItem('martona-splash')){S.remove();return}sessionStorage.setItem('martona-splash','1')}catch(e){}
 try{var K='martona40-v2',me=localStorage.getItem(K+'-me'),d=JSON.parse(localStorage.getItem(K)||'{}'),p=(d.players||[]).filter(function(x){return x.id===me})[0];
+if(!p)document.getElementById('sp-hi').textContent='Elegí tu perfil en «Mi perfil» para ver tu camiseta acá';
+else if(!(p.ideal==='DT')&&!(p.num!=null&&p.num!==''))document.getElementById('sp-hi').textContent+=' · elegí tu número para ver tu camiseta acá';
 if(p){var e=function(t){return String(t).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
 var hi=p.nick||String(p.name||'').split(' ')[0];if(hi)document.getElementById('sp-hi').textContent='Hola, '+hi;
 var dt=p.ideal==='DT',k=dt?'cuerpo-tecnico':(p.ideal==='ARQ'?'arquero':'titular'),num=p.num!=null&&p.num!==''?String(p.num):'',nm=p.dorso||'';
@@ -1906,7 +1908,7 @@ document.addEventListener('mouseover',e=>{const f=e.target.closest('.face');if(f
 document.addEventListener('focusin',e=>{const f=e.target.closest('.face');if(f)showTip(f);else hideTip()});
 document.addEventListener('scroll',hideTip,true);
 /* ---------- app instalable y versiones ---------- */
-const APP_VERSION='2.7.0';
+const APP_VERSION='2.7.1';
 document.getElementById('verchip').textContent='v'+APP_VERSION;
 (function(){
   const w=document.querySelector('.wrap');const v=document.createElement('p');v.className='appver';v.textContent='Martona United · versión '+APP_VERSION;w.appendChild(v);

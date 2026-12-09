@@ -27,6 +27,7 @@ Sin las claves de Supabase, la app funciona igual pero guarda solo en el navegad
   - Modo "día de partido": desde la mañana del partido, Inicio muestra hora, cancha, convocados, quién lleva la pelota, clima y un botón "llegué".
   - Penales: lista de pateadores con historial de convertidos y errados para decidir el orden.
 - **Para cuando estemos anotados en el torneo:**
+  - Notificaciones al celular: quién cumple años hoy, y el día del partido contra quién jugamos, a qué hora y, si es de visitante, la ubicación con Waze. Necesita avisos push (en iPhone, con la app instalada en la pantalla de inicio) y un envío programado desde Supabase.
   - Próximo partido en Inicio: tarjeta con rival, escudo, día, hora, local o visitante y botón de Waze, sacada del fixture.
   - Cuenta regresiva al debut y después a la próxima fecha.
   - Tabla automática: cargar los resultados de cada fecha y que la tabla de posiciones se arme sola.
