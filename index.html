@@ -539,11 +539,11 @@ input:disabled{cursor:not-allowed}
 .cn-top{background:linear-gradient(135deg,#0f3b24,#145a36);padding:14px 16px;display:flex;align-items:center;gap:12px;position:relative;color:#f4efe1}
 .cn-top::after{content:'';position:absolute;left:0;right:0;bottom:0;height:5px;background:linear-gradient(90deg,#f2c318 0 33%,#f4efe1 33% 66%,#145a36 66%)}
 .cn-top img{width:52px;height:52px;border-radius:50%;flex:none}.cn-top div{display:flex;flex-direction:column}.cn-top b{font:italic 800 1.4rem/1 var(--display);text-transform:uppercase}.cn-top small{font:700 .7rem var(--body);letter-spacing:.12em;text-transform:uppercase;color:#f2c318;margin-top:4px}
-.cn-mid{padding:16px;display:flex;gap:14px;align-items:center}
-.cn-foto{width:96px;height:116px;border-radius:14px;overflow:hidden;flex:none;border:3px solid #f2c318;background:linear-gradient(160deg,#3d6b4f,#1f4a33);display:grid;place-items:center}.cn-foto img{width:100%;height:100%;object-fit:cover}.cn-foto span{font:800 2.4rem var(--display);color:#f4efe1}
+.cn-mid{padding:14px 14px 14px 16px;display:flex;gap:10px;align-items:center}
+.cn-foto{width:78px;height:96px;border-radius:14px;overflow:hidden;flex:none;border:3px solid #f2c318;background:linear-gradient(160deg,#3d6b4f,#1f4a33);display:grid;place-items:center}.cn-foto img{width:100%;height:100%;object-fit:cover}.cn-foto span{font:800 2rem var(--display);color:#f4efe1}
 .cn-who{display:flex;flex-direction:column;gap:2px;min-width:0}.cn-who small,.cn-dni small,.cn-data small,.cn-num small{font:700 .66rem var(--body);letter-spacing:.13em;text-transform:uppercase;color:#5a6a57}
-.cn-who>b{font:800 1.6rem/1.02 var(--display);text-transform:uppercase;overflow-wrap:anywhere}.cn-who>span{font-size:.85rem;color:#3d5a47}
-.cn-num{display:inline-flex!important;align-items:baseline;gap:6px;margin-top:4px}.cn-num b{font:800 2.3rem/1 var(--display);color:#145a36}
+.cn-who>b{font:800 1.3rem/1.05 var(--display);text-transform:uppercase;overflow-wrap:normal;word-break:normal;hyphens:none}.cn-who>span{font-size:.78rem;line-height:1.25;color:#3d5a47}
+.cn-num{display:inline-flex!important;align-items:baseline;gap:6px;margin-top:4px}.cn-num b{font:800 2rem/1 var(--display);color:#145a36}
 .cn-dni{margin:0 16px;padding:12px 14px;border-radius:14px;background:#fffaf0;border:1.5px solid #dcd1b6;display:flex;flex-direction:column}.cn-dni b{font:800 2.2rem/1.05 var(--display);letter-spacing:.04em;font-variant-numeric:tabular-nums}.cn-dni em{font-style:normal;color:#b3261e;font-weight:600;padding:6px 0}
 .cn-data{padding:12px 16px 16px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.cn-data div{display:flex;flex-direction:column}.cn-data b{font-size:.95rem}
 .cn-foot{background:#10301f;color:#f4efe1;padding:9px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:.78rem}.cn-foot span{display:flex;align-items:center;gap:8px}
@@ -551,6 +551,8 @@ input:disabled{cursor:not-allowed}
 @keyframes cnp{0%,100%{box-shadow:0 0 0 0 rgba(98,211,106,.6)}50%{box-shadow:0 0 0 6px rgba(98,211,106,0)}}
 @media (prefers-reduced-motion:reduce){.cn-foot i{animation:none}}
 .feet{display:inline-block;vertical-align:-3px;flex:none}.footv{display:inline-flex;align-items:center;gap:6px}.foot .feet{vertical-align:0}.foot{padding:0 2px}
+.cn-top>div{flex:1;min-width:0}.cn-adues{width:auto!important;height:54px!important;border-radius:0!important;margin-left:auto;object-fit:contain}.cn-adues.t{font:800 1rem var(--display);color:#f2c318;height:auto!important}
+.cn-mid .cn-who{flex:1}.cn-shirt{width:70px;flex:none;align-self:center}.cn-shirt svg{width:100%;height:auto;border-radius:10px}
 </style>
 
 <div class="wrap">
@@ -1343,15 +1345,15 @@ function openSheet(id){
   $('sh-sub').textContent=[p.nick?`“${p.nick}”`:'',p.num?`N° ${p.num}`:''].filter(Boolean).join(' · ')||'Sin apodo ni número';
   const row=(k,v)=>`<dt>${k}</dt><dd>${v}</dd>`;
   $('sh-list').innerHTML=(p.ideal==='DT'?row('Rol','DT (director técnico)'):row('Ideal',p.ideal?POS[p.ideal].n:'Sin definir')+row('2ª opción',p.alt1?POS[p.alt1].n:'—')+row('3ª opción',p.alt2?POS[p.alt2].n:'—'))
-    +row('Pierna',p.foot&&FOOT[p.foot]?`<span class="footv">${feet(p.foot,20)} ${FOOT[p.foot]}</span>`:'Sin definir')+row('UF',p.guest?'Invitado':p.uf?esc(p.uf):'Sin cargar')+contactRows(p.id,row)+row('Cumpleaños',p.bday?bdayTxt(p.bday):'Sin cargar')+row('Estado',p.inj?`<b style="color:#ff8a80">${injTxt(p)}</b>`:'Disponible');
+    +row('Pierna',p.foot&&FOOT[p.foot]?`<span class="footv">${feet(p.foot,22)}</span>`:'Sin definir')+row('UF',p.guest?'Invitado':p.uf?esc(p.uf):'Sin cargar')+contactRows(p.id,row)+row('Cumpleaños',p.bday?bdayTxt(p.bday):'Sin cargar')+row('Estado',p.inj?`<b style="color:#ff8a80">${injTxt(p)}</b>`:'Disponible');
   // perfil del jugador: chips, camiseta, tareas y (admin) cuotas
   // carnet: lo ve cada uno en su propio perfil (y el admin en todos)
   const showCard=id===myId||isAdmin();$('sh-head').hidden=showCard;
   if(showCard){const dni=(CONT[id]||{}).dni||(id===myId?myDni():''),y=new Date(),temp=y.getMonth()>=10?y.getFullYear()+1:y.getFullYear(),pts=p.name.trim().split(/\s+/),nom=pts[0],ape=pts.slice(1).join(' ');
     $('sh-card').innerHTML=`<div class="carnet">
-      <div class="cn-top"><img src="${CREST}" alt="Escudo de Martona United"><div><b>Martona United</b><small>Más 40 · Senior B · ADUES</small></div></div>
+      <div class="cn-top"><img src="${CREST}" alt="Escudo de Martona United"><div><b>Martona United</b><small>Más 40 · Senior B</small></div><img class="cn-adues" src="https://sport.adues.org.ar/_next/image?url=%2F7.png&amp;w=256&amp;q=75" alt="ADUES Sport" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'cn-adues t',textContent:'ADUES'}))"></div>
       <div class="cn-mid"><div class="cn-foto">${p.photo?`<img src="${p.photo}" alt="">`:`<span>${esc((nom[0]||'')+(ape[0]||'')).toUpperCase()}</span>`}</div>
-        <div class="cn-who"><small>${p.ideal==='DT'?'Director técnico':'Jugador'}</small><b>${esc(nom)}<br>${esc(ape)}</b><span>${p.nick?'“'+esc(p.nick)+'”':''}${p.nick&&p.ideal&&p.ideal!=='DT'?' · ':''}${p.ideal&&p.ideal!=='DT'?esc(POS[p.ideal].n):''}</span>${p.ideal!=='DT'&&(p.num||p.num===0)?`<span class="cn-num"><b>${esc(p.num)}</b><small>Número</small></span>`:''}</div></div>
+        <div class="cn-who"><small>${p.ideal==='DT'?'Director técnico':'Jugador'}</small><b>${esc(nom)}<br>${esc(ape)}</b><span>${p.nick?'“'+esc(p.nick)+'”':''}${p.nick&&p.ideal&&p.ideal!=='DT'?' · ':''}${p.ideal&&p.ideal!=='DT'?esc(POS[p.ideal].n):''}</span>${p.ideal!=='DT'&&(p.num||p.num===0)?`<span class="cn-num"><b>${esc(p.num)}</b></span>`:''}</div><div class="cn-shirt" id="cn-shirt"></div></div>
       <div class="cn-dni"><small>DNI</small>${dni?`<b>${esc(fmtDni(dni))}</b>`:`<em>${id===myId?'Cargá tu DNI en tu ficha (Editar ficha)':'DNI sin cargar'}</em>`}</div>
       <div class="cn-data"><div><small>Condición</small><b>${p.ideal==='DT'?'Cuerpo técnico':p.guest?'Invitado':'Socio'}</b></div><div><small>UF</small><b>${p.uf?esc(p.uf):'—'}</b></div><div><small>Temporada</small><b>${temp}</b></div></div>
       <div class="cn-foot"><span><i></i>Carnet vigente</span><b id="cn-clock"></b></div></div>`;
@@ -1377,6 +1379,7 @@ function openSheet(id){
   const kidsS=kidsOf(p).map((k,i,a)=>`<figure class="kidshirt">${shirtSvg(k.dorso||'',k.num!==''&&k.num!=null?String(k.num):'',k.modelo||'titular',false,'Camiseta del hijo/a')}<figcaption class="sub2">Hijo/a${a.length>1?' '+(i+1):''}${k.talle?' · talle '+esc(k.talle):''}</figcaption></figure>`).join('');
   const shirt=`<div class="shirts"><figure class="shirt">${shirtSvg(nm,nu,dt?'dt':(p.ideal==='ARQ'?'arquero':'titular'),true,'Camiseta de espaldas')}${!dt&&!nu?`<figcaption class="sub2">Falta elegir el número</figcaption>`:''}</figure>${kidsS?`<div class="kidshirts">${kidsS}</div>`:''}</div>`;
   $('sh-shirt').innerHTML=shirt;
+  if($('cn-shirt'))$('cn-shirt').innerHTML=shirtSvg(nm,nu,dt?'dt':(p.ideal==='ARQ'?'arquero':'titular'),false,'Su camiseta');
   let more=sec('Camiseta',kv('Número',dt?'DT':(p.num||p.num===0?p.num:'<span class="sub2">sin cargar</span>'))+kv('Nombre en la espalda',p.dorso?esc(p.dorso):'<span class="sub2">sin cargar</span>')+kv('Talle',p.talle?p.talle:'<span class="sub2">sin cargar</span>')
     +kids.map((k,i,a)=>kv(`Hijo/a${a.length>1?' '+(i+1):''}`,kidTxt(k))).join('')+(kids.length?kv('A pagar por lo de los hijos',plata(hijoPrecio(p))):''));
   const myT=(typeof T!=='undefined'?T:[]).filter(t=>!t.done&&t.resp.includes('p:'+p.id));
@@ -1856,7 +1859,7 @@ document.addEventListener('mouseover',e=>{const f=e.target.closest('.face');if(f
 document.addEventListener('focusin',e=>{const f=e.target.closest('.face');if(f)showTip(f);else hideTip()});
 document.addEventListener('scroll',hideTip,true);
 /* ---------- app instalable y versiones ---------- */
-const APP_VERSION='2.6.1';
+const APP_VERSION='2.6.2';
 document.getElementById('verchip').textContent='v'+APP_VERSION;
 (function(){
   const w=document.querySelector('.wrap');const v=document.createElement('p');v.className='appver';v.textContent='Martona United · versión '+APP_VERSION;w.appendChild(v);
