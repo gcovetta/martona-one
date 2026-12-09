@@ -170,8 +170,9 @@ td.names .a{color:var(--muted)}
 .tabs button{flex:1 1 auto;font-size:.84rem;padding:8px 6px;letter-spacing:.02em;white-space:nowrap;min-height:40px}
 .kits{display:grid;grid-template-columns:1fr;gap:18px}
 .kit img{height:auto}
+.kit:has(img[src*="cuerpo-tecnico"]) img{width:78%;margin:0 auto}
 .kit{margin:0;display:flex;flex-direction:column;gap:6px;min-width:0}
-.kit img{width:100%;border-radius:10px;display:block;background:var(--surface)}
+.kit img{width:100%;display:block;background:none;filter:drop-shadow(0 4px 6px rgba(0,0,0,.16))}
 .kit figcaption{font:800 .95rem var(--display);font-style:italic;text-transform:uppercase;letter-spacing:.06em;color:var(--accent);display:flex;justify-content:space-between;gap:6px;flex-wrap:wrap}
 .kit figcaption span{font-style:normal;font-weight:600;color:var(--muted);letter-spacing:.04em;font-size:.8rem}
 .kit.wide{grid-column:1/-1}
@@ -757,10 +758,10 @@ input:disabled{cursor:not-allowed}
       <div class="panel">
         <h2>Indumentaria</h2>
         <div class="kits">
-          <figure class="kit"><a href="kits/kit-titular.webp?v=2" data-img="kits/kit-titular.webp?v=2" aria-label="Ver en grande"><img alt="Equipo titular de Martona United: camiseta blanca con franja verde y amarilla y short verde, de frente, de perfil y de espalda" src="kits/kit-titular.webp?v=2" loading="lazy" width="1600" height="667"></a><figcaption>Titular<span>Blanca · verde y amarillo</span></figcaption></figure>
-          <figure class="kit"><a href="kits/kit-suplente.webp" data-img="kits/kit-suplente.webp" aria-label="Ver en grande"><img alt="Equipo suplente de Martona United: camiseta verde petróleo con franja crema y amarilla y short crudo, de frente, de perfil y de espalda" src="kits/kit-suplente.webp" loading="lazy" width="1600" height="667"></a><figcaption>Suplente<span>Verde petróleo · short crudo</span></figcaption></figure>
-          <figure class="kit"><a href="kits/kit-arquero.webp" data-img="kits/kit-arquero.webp" aria-label="Ver en grande"><img alt="Conjunto de arquero de Martona United, violeta, de frente, de perfil y de espalda" src="kits/kit-arquero.webp" loading="lazy" width="1600" height="895"></a><figcaption>Arquero<span>Violeta</span></figcaption></figure>
-          <figure class="kit"><a href="kits/kit-cuerpo-tecnico.webp" data-img="kits/kit-cuerpo-tecnico.webp" aria-label="Ver en grande"><img alt="Remera amarilla del cuerpo técnico de Martona United, de frente y de espalda con la leyenda Cuerpo Técnico" src="kits/kit-cuerpo-tecnico.webp" loading="lazy" width="1600" height="902"></a><figcaption>Cuerpo técnico<span>Remera amarilla</span></figcaption></figure>
+          <figure class="kit"><a href="kits/nobg/kit-titular.webp" data-img="kits/nobg/kit-titular.webp" aria-label="Ver en grande"><img alt="Equipo titular de Martona United: camiseta blanca con franja verde y amarilla y short verde, de frente, de perfil y de espalda" src="kits/nobg/kit-titular.webp" loading="lazy" width="1142" height="383"></a><figcaption>Titular</figcaption></figure>
+          <figure class="kit"><a href="kits/nobg/kit-suplente.webp" data-img="kits/nobg/kit-suplente.webp" aria-label="Ver en grande"><img alt="Equipo suplente de Martona United: camiseta verde petróleo con franja crema y amarilla y short crudo, de frente, de perfil y de espalda" src="kits/nobg/kit-suplente.webp" loading="lazy" width="1150" height="392"></a><figcaption>Suplente</figcaption></figure>
+          <figure class="kit"><a href="kits/nobg/kit-arquero.webp" data-img="kits/nobg/kit-arquero.webp" aria-label="Ver en grande"><img alt="Conjunto de arquero de Martona United, violeta, de frente, de perfil y de espalda" src="kits/nobg/kit-arquero.webp" loading="lazy" width="1433" height="619"></a><figcaption>Arquero</figcaption></figure>
+          <figure class="kit"><a href="kits/nobg/kit-cuerpo-tecnico.webp" data-img="kits/nobg/kit-cuerpo-tecnico.webp" aria-label="Ver en grande"><img alt="Remera amarilla del cuerpo técnico de Martona United, de frente y de espalda con la leyenda Cuerpo Técnico" src="kits/nobg/kit-cuerpo-tecnico.webp" loading="lazy" width="1333" height="634"></a><figcaption>DT</figcaption></figure>
         </div>
       </div>
     </div>
@@ -1859,7 +1860,7 @@ document.addEventListener('mouseover',e=>{const f=e.target.closest('.face');if(f
 document.addEventListener('focusin',e=>{const f=e.target.closest('.face');if(f)showTip(f);else hideTip()});
 document.addEventListener('scroll',hideTip,true);
 /* ---------- app instalable y versiones ---------- */
-const APP_VERSION='2.6.6';
+const APP_VERSION='2.6.7';
 document.getElementById('verchip').textContent='v'+APP_VERSION;
 (function(){
   const w=document.querySelector('.wrap');const v=document.createElement('p');v.className='appver';v.textContent='Martona United · versión '+APP_VERSION;w.appendChild(v);
