@@ -530,6 +530,7 @@ input:disabled{cursor:not-allowed}
 .catcard{flex-direction:row;align-items:center;justify-content:space-between;gap:12px}.catcard>div{display:flex;flex-direction:column}.catcard b{font:800 1.6rem/1.1 var(--display);color:var(--gold)}.catcard small{color:var(--muted);font-size:.82rem}.catcard .btn{text-decoration:none}
 .rvlogo,.fxlogo{width:40px;height:40px;border-radius:50%;object-fit:cover;flex:none;background:#fff;border:1px solid var(--line)}.fxlogo{width:34px;height:34px}
 .rvlogo.ph,.fxlogo.ph{display:grid;place-items:center;font:800 .8rem var(--display);color:var(--muted);background:var(--surface2)}
+.rvm .desc{color:var(--alt);font-weight:700}
 </style>
 
 <div class="wrap">
@@ -1794,7 +1795,7 @@ document.addEventListener('mouseover',e=>{const f=e.target.closest('.face');if(f
 document.addEventListener('focusin',e=>{const f=e.target.closest('.face');if(f)showTip(f);else hideTip()});
 document.addEventListener('scroll',hideTip,true);
 /* ---------- app instalable y versiones ---------- */
-const APP_VERSION='2.4.1';
+const APP_VERSION='2.4.2';
 document.getElementById('verchip').textContent='v'+APP_VERSION;
 (function(){
   const w=document.querySelector('.wrap');const v=document.createElement('p');v.className='appver';v.textContent='Martona United · versión '+APP_VERSION;w.appendChild(v);
@@ -2253,9 +2254,9 @@ function renderTorneo(){
   $('tb-note').textContent=T.length||tbEditing?'Puntos: 3 por partido ganado y 1 por empate. Se ordena por puntos, diferencia de gol y goles a favor.':'La tabla se carga cuando arranque el torneo de ADUES.';
   $('tb-btns').hidden=!tbEditing;
   // rivales
-  const R=TN.rivales.slice().sort((a,b)=>((a.prev&&+a.prev.pos)||99)-((b.prev&&+b.prev.pos)||99)||a.nombre.localeCompare(b.nombre,'es'));$('rv-n').textContent=R.length?R.length+'':'';
+  const rk=x=>x.prev?(x.prev.cat?-100+(+x.prev.pos):+x.prev.pos):99;const R=TN.rivales.slice().sort((a,b)=>rk(a)-rk(b)||a.nombre.localeCompare(b.nombre,'es'));$('rv-n').textContent=R.length?R.length+'':'';
   $('rv-list').innerHTML=R.map(x=>{const mu=mapsUrl(x),pj=TN.fixture.filter(f=>f.rival===x.id&&f.gf!==''&&f.gf!=null);
-    return `<div class="rvrow">${rivLogo(x)}<div class="rvm"><b>${esc(x.nombre)}</b>${x.prev?`<small>Clausura 2026: ${esc(x.prev.pos)}° · ${esc(x.prev.pts)} pts · ${esc(x.prev.g)}G ${esc(x.prev.e)}E ${esc(x.prev.p)}P · goles ${esc(x.prev.gf)}-${esc(x.prev.gc)}</small>`:''}<small>${x.predio?esc(x.predio):'Predio sin cargar'}${x.dir?' · '+esc(x.dir):''}</small>${pj.length?`<small>Contra ellos: ${pj.map(f=>esc(f.gf)+'-'+esc(f.gc)).join(', ')}</small>`:''}</div>
+    return `<div class="rvrow">${rivLogo(x)}<div class="rvm"><b>${esc(x.nombre)}</b>${x.prev?`<small>${x.prev.cat?'<b class="desc">Bajó de '+esc(x.prev.cat)+'</b> · ':''}Clausura 2026: ${esc(x.prev.pos)}° · ${esc(x.prev.pts)} pts · ${esc(x.prev.g)}G ${esc(x.prev.e)}E ${esc(x.prev.p)}P · goles ${esc(x.prev.gf)}-${esc(x.prev.gc)}</small>`:''}<small>${x.predio?esc(x.predio):'Predio sin cargar'}${x.dir?' · '+esc(x.dir):''}</small>${pj.length?`<small>Contra ellos: ${pj.map(f=>esc(f.gf)+'-'+esc(f.gc)).join(', ')}</small>`:''}</div>
       ${mu?`<a class="btn small maps" href="${esc(mu)}" target="_blank" rel="noopener">📍 Cómo llegar</a>`:''}
       ${adm?`<div class="acts"><button type="button" class="ib" data-rved="${x.id}" aria-label="Editar ${esc(x.nombre)}" title="Editar">✎</button><button type="button" class="ib no" data-rvdel="${x.id}" aria-label="Borrar ${esc(x.nombre)}" title="Borrar">✕</button></div>`:''}</div>`}).join('')||'<p class="empty">Todavía no hay rivales cargados.</p>';
 }
