@@ -1170,10 +1170,11 @@ if(document.readyState==='complete')done();else addEventListener('load',done);se
           <label for="f-uf">UF (unidad funcional)<input id="f-uf" maxlength="8" inputmode="numeric" placeholder="Ej: 296"></label>
           <label class="chk" for="f-guest"><input type="checkbox" id="f-guest">Es invitado (no tiene UF)</label>
         </div>
-        <fieldset class="bdayf"><legend>Cumpleaños (opcional)</legend>
-          <div class="row2">
+        <fieldset class="bdayf"><legend>Cumpleaños y año de nacimiento</legend>
+          <div class="row3">
             <label for="f-bd">Día<select id="f-bd"></select></label>
             <label for="f-bm">Mes<select id="f-bm"></select></label>
+            <label for="f-by">Año<select id="f-by"></select></label>
           </div>
         </fieldset>
         <div class="row3">
@@ -1275,9 +1276,9 @@ function setSync(cls,txt){const el=$('sync');if(!el)return;el.className='sync '+
 // hijos/as: lista p.hijos=[{talle,tipo,modelo,num,dorso}]; los datos viejos (un solo hijo) se leen igual
 const kidsOf=p=>Array.isArray(p.hijos)?p.hijos:p.hijo?[{talle:p.hijoTalle||'',tipo:p.hijoTipo||'camiseta',modelo:p.hijoModelo||'',num:p.hijoNum??'',dorso:p.hijoDorso||''}]:[];
 const kidCols=p=>{const k=kidsOf(p),a=k[0]||{};return{hijo:k.length>0,hijos:k.length?k:null,hijo_talle:a.talle||null,hijo_tipo:k.length?(a.tipo||'camiseta'):null,hijo_modelo:a.modelo||null,hijo_num:a.num!==''&&a.num!=null?a.num:null,hijo_dorso:a.dorso||null}};
-const toRow=p=>({id:p.id,name:p.name,nick:p.nick||null,foot:p.foot||null,cumple:p.bday||null,talle:p.talle||null,dorso:p.dorso||null,uf:p.uf||null,invitado:!!p.guest,...kidCols(p),num:p.num||null,ideal:p.ideal||null,alt1:p.alt1||null,alt2:p.alt2||null,photo:p.photo||null,
+const toRow=p=>({id:p.id,name:p.name,nick:p.nick||null,foot:p.foot||null,cumple:p.bday||null,anio_nac:p.byear||null,talle:p.talle||null,dorso:p.dorso||null,uf:p.uf||null,invitado:!!p.guest,...kidCols(p),num:p.num||null,ideal:p.ideal||null,alt1:p.alt1||null,alt2:p.alt2||null,photo:p.photo||null,
   inj:!!p.inj,inj_weeks:p.injWeeks||null,inj_since:p.injSince?new Date(p.injSince).toISOString():null});
-const fromRow=r=>({id:r.id,name:r.name,nick:r.nick||'',foot:r.foot||'',bday:r.cumple||'',talle:OLD_TALLE[r.talle]||r.talle||'',dorso:r.dorso||'',uf:r.uf||'',guest:!!r.invitado,hijo:!!r.hijo,hijoTalle:r.hijo_talle||'',hijoTipo:r.hijo_tipo||'',hijoModelo:r.hijo_modelo||'',hijoNum:r.hijo_num??'',hijoDorso:r.hijo_dorso||'',...(Array.isArray(r.hijos)?{hijos:r.hijos}:{}),num:r.num||'',ideal:r.ideal||'',alt1:r.alt1||'',alt2:r.alt2||'',photo:r.photo||'',
+const fromRow=r=>({id:r.id,name:r.name,nick:r.nick||'',foot:r.foot||'',bday:r.cumple||'',byear:r.anio_nac||'',talle:OLD_TALLE[r.talle]||r.talle||'',dorso:r.dorso||'',uf:r.uf||'',guest:!!r.invitado,hijo:!!r.hijo,hijoTalle:r.hijo_talle||'',hijoTipo:r.hijo_tipo||'',hijoModelo:r.hijo_modelo||'',hijoNum:r.hijo_num??'',hijoDorso:r.hijo_dorso||'',...(Array.isArray(r.hijos)?{hijos:r.hijos}:{}),num:r.num||'',ideal:r.ideal||'',alt1:r.alt1||'',alt2:r.alt2||'',photo:r.photo||'',
   inj:!!r.inj,injWeeks:r.inj_weeks||0,injSince:r.inj_since?Date.parse(r.inj_since):0});
 async function pull(){
   if(!sb){setSync('off','Guardado solo en este dispositivo');return}
@@ -1288,6 +1289,7 @@ async function pull(){
 async function pushPlayer(p){
   save();if(!sb)return;
   let {error}=await sb.from('jugadores').upsert(toRow(p));
+  if(error&&/anio_nac/.test(error.message)){const row=toRow(p);delete row.anio_nac;({error}=await sb.from('jugadores').upsert(row));if(!error&&p.byear)setSync('off','El año de nacimiento no se guardó: falta correr supabase/nacimiento.sql en Supabase.');if(!error)return}
   if(error&&/nick|foot|cumple|talle|hijo|dorso|uf|invitado/.test(error.message)){const row=toRow(p);['hijos','hijo_tipo','hijo_modelo','hijo_num','hijo_dorso'].forEach(k=>delete row[k]);({error}=await sb.from('jugadores').upsert(row));
     if(error&&/nick|foot|cumple|talle|hijo|dorso|uf|invitado/.test(error.message)){['nick','foot','cumple','talle','hijo','hijo_talle','dorso','uf','invitado'].forEach(k=>delete row[k]);({error}=await sb.from('jugadores').upsert(row))}}
   if(error){setSync('off','No se pudo guardar en línea: '+error.message)}else setSync('on','Sincronizado con el equipo');
@@ -1399,7 +1401,7 @@ function openSheet(id){
   $('sh-sub').textContent=[p.nick?`“${p.nick}”`:'',p.num?`N° ${p.num}`:''].filter(Boolean).join(' · ')||'Sin apodo ni número';
   const row=(k,v)=>`<dt>${k}</dt><dd>${v}</dd>`;
   $('sh-list').innerHTML=(p.ideal==='DT'?row('Rol','DT (director técnico)'):row('Ideal',p.ideal?POS[p.ideal].n:'Sin definir')+row('2ª opción',p.alt1?POS[p.alt1].n:'—')+row('3ª opción',p.alt2?POS[p.alt2].n:'—'))
-    +row('Pierna',p.foot&&FOOT[p.foot]?`<span class="footv">${feet(p.foot,22)}</span>`:'Sin definir')+row('UF',p.guest?'Invitado':p.uf?esc(p.uf):'Sin cargar')+contactRows(p.id,row)+row('Cumpleaños',p.bday?bdayTxt(p.bday):'Sin cargar')+row('Estado',p.inj?`<b style="color:#ff8a80">${injTxt(p)}</b>`:'Disponible');
+    +row('Pierna',p.foot&&FOOT[p.foot]?`<span class="footv">${feet(p.foot,22)}</span>`:'Sin definir')+row('UF',p.guest?'Invitado':p.uf?esc(p.uf):'Sin cargar')+contactRows(p.id,row)+row('Cumpleaños',p.bday?bdayTxt(p.bday)+(p.byear?` de ${p.byear} · ${ageOf(p)} años`:''):(p.byear?`Año ${p.byear} · ${ageOf(p)} años`:'Sin cargar'))+row('Estado',p.inj?`<b style="color:#ff8a80">${injTxt(p)}</b>`:'Disponible');
   // perfil del jugador: chips, camiseta, tareas y (admin) cuotas
   // carnet: lo ve cada uno en su propio perfil (y el admin en todos)
   const showCard=id===myId||isAdmin();$('sh-head').hidden=showCard;
@@ -1462,7 +1464,7 @@ function edit(id){
   if($('v-plantel').hidden)showTab('plantel');
   editing=id;photoData=p.photo||'';delArmed=false;
   fillContactFields(p.id);
-  $('f-name').value=p.name;$('f-uf').value=p.uf||'';$('f-guest').checked=!!p.guest;syncGuest();syncDT();$('f-nick').value=p.nick||'';$('f-foot').value=p.foot||'';$('f-bd').value=p.bday?String(+p.bday.slice(3)):'';$('f-bm').value=p.bday?String(+p.bday.slice(0,2)):'';$('f-num').value=p.num||'';$('f-ideal').value=p.ideal;$('f-alt1').value=p.alt1||'';$('f-alt2').value=p.alt2||'';$('f-inj').checked=!!p.inj;$('f-weeks').value=weeksLeft(p)??'';syncInj();
+  $('f-name').value=p.name;$('f-uf').value=p.uf||'';$('f-guest').checked=!!p.guest;syncGuest();syncDT();$('f-nick').value=p.nick||'';$('f-foot').value=p.foot||'';$('f-bd').value=p.bday?String(+p.bday.slice(3)):'';$('f-bm').value=p.bday?String(+p.bday.slice(0,2)):'';$('f-by').value=p.byear?String(p.byear):'';$('f-num').value=p.num||'';$('f-ideal').value=p.ideal;$('f-alt1').value=p.alt1||'';$('f-alt2').value=p.alt2||'';$('f-inj').checked=!!p.inj;$('f-weeks').value=weeksLeft(p)??'';syncInj();
   $('formbox').open=true;$('formTitle').textContent='Editar ficha';$('f-save').textContent='Guardar cambios';
   $('f-who').textContent=p.name;$('f-warn').hidden=false;nameArmed=false;
   $('f-cancel').hidden=false;$('f-del').hidden=false;$('f-del').textContent='Borrar';$('f-err').hidden=true;prev();
@@ -1476,7 +1478,7 @@ $('f-del').onclick=()=>{
 };
 $('form').onsubmit=e=>{
   e.preventDefault();
-  const guest=$('f-guest').checked,uf=guest?'':$('f-uf').value.trim().replace(/^uf\s*/i,''),name=$('f-name').value.trim(),nick=$('f-nick').value.trim(),foot=$('f-foot').value,bd=$('f-bd').value,bm=$('f-bm').value,num=parseInt($('f-num').value,10)||'',ideal=$('f-ideal').value,alt1=ideal==='DT'?'':$('f-alt1').value,alt2=ideal==='DT'?'':$('f-alt2').value;
+  const guest=$('f-guest').checked,uf=guest?'':$('f-uf').value.trim().replace(/^uf\s*/i,''),name=$('f-name').value.trim(),nick=$('f-nick').value.trim(),foot=$('f-foot').value,bd=$('f-bd').value,bm=$('f-bm').value,byear=parseInt($('f-by').value,10)||'',num=parseInt($('f-num').value,10)||'',ideal=$('f-ideal').value,alt1=ideal==='DT'?'':$('f-alt1').value,alt2=ideal==='DT'?'':$('f-alt2').value;
   const err=m=>{$('f-err').textContent=m;$('f-err').hidden=false};
   if(!name)return err('Falta el nombre.');
   if(editing){const o=byId(editing),norm=x=>x.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
@@ -1493,7 +1495,7 @@ $('form').onsubmit=e=>{
   if((bd&&!bm)||(!bd&&bm))return err('Para el cumpleaños completá el día y el mes.');
   if(bd&&bm&&+bd>[31,29,31,30,31,30,31,31,30,31,30,31][bm-1])return err('Ese día no existe en ese mes.');
   const bday=bd&&bm?String(bm).padStart(2,'0')+'-'+String(bd).padStart(2,'0'):'';
-  const data={name,nick,foot,bday,uf,guest,num,ideal,alt1,alt2,photo:photoData,inj,injWeeks,injSince};
+  const data={name,nick,foot,bday,byear,uf,guest,num,ideal,alt1,alt2,photo:photoData,inj,injWeeks,injSince};
   const mail=$('f-mail').value.trim(),tel=$('f-tel').value.trim(),dni=$('f-dni').value.replace(/\D/g,'');
   if(dni&&(dni.length<7||dni.length>9))return err('Revisá el DNI: tiene que tener 7 u 8 números.');
   if(mail&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(mail))return err('Revisá el email: no parece válido.');
@@ -1781,8 +1783,12 @@ function renderPlantel(){
 document.addEventListener('click',e=>{const b=e.target.closest('.face,.pl,.qhit,.bdrow');if(b&&b.dataset.id)openSheet(b.dataset.id)});
 const MESES=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
 $('f-bd').innerHTML='<option value="">—</option>'+Array.from({length:31},(_,i)=>`<option value="${i+1}">${i+1}</option>`).join('');
+$('f-by').innerHTML='<option value="">—</option>'+Array.from({length:new Date().getFullYear()-25-1940+1},(_,i)=>new Date().getFullYear()-25-i).map(y=>`<option value="${y}">${y}</option>`).join('');
 $('f-bm').innerHTML='<option value="">—</option>'+MESES.map((m,i)=>`<option value="${i+1}">${m[0].toUpperCase()+m.slice(1)}</option>`).join('');
 function bdayTxt(b){return `${+b.slice(3)} de ${MESES[+b.slice(0,2)-1]}`}
+// edad hoy (si hay año); turns = los que cumple en el próximo cumple
+function ageOf(p){if(!p.byear)return null;const n=new Date();let a=n.getFullYear()-p.byear;if(p.bday){const m=+p.bday.slice(0,2),d=+p.bday.slice(3);if(n.getMonth()+1<m||(n.getMonth()+1===m&&n.getDate()<d))a--}return a}
+function turnsOf(p){if(!p.byear||!p.bday)return null;const a=ageOf(p);return daysTo(p.bday)===0?a:a+1}
 // días que faltan para el próximo cumple (0 = hoy)
 function daysTo(b){const n=new Date(),t=new Date(n.getFullYear(),n.getMonth(),n.getDate());
   let d=new Date(n.getFullYear(),+b.slice(0,2)-1,+b.slice(3));if(d<t)d=new Date(n.getFullYear()+1,+b.slice(0,2)-1,+b.slice(3));return Math.round((d-t)/864e5)}
@@ -1795,8 +1801,8 @@ function renderBdNews(){
   // solo el de hoy y los de los próximos 7 días
   const prox=all.filter(x=>x.d>0&&x.d<=7).sort((a,b)=>a.d-b.d);
   let h='';
-  if(hoy.length)h+=`<div class="bd-today">${CAKE}<span>Hoy es el cumple de ${hoy.map(x=>`<b>${esc(dn(x.p))}</b>`).join(' y ')}. ¡Feliz cumple!</span></div>`;
-  const row=x=>{const past=x.d>300;return `<button type="button" class="bdrow${past?' past':''}" data-id="${x.p.id}">${avatar(x.p,'')}<span class="bdn">${esc(dn(x.p))}</span><span class="bdd">${+x.p.bday.slice(3)}/${+x.p.bday.slice(0,2)}${past?' · ya pasó':x.d===1?' · mañana':` · en ${x.d} días`}</span></button>`};
+  if(hoy.length)h+=`<div class="bd-today">${CAKE}<span>Hoy es el cumple de ${hoy.map(x=>`<b>${esc(dn(x.p))}</b>${turnsOf(x.p)?` (${turnsOf(x.p)})`:''}`).join(' y ')}. ¡Feliz cumple!</span></div>`;
+  const row=x=>{const past=x.d>300;return `<button type="button" class="bdrow${past?' past':''}" data-id="${x.p.id}">${avatar(x.p,'')}<span class="bdn">${esc(dn(x.p))}</span><span class="bdd">${+x.p.bday.slice(3)}/${+x.p.bday.slice(0,2)}${past?' · ya pasó':x.d===1?' · mañana':` · en ${x.d} días`}${turnsOf(x.p)?` · cumple ${turnsOf(x.p)}`:''}</span></button>`};
   h+=prox.map(row).join('');
   if(!h)h=`<p class="empty">${all.length?'Nadie cumple en los próximos 7 días.':'Todavía nadie cargó su cumpleaños. Se carga en la ficha de cada jugador.'}</p>`;
   $('bdnews-list').innerHTML=h;
@@ -1913,7 +1919,7 @@ document.addEventListener('mouseover',e=>{const f=e.target.closest('.face');if(f
 document.addEventListener('focusin',e=>{const f=e.target.closest('.face');if(f)showTip(f);else hideTip()});
 document.addEventListener('scroll',hideTip,true);
 /* ---------- app instalable y versiones ---------- */
-const APP_VERSION='2.7.5';
+const APP_VERSION='2.7.6';
 document.getElementById('verchip').textContent='v'+APP_VERSION;
 (function(){
   const w=document.querySelector('.wrap');const v=document.createElement('p');v.className='appver';v.textContent='Martona United · versión '+APP_VERSION;w.appendChild(v);
