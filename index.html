@@ -104,6 +104,7 @@ input,select{font:500 1rem var(--body);color:var(--ink);background:var(--surface
 .pill{display:inline-block;font:700 .75rem var(--display);text-transform:uppercase;letter-spacing:.06em;padding:2px 8px;border-radius:99px;color:#fff;align-self:flex-start}
 .pill.ok{background:var(--ok)}.pill.alt{background:var(--alt);color:#231a00}.pill.bad{background:var(--bad)}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
+.nodni{display:flex;flex-direction:column;gap:6px}.ndrow{display:flex;align-items:center;gap:10px;background:var(--surface2);border:1px solid var(--line);border-radius:12px;padding:6px 10px;color:inherit;font:600 .92rem var(--body);text-align:left;cursor:pointer;min-height:44px}.ndrow .av{width:32px;height:32px;font-size:.7rem;flex:none}.ndrow .av .num,.ndrow .av .foot,.ndrow .av .inj{display:none}
 .chip{font-size:.8rem;border:1px solid var(--line);border-radius:99px;padding:3px 9px;background:var(--surface2);font-variant-numeric:tabular-nums}
 .chip b{font-family:var(--display);font-size:.95rem}
 
@@ -1146,6 +1147,12 @@ if(document.readyState==='complete')done();else addEventListener('load',done);se
   <section id="v-plantel" class="view" hidden>
     <div style="display:flex;flex-direction:column;gap:16px">
       <p class="mehint" id="meHint" hidden><b>¿Cuál sos vos?</b> Buscá tu nombre en la lista de abajo, tocalo y elegí <b>"Este soy yo"</b>. Desde ahí, "Mi perfil" arriba te lleva directo a tu ficha.</p>
+      <details class="panel fold" id="nodni" hidden>
+        <summary><h2>Falta cargar el DNI</h2><span class="fsum" id="nodni-n"></span></summary>
+        <p class="sub2" style="margin:2px 0 10px">Lo pide el club para autorizarnos de visitante. Tocá tu nombre → <b>Editar ficha</b> → DNI.</p>
+        <div class="nodni" id="nodni-list"></div>
+        <div class="btns" style="margin-top:10px"><button type="button" class="btn small" id="nodni-copy">Copiar lista para WhatsApp</button><span class="sub2" id="nodni-msg" aria-live="polite"></span></div>
+      </details>
       <details class="panel fold" id="formbox">
       <summary><h2 id="formTitle">Sumar jugador nuevo</h2></summary>
       <form id="form" autocomplete="off" class="pform">
@@ -1919,7 +1926,7 @@ document.addEventListener('mouseover',e=>{const f=e.target.closest('.face');if(f
 document.addEventListener('focusin',e=>{const f=e.target.closest('.face');if(f)showTip(f);else hideTip()});
 document.addEventListener('scroll',hideTip,true);
 /* ---------- app instalable y versiones ---------- */
-const APP_VERSION='2.7.6';
+const APP_VERSION='2.7.7';
 document.getElementById('verchip').textContent='v'+APP_VERSION;
 (function(){
   const w=document.querySelector('.wrap');const v=document.createElement('p');v.className='appver';v.textContent='Martona United · versión '+APP_VERSION;w.appendChild(v);
@@ -2462,14 +2469,14 @@ function renderAdmin(){
 
 /* ---------- contactos (email y teléfono): se guardan aparte y solo los admin los pueden leer ---------- */
 let CONT={},CEST={};
-async function loadCEst(){if(!sb)return;const {data,error}=await sb.rpc('contactos_estado');if(error)return;CEST={};(data||[]).forEach(c=>CEST[c.jugador_id]={email:c.tiene_email,tel:c.tiene_tel,dni:c.tiene_dni,fin:c.dni_fin||''});if(sheetId&&!$('sheet').hidden)openSheet(sheetId)}
+async function loadCEst(){if(!sb)return;const {data,error}=await sb.rpc('contactos_estado');if(error)return;CEST={};(data||[]).forEach(c=>CEST[c.jugador_id]={email:c.tiene_email,tel:c.tiene_tel,dni:c.tiene_dni,fin:c.dni_fin||''});renderNoDni();if(sheetId&&!$('sheet').hidden)openSheet(sheetId)}
 const dniMask=fin=>'••.•••.'+String(fin||'').padStart(3,'•');
 const hasDni=id=>!!((CONT[id]&&CONT[id].dni)||(CEST[id]&&CEST[id].dni));
 const apin=()=>{try{return localStorage.getItem(KEY+'-apin')||''}catch(e){return ''}};
 async function loadContacts(){
   if(!sb||!isAdmin()||!apin())return;
   const {data,error}=await sb.rpc('ver_contactos',{p_pin:apin()});
-  if(error)return;CONT={};(data||[]).forEach(c=>CONT[c.jugador_id]={email:c.email||'',tel:c.telefono||'',dni:c.dni||''});if(typeof renderDniBox==='function')renderDniBox();
+  if(error)return;CONT={};(data||[]).forEach(c=>CONT[c.jugador_id]={email:c.email||'',tel:c.telefono||'',dni:c.dni||''});renderNoDni();if(typeof renderDniBox==='function')renderDniBox();
 }
 async function saveContact(id,email,tel,dni,wait){
   if(isAdmin()){const o=CONT[id]||{};CONT[id]={email:email||o.email||'',tel:tel||o.tel||'',dni:dni||o.dni||''}}
@@ -2480,7 +2487,7 @@ async function saveContact(id,email,tel,dni,wait){
   if(error&&dni){const r2=await sb.rpc('guardar_contacto',{p_id:id,p_email:email||null,p_tel:tel||null});if(!r2.error){setSync('off','El DNI no se guardó: falta correr supabase/dni.sql en Supabase.');return}error=r2.error}
   if(error){setSync('off','No se pudo guardar el contacto: '+error.message);alert('Ojo: no se pudo guardar el '+(dni?'DNI':'contacto')+'. Probá de nuevo con internet.\n('+error.message+')');return}
   const o=CEST[id]||{};CEST[id]={email:o.email||!!email,tel:o.tel||!!tel,dni:o.dni||!!dni,fin:dni?dni.slice(-3):o.fin||''};
-  setSync('on',dni?'DNI guardado ✓':'Contacto guardado ✓');setTimeout(()=>setSync('on','Sincronizado con el equipo'),4000);
+  renderNoDni();setSync('on',dni?'DNI guardado ✓':'Contacto guardado ✓');setTimeout(()=>setSync('on','Sincronizado con el equipo'),4000);
 }
 function fillContactFields(id){
   const c=isAdmin()?CONT[id]:null;$('f-mail').value=c?.email||'';$('f-tel').value=c?.tel||'';$('f-dni').value=c?.dni||'';
@@ -2499,7 +2506,17 @@ function contactRows(id,row){
   const wa=c.tel?c.tel.replace(/\D/g,''):'';
   return row('DNI',c.dni?`<span class="sel">${esc(fmtDni(c.dni))}</span>`:'Sin cargar')+row('Email',c.email?`<span class="sel">${esc(c.email)}</span>`:'Sin cargar')+row('Teléfono',c.tel?`<span class="sel">${esc(c.tel)}</span>${wa?` · <a href="https://wa.me/${wa.startsWith('54')?wa:'549'+wa.replace(/^0/,'')}" target="_blank" rel="noopener">WhatsApp</a>`:''}`:'Sin cargar');
 }
-function render(){hideTip();renderMe();if(typeof renderDniBox==='function')renderDniBox();renderPartidos();renderQ();renderCamisetas();renderTally();renderTemas();if(typeof renderTeso==='function')renderTeso();if(!$('v-general').hidden&&typeof renderGeneral==='function')renderGeneral();if(typeof renderTorneo==='function'&&!$('v-torneo').hidden&&!(document.activeElement&&document.activeElement.closest&&document.activeElement.closest('#v-torneo')))renderTorneo();const C=counts();renderCancha(C);renderTabla(C);renderPlantel()}
+function renderNoDni(){const box=$('nodni');if(!box)return;try{CEST}catch(_){return}
+  const known=isAdmin()&&Object.keys(CONT).length||Object.keys(CEST).length;if(!known){box.hidden=true;return}
+  const L=S.players.filter(p=>!hasDni(p.id)).sort((a,b)=>a.name.localeCompare(b.name,'es'));
+  box.hidden=!L.length;$('nodni-n').textContent=L.length?`${L.length} de ${S.players.length}`:'';
+  $('nodni-list').innerHTML=L.map(p=>`<button type="button" class="ndrow" data-id="${p.id}">${avatar(p,'')}<span>${esc(dn(p))}</span></button>`).join('');
+}
+$('nodni-list').addEventListener('click',e=>{const b=e.target.closest('.ndrow');if(b)openSheet(b.dataset.id)});
+$('nodni-copy').onclick=async()=>{const L=S.players.filter(p=>!hasDni(p.id)).sort((a,b)=>a.name.localeCompare(b.name,'es'));
+  const t=`Martona United · falta cargar el DNI (lo pide el club para jugar de visitante):\n${L.map(p=>'• '+p.name).join('\n')}\n\nSe carga en la app: tocá tu nombre en Plantel → Editar ficha → DNI.`;
+  try{await navigator.clipboard.writeText(t);$('nodni-msg').textContent='Copiado ✓'}catch(_){$('nodni-msg').textContent='No se pudo copiar'}setTimeout(()=>$('nodni-msg').textContent='',2500)};
+function render(){hideTip();renderMe();renderNoDni();if(typeof renderDniBox==='function')renderDniBox();renderPartidos();renderQ();renderCamisetas();renderTally();renderTemas();if(typeof renderTeso==='function')renderTeso();if(!$('v-general').hidden&&typeof renderGeneral==='function')renderGeneral();if(typeof renderTorneo==='function'&&!$('v-torneo').hidden&&!(document.activeElement&&document.activeElement.closest&&document.activeElement.closest('#v-torneo')))renderTorneo();const C=counts();renderCancha(C);renderTabla(C);renderPlantel()}
 let t0='partidos';try{t0=sessionStorage.getItem(KEY+'-tab')||'partidos'}catch(e){}
 prev();tReset();mReset();loadContacts();if(!['cancha','partidos','plantel','temas','camisetas','tesoreria','torneo','general','instalar'].includes(t0))t0='partidos';showTab(t0);pull();pullT2();pullM();pullTS();pullTN();loadCEst();listen();
 </script>
