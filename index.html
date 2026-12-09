@@ -533,6 +533,7 @@ input:disabled{cursor:not-allowed}
 .rvm .desc{color:var(--alt);font-weight:700}
 .gobtns{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}.gobtns .btn{margin-top:0}.btn.waze{background:#33ccff;color:#06263a;border-color:#33ccff}
 .wzhint{font-size:.72rem;color:var(--alt);max-width:9em;text-align:right}
+.pform{display:flex;flex-direction:column;gap:12px}
 </style>
 
 <div class="wrap">
@@ -1072,8 +1073,9 @@ input:disabled{cursor:not-allowed}
   <section id="v-plantel" class="view" hidden>
     <div style="display:flex;flex-direction:column;gap:16px">
       <p class="mehint" id="meHint" hidden><b>¿Cuál sos vos?</b> Buscá tu nombre en la lista de abajo, tocalo y elegí <b>"Soy yo"</b>. Desde ahí, "Mi perfil" arriba te lleva directo a tu ficha.</p>
-      <form class="panel" id="form" autocomplete="off">
-        <h2 id="formTitle">Sumar jugador nuevo</h2>
+      <details class="panel fold" id="formbox">
+      <summary><h2 id="formTitle">Sumar jugador nuevo</h2></summary>
+      <form id="form" autocomplete="off" class="pform">
         <div class="editwarn" id="f-warn" hidden>Estás editando la ficha de <b id="f-who"></b>. Si no sos vos y querés anotarte, tocá <button type="button" class="linkbtn" id="f-new">Soy nuevo</button>.</div>
         <div class="row">
           <label for="f-name">Nombre<input id="f-name" required maxlength="40" placeholder="Ej: Juan Pérez"></label>
@@ -1120,15 +1122,10 @@ input:disabled{cursor:not-allowed}
           <button class="btn danger" type="button" id="f-del" hidden>Borrar</button>
         </div>
       </form>
+      </details>
       <div class="panel">
         <div class="toolbar"><h2>Plantel</h2><span id="pend" style="color:var(--muted);font-size:.9rem"></span></div>
         <div class="list" id="list"></div>
-      </div>
-      <div class="panel">
-        <h2>Comparar con una lista</h2>
-        <label for="cmp-in">Pegá la lista tal cual (por ejemplo, la de socios del grupo)<textarea id="cmp-in" rows="7" placeholder="1. Agustín Campos&#10;2. Martín Prat&#10;3. Pablo “Pape” Fioravanti&#10;…"></textarea></label>
-        <div class="btns"><button class="btn primary" type="button" id="cmp-go">Comparar</button><button class="btn" type="button" id="cmp-clear" hidden>Limpiar</button></div>
-        <div id="cmp-out" class="cmp" hidden></div>
       </div>
     </div>
   </section>
@@ -1297,7 +1294,7 @@ function syncGuest(){const g=$('f-guest').checked;$('f-uf').disabled=g;$('f-uf')
 $('f-guest').onchange=syncGuest;
 function resetForm(){if($('f-contact-note'))$('f-contact-note').textContent='';
   editing=null;photoData='';delArmed=false;$('form').reset();
-  $('formTitle').textContent='Sumar jugador nuevo';$('f-save').textContent='Sumar al plantel';
+  $('formbox').open=false;$('formTitle').textContent='Sumar jugador nuevo';$('f-save').textContent='Sumar al plantel';
   $('f-warn').hidden=true;nameArmed=false;
   $('f-cancel').hidden=true;$('f-del').hidden=true;$('f-del').textContent='Borrar';$('f-err').hidden=true;prev();syncInj();syncGuest();syncDT();
 }
@@ -1372,13 +1369,13 @@ function edit(id){
   editing=id;photoData=p.photo||'';delArmed=false;
   fillContactFields(p.id);
   $('f-name').value=p.name;$('f-uf').value=p.uf||'';$('f-guest').checked=!!p.guest;syncGuest();syncDT();$('f-nick').value=p.nick||'';$('f-foot').value=p.foot||'';$('f-bd').value=p.bday?String(+p.bday.slice(3)):'';$('f-bm').value=p.bday?String(+p.bday.slice(0,2)):'';$('f-num').value=p.num||'';$('f-ideal').value=p.ideal;$('f-alt1').value=p.alt1||'';$('f-alt2').value=p.alt2||'';$('f-inj').checked=!!p.inj;$('f-weeks').value=weeksLeft(p)??'';syncInj();
-  $('formTitle').textContent='Editar ficha';$('f-save').textContent='Guardar cambios';
+  $('formbox').open=true;$('formTitle').textContent='Editar ficha';$('f-save').textContent='Guardar cambios';
   $('f-who').textContent=p.name;$('f-warn').hidden=false;nameArmed=false;
   $('f-cancel').hidden=false;$('f-del').hidden=false;$('f-del').textContent='Borrar';$('f-err').hidden=true;prev();
-  $('form').scrollIntoView({behavior:'smooth',block:'start'});
+  $('formbox').scrollIntoView({behavior:'smooth',block:'start'});
 }
 $('f-cancel').onclick=resetForm;
-$('f-new').onclick=()=>{resetForm();$('f-name').focus()};
+$('f-new').onclick=()=>{resetForm();$('formbox').open=true;$('f-name').focus()};
 $('f-del').onclick=()=>{
   if(!delArmed){delArmed=true;$('f-del').textContent='Tocá de nuevo para borrar';return}
   const gone=editing;S.players=S.players.filter(p=>p.id!==gone);removePlayer(gone);resetForm();render();
@@ -1580,8 +1577,6 @@ function renderCompare(){
   $('cmp-out').innerHTML=h;$('cmp-out').hidden=false;$('cmp-clear').hidden=false;
 }
 function addFromList(e){const p={id:'p'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),name:cap(e.name),nick:e.nick?cap(e.nick):'',foot:'',bday:'',num:'',ideal:'',alt1:'',alt2:'',photo:'',inj:false,injWeeks:0,injSince:0};S.players.push(p);pushPlayer(p)}
-$('cmp-go').onclick=()=>{if(!$('cmp-in').value.trim()){$('cmp-in').focus();return}runCompare()};
-$('cmp-clear').onclick=()=>{$('cmp-in').value='';CMP=null;renderCompare()};
 document.addEventListener('click',ev=>{const b=ev.target.closest('[data-cmpadd]');if(!b||!CMP)return;
   const k=b.dataset.cmpadd;(k==='all'?CMP.missing.slice():[CMP.missing[+k]]).forEach(addFromList);render();runCompare()});
 /* ---------- camisetas: número, talle y camiseta para el hijo ---------- */
@@ -1823,7 +1818,7 @@ document.addEventListener('mouseover',e=>{const f=e.target.closest('.face');if(f
 document.addEventListener('focusin',e=>{const f=e.target.closest('.face');if(f)showTip(f);else hideTip()});
 document.addEventListener('scroll',hideTip,true);
 /* ---------- app instalable y versiones ---------- */
-const APP_VERSION='2.5.3';
+const APP_VERSION='2.5.4';
 document.getElementById('verchip').textContent='v'+APP_VERSION;
 (function(){
   const w=document.querySelector('.wrap');const v=document.createElement('p');v.className='appver';v.textContent='Martona United · versión '+APP_VERSION;w.appendChild(v);
