@@ -514,6 +514,7 @@ input:disabled{cursor:not-allowed}
 .sheet{max-height:88vh;overflow-y:auto}
 .shirts{display:flex;align-items:flex-end;justify-content:center;gap:10px;flex-wrap:wrap}.shirt,.kidshirt{margin:4px 0 0;display:flex;flex-direction:column;align-items:center;gap:4px}.shirts svg{height:auto;border-radius:12px}.shirts svg.big{width:min(210px,56vw)}.kidshirt svg{width:min(100px,27vw)}.kidshirts{display:flex;gap:8px}
 .verchip{display:inline-block;margin-left:8px;font:700 .68rem var(--body);letter-spacing:.04em;color:var(--muted);border:1px solid var(--line);border-radius:99px;padding:1px 7px;vertical-align:middle;text-transform:none}
+.dnirow{display:flex;justify-content:space-between;gap:10px;padding:5px 0;border-top:1px solid var(--line);font-size:.92rem}.dnirow .neg{color:var(--neg);font-weight:600}
 </style>
 
 <div class="wrap">
@@ -716,7 +717,7 @@ input:disabled{cursor:not-allowed}
       <div class="panel">
         <h2>Indumentaria</h2>
         <div class="kits">
-          <figure class="kit"><a href="kits/kit-titular.webp" target="_blank" rel="noopener"><img alt="Equipo titular de Martona United: camiseta blanca con franja verde y amarilla y short verde, de frente, de perfil y de espalda" src="kits/kit-titular.webp" loading="lazy" width="1600" height="667"></a><figcaption>Titular<span>Blanca · verde y amarillo</span></figcaption></figure>
+          <figure class="kit"><a href="kits/kit-titular.webp?v=2" target="_blank" rel="noopener"><img alt="Equipo titular de Martona United: camiseta blanca con franja verde y amarilla y short verde, de frente, de perfil y de espalda" src="kits/kit-titular.webp?v=2" loading="lazy" width="1600" height="667"></a><figcaption>Titular<span>Blanca · verde y amarillo</span></figcaption></figure>
           <figure class="kit"><a href="kits/kit-suplente.webp" target="_blank" rel="noopener"><img alt="Equipo suplente de Martona United: camiseta verde petróleo con franja crema y amarilla y short crudo, de frente, de perfil y de espalda" src="kits/kit-suplente.webp" loading="lazy" width="1600" height="667"></a><figcaption>Suplente<span>Verde petróleo · short crudo</span></figcaption></figure>
           <figure class="kit"><a href="kits/kit-arquero.webp" target="_blank" rel="noopener"><img alt="Conjunto de arquero de Martona United, violeta, de frente, de perfil y de espalda" src="kits/kit-arquero.webp" loading="lazy" width="1600" height="895"></a><figcaption>Arquero<span>Violeta</span></figcaption></figure>
           <figure class="kit"><a href="kits/kit-cuerpo-tecnico.webp" target="_blank" rel="noopener"><img alt="Remera amarilla del cuerpo técnico de Martona United, de frente y de espalda con la leyenda Cuerpo Técnico" src="kits/kit-cuerpo-tecnico.webp" loading="lazy" width="1600" height="902"></a><figcaption>Cuerpo técnico<span>Remera amarilla</span></figcaption></figure>
@@ -973,6 +974,12 @@ input:disabled{cursor:not-allowed}
   <section id="v-plantel" class="view" hidden>
     <div style="display:flex;flex-direction:column;gap:16px">
       <p class="mehint" id="meHint" hidden><b>¿Cuál sos vos?</b> Buscá tu nombre en la lista de abajo, tocalo y elegí <b>"Soy yo"</b>. Desde ahí, "Mi perfil" arriba te lleva directo a tu ficha.</p>
+      <details class="panel fold" id="dnibox" hidden>
+        <summary><h2>Lista con DNI</h2><span class="fsum" id="dni-sum"></span></summary>
+        <p class="sub2" style="margin:0">Para autorizar al plantel en los partidos de visitante. Solo la ven los admin.</p>
+        <div class="btns"><button type="button" class="btn small primary" id="dni-copy">Copiar lista</button><span class="sub2" id="dni-msg" aria-live="polite"></span></div>
+        <div id="dni-list"></div>
+      </details>
       <form class="panel" id="form" autocomplete="off">
         <h2 id="formTitle">Sumar jugador nuevo</h2>
         <div class="editwarn" id="f-warn" hidden>Estás editando la ficha de <b id="f-who"></b>. Si no sos vos y querés anotarte, tocá <button type="button" class="linkbtn" id="f-new">Soy nuevo</button>.</div>
@@ -984,11 +991,12 @@ input:disabled{cursor:not-allowed}
           <label for="f-nick">Apodo (opcional)<input id="f-nick" maxlength="24" placeholder="Ej: el Flaco"></label>
           <label for="f-foot">Pierna hábil<select id="f-foot"><option value="">Sin definir</option><option value="D">Derecha</option><option value="I">Izquierda</option><option value="A">Ambas</option></select></label>
         </div>
-        <fieldset class="bdayf"><legend>Contacto (opcional · solo lo ven los admin)</legend>
+        <fieldset class="bdayf"><legend>Contacto y DNI (solo lo ven los admin)</legend>
           <div class="row2">
             <label for="f-mail">Email<input id="f-mail" type="email" inputmode="email" autocomplete="off" maxlength="80" placeholder="nombre@mail.com"></label>
             <label for="f-tel">Teléfono / WhatsApp<input id="f-tel" type="tel" inputmode="tel" autocomplete="off" maxlength="24" placeholder="11 2345 6789"></label>
           </div>
+          <label for="f-dni">DNI <span class="sub2">(para autorizar en partidos de visitante)</span><input id="f-dni" inputmode="numeric" autocomplete="off" maxlength="11" placeholder="Ej: 23456789"></label>
           <p class="sub2" id="f-contact-note" style="margin:4px 0 0"></p>
         </fieldset>
         <div class="row2 ufrow">
@@ -1230,7 +1238,7 @@ function openSheet(id){
   // la camiseta de espaldas con el número y el nombre que eligió
   const nm=dt?(p.dorso||p.nick||p.name.split(' ')[0]).toUpperCase():(p.dorso||''),nu=dt?'':(p.num||p.num===0?String(p.num):''),fs=nm.length>9?Math.max(15,Math.round(26*9/nm.length)):26;
   // camiseta real de espaldas (foto del modelo) con el nombre y el número encima
-  const KIT={titular:{img:'kits/back-titular.webp',w:337,h:390,cx:170,ny:52,nfs:28,uy:156,ufs:100,ink:'#0f5a32'},
+  const KIT={titular:{img:'kits/back-titular.webp?v=2',w:337,h:390,cx:170,ny:52,nfs:28,uy:156,ufs:100,ink:'#0f5a32'},
     suplente:{img:'kits/back-suplente.webp',w:337,h:406,cx:170,ny:52,nfs:28,uy:156,ufs:100,ink:'#efe3c2'},
     arquero:{img:'kits/back-arquero.webp',w:400,h:630,cx:200,ny:94,nfs:34,uy:240,ufs:136,ink:'#fbf8ff'},
     dt:{img:'kits/back-cuerpo-tecnico.webp',w:560,h:655,cx:285,ny:258,nfs:48,uy:0,ufs:0,ink:'#0f4a2a'}};
@@ -1300,12 +1308,13 @@ $('form').onsubmit=e=>{
   if(bd&&bm&&+bd>[31,29,31,30,31,30,31,31,30,31,30,31][bm-1])return err('Ese día no existe en ese mes.');
   const bday=bd&&bm?String(bm).padStart(2,'0')+'-'+String(bd).padStart(2,'0'):'';
   const data={name,nick,foot,bday,uf,guest,num,ideal,alt1,alt2,photo:photoData,inj,injWeeks,injSince};
-  const mail=$('f-mail').value.trim(),tel=$('f-tel').value.trim();
+  const mail=$('f-mail').value.trim(),tel=$('f-tel').value.trim(),dni=$('f-dni').value.replace(/\D/g,'');
+  if(dni&&(dni.length<7||dni.length>9))return err('Revisá el DNI: tiene que tener 7 u 8 números.');
   if(mail&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(mail))return err('Revisá el email: no parece válido.');
   let p;
   if(editing){p=byId(editing);Object.assign(p,data)}
   else{p={id:'p'+Date.now().toString(36),...data};S.players.push(p)}
-  pushPlayer(p);if(mail||tel)saveContact(p.id,mail,tel);resetForm();render();
+  pushPlayer(p);if(mail||tel||dni)saveContact(p.id,mail,tel,dni);resetForm();render();
 };
 
 /* ---------- conteos ---------- */
@@ -1719,7 +1728,7 @@ document.addEventListener('mouseover',e=>{const f=e.target.closest('.face');if(f
 document.addEventListener('focusin',e=>{const f=e.target.closest('.face');if(f)showTip(f);else hideTip()});
 document.addEventListener('scroll',hideTip,true);
 /* ---------- app instalable y versiones ---------- */
-const APP_VERSION='2.2.3';
+const APP_VERSION='2.3.0';
 document.getElementById('verchip').textContent='v'+APP_VERSION;
 (function(){
   const w=document.querySelector('.wrap');const v=document.createElement('p');v.className='appver';v.textContent='Martona United · versión '+APP_VERSION;w.appendChild(v);
@@ -2174,24 +2183,33 @@ const apin=()=>{try{return localStorage.getItem(KEY+'-apin')||''}catch(e){return
 async function loadContacts(){
   if(!sb||!isAdmin()||!apin())return;
   const {data,error}=await sb.rpc('ver_contactos',{p_pin:apin()});
-  if(error)return;CONT={};(data||[]).forEach(c=>CONT[c.jugador_id]={email:c.email||'',tel:c.telefono||''});
+  if(error)return;CONT={};(data||[]).forEach(c=>CONT[c.jugador_id]={email:c.email||'',tel:c.telefono||'',dni:c.dni||''});if(typeof renderDniBox==='function')renderDniBox();
 }
-async function saveContact(id,email,tel){
-  if(isAdmin())CONT[id]={email,tel};
+async function saveContact(id,email,tel,dni){
+  if(isAdmin()){const o=CONT[id]||{};CONT[id]={email:email||o.email||'',tel:tel||o.tel||'',dni:dni||o.dni||''}}
   if(!sb)return;
-  const {error}=await sb.rpc('guardar_contacto',{p_id:id,p_email:email||null,p_tel:tel||null});
+  let {error}=await sb.rpc('guardar_contacto',{p_id:id,p_email:email||null,p_tel:tel||null,p_dni:dni||null});
+  // si todavía no se corrió dni.sql, guarda al menos email y teléfono
+  if(error&&dni){const r2=await sb.rpc('guardar_contacto',{p_id:id,p_email:email||null,p_tel:tel||null});if(!r2.error){setSync('off','El DNI no se guardó: falta correr supabase/dni.sql en Supabase.');return}error=r2.error}
   if(error)setSync('off','No se pudo guardar el contacto: falta crear la tabla de contactos en Supabase.');
 }
 function fillContactFields(id){
-  const c=isAdmin()?CONT[id]:null;$('f-mail').value=c?.email||'';$('f-tel').value=c?.tel||'';
+  const c=isAdmin()?CONT[id]:null;$('f-mail').value=c?.email||'';$('f-tel').value=c?.tel||'';$('f-dni').value=c?.dni||'';
   $('f-contact-note').textContent=isAdmin()?'':'Por privacidad no se muestra lo que ya está cargado. Si escribís algo nuevo, reemplaza lo anterior.';
 }
+function dniLista(){return S.players.slice().sort((a,b)=>(a.ideal==='DT')-(b.ideal==='DT')||a.name.localeCompare(b.name,'es')).map(p=>({p,d:(CONT[p.id]||{}).dni||''}))}
+function renderDniBox(){const box=$('dnibox');if(!box)return;box.hidden=!isAdmin();if(!isAdmin())return;
+  const L=dniLista(),falt=L.filter(x=>!x.d).length;$('dni-sum').textContent=falt?`faltan ${falt}`:'completa';
+  $('dni-list').innerHTML=L.map(({p,d})=>`<div class="kv dnirow"><span>${esc(p.name)}${p.ideal==='DT'?' <span class="sub2">(DT)</span>':''}</span><b class="${d?'':'neg'}">${d?esc(fmtDni(d)):'falta'}</b></div>`).join('')}
+$('dni-copy').onclick=()=>{const L=dniLista(),t='MARTONA UNITED · Lista de jugadores\n\n'+L.map(({p,d},i)=>`${i+1}. ${p.name}${p.ideal==='DT'?' (DT)':''} · DNI ${d?fmtDni(d):'—'}`).join('\n'),b=$('dni-copy');
+  (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>{b.textContent='Copiada';setTimeout(()=>b.textContent='Copiar lista',2000)},()=>{$('dni-msg').textContent='No se pudo copiar; seleccioná la lista.'})};
+const fmtDni=d=>String(d).replace(/\B(?=(\d{3})+(?!\d))/g,'.');
 function contactRows(id,row){
   if(!isAdmin())return '';const c=CONT[id]||{};
   const wa=c.tel?c.tel.replace(/\D/g,''):'';
-  return row('Email',c.email?`<span class="sel">${esc(c.email)}</span>`:'Sin cargar')+row('Teléfono',c.tel?`<span class="sel">${esc(c.tel)}</span>${wa?` · <a href="https://wa.me/${wa.startsWith('54')?wa:'549'+wa.replace(/^0/,'')}" target="_blank" rel="noopener">WhatsApp</a>`:''}`:'Sin cargar');
+  return row('DNI',c.dni?`<span class="sel">${esc(fmtDni(c.dni))}</span>`:'Sin cargar')+row('Email',c.email?`<span class="sel">${esc(c.email)}</span>`:'Sin cargar')+row('Teléfono',c.tel?`<span class="sel">${esc(c.tel)}</span>${wa?` · <a href="https://wa.me/${wa.startsWith('54')?wa:'549'+wa.replace(/^0/,'')}" target="_blank" rel="noopener">WhatsApp</a>`:''}`:'Sin cargar');
 }
-function render(){hideTip();renderMe();renderPartidos();renderQ();renderCamisetas();renderTally();renderTemas();if(typeof renderTeso==='function')renderTeso();const C=counts();renderCancha(C);renderTabla(C);renderPlantel()}
+function render(){hideTip();renderMe();if(typeof renderDniBox==='function')renderDniBox();renderPartidos();renderQ();renderCamisetas();renderTally();renderTemas();if(typeof renderTeso==='function')renderTeso();const C=counts();renderCancha(C);renderTabla(C);renderPlantel()}
 let t0='partidos';try{t0=sessionStorage.getItem(KEY+'-tab')||'partidos'}catch(e){}
 prev();tReset();mReset();loadContacts();if(!['cancha','partidos','plantel','temas','camisetas','tesoreria','instalar'].includes(t0))t0='partidos';showTab(t0);pull();pullT2();pullM();pullTS();listen();
 </script>
