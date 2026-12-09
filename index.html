@@ -556,7 +556,7 @@ input:disabled{cursor:not-allowed}
 .cn-who{display:flex;flex-direction:column;gap:2px;min-width:0}.cn-who small,.cn-dni small,.cn-data small,.cn-num small{font:700 .66rem var(--body);letter-spacing:.13em;text-transform:uppercase;color:#5a6a57}
 .cn-who>b{font:800 1.3rem/1.05 var(--display);text-transform:uppercase;overflow-wrap:normal;word-break:normal;hyphens:none}.cn-who>span{font-size:.78rem;line-height:1.25;color:#3d5a47}
 .cn-num{display:inline-flex!important;align-items:baseline;gap:6px;margin-top:4px}.cn-num b{font:800 2rem/1 var(--display);color:#145a36}
-.cn-dni{margin:0 16px;padding:12px 14px;border-radius:14px;background:#fffaf0;border:1.5px solid #dcd1b6;display:flex;flex-direction:column}.cn-dni b{font:800 2.2rem/1.05 var(--display);letter-spacing:.04em;font-variant-numeric:tabular-nums}.cn-dni.otro{background:#ecebe6;border-color:#d4d2ca;cursor:pointer}.cn-dni.otro b{color:#9a9a94;filter:blur(7px);transition:filter .2s,color .2s}.cn-dni.otro.ver b{color:#6f706b;filter:none}.cn-dni em{font-style:normal;color:#b3261e;font-weight:600;padding:6px 0}
+.cn-dni{margin:0 16px;padding:12px 14px;border-radius:14px;background:#fffaf0;border:1.5px solid #dcd1b6;display:flex;flex-direction:column}.cn-dni b{font:800 2.2rem/1.05 var(--display);letter-spacing:.04em;font-variant-numeric:tabular-nums}.cn-dni.otro{background:#ecebe6;border-color:#d4d2ca;cursor:pointer}.cn-dni.otro b{color:#9a9a94;filter:blur(7px);transition:filter .2s,color .2s}.cn-dni.otro.ver b{color:#6f706b;filter:none}.cn-dni em.ok{color:#2f6b3f!important;font-size:.82rem!important;line-height:1.35}.cn-dni em b.mask{display:block;font:800 2.2rem/1.05 var(--display);letter-spacing:.04em;color:#1d2b1f;margin-bottom:2px}.cn-dni em{font-style:normal;color:#b3261e;font-weight:600;padding:6px 0}
 .cn-data{padding:12px 16px 16px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.cn-data div{display:flex;flex-direction:column}.cn-data b{font-size:.95rem}
 .cn-foot{background:#10301f;color:#f4efe1;padding:9px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:.78rem}.cn-foot span{display:flex;align-items:center;gap:8px}
 .cn-foot i{width:9px;height:9px;border-radius:50%;background:#62d36a;animation:cnp 1.4s ease-in-out infinite}.cn-foot b{color:#f2c318;font-variant-numeric:tabular-nums;font-weight:600}
@@ -1408,7 +1408,7 @@ function openSheet(id){
       <div class="cn-top"><img src="${CREST}" alt="Escudo de Martona United"><div><b>Martona United</b><small>Más 40 · Senior B</small></div><img class="cn-adues" src="https://sport.adues.org.ar/_next/image?url=%2F7.png&amp;w=256&amp;q=75" alt="ADUES Sport" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'cn-adues t',textContent:'ADUES'}))"></div>
       <div class="cn-mid"><div class="cn-foto">${p.photo?`<img src="${p.photo}" alt="">`:`<span>${esc((nom[0]||'')+(ape[0]||'')).toUpperCase()}</span>`}</div>
         <div class="cn-who"><small>${p.ideal==='DT'?'Director técnico':'Jugador'}</small><b>${esc(nom)}<br>${esc(ape)}</b><span>${p.nick?'“'+esc(p.nick)+'”':''}${p.nick&&p.ideal&&p.ideal!=='DT'?' · ':''}${p.ideal&&p.ideal!=='DT'?esc(POS[p.ideal].n):''}</span>${p.ideal!=='DT'&&(p.num||p.num===0)?`<span class="cn-num"><b>${esc(p.num)}</b></span>`:''}</div><div class="cn-shirt" id="cn-shirt"></div></div>
-      <div class="cn-dni${id!==myId&&dni?' otro':''}"${id!==myId&&dni?' onclick="this.classList.toggle(\'ver\')" title="Tocá para ver"':''}><small>DNI${id!==myId&&dni?' · tocá para ver':''}</small>${dni?`<b>${esc(fmtDni(dni))}</b>`:`<em>${hasDni(id)?(id===myId?'Cargado ✓ · para verlo en este celular, volvé a escribirlo en tu ficha':'Cargado ✓'):(id===myId?'Cargá tu DNI en tu ficha (Editar ficha)':'DNI sin cargar')}</em>`}</div>
+      <div class="cn-dni${id!==myId&&dni?' otro':''}"${id!==myId&&dni?' onclick="this.classList.toggle(\'ver\')" title="Tocá para ver"':''}><small>DNI${id!==myId&&dni?' · tocá para ver':''}</small>${dni?`<b>${esc(fmtDni(dni))}</b>`:`<em${hasDni(id)?' class="ok"':''}>${hasDni(id)?((CEST[id]||{}).fin?`<b class="mask">${dniMask(CEST[id].fin)}</b><br>`:'')+'Cargado ✓'+(id===myId?' · para verlo completo en este celular, volvé a escribirlo en tu ficha':''):(id===myId?'Cargá tu DNI en tu ficha (Editar ficha)':'DNI sin cargar')}</em>`}</div>
       <div class="cn-data"><div><small>Condición</small><b>${p.ideal==='DT'?'Cuerpo técnico':p.guest?'Invitado':'Socio'}</b></div><div><small>UF</small><b>${p.uf?esc(p.uf):'—'}</b></div><div><small>Temporada</small><b>${temp}</b></div></div>
       <div class="cn-foot"><span><i></i>Carnet vigente</span><b id="cn-clock"></b></div></div>`;
     const tick=()=>{const c=$('cn-clock');if(!c)return;const d=new Date();const p2=n=>String(n).padStart(2,'0');c.textContent=d.toLocaleDateString('es-AR',{weekday:'short'}).replace('.','')+' '+d.getDate()+'/'+(d.getMonth()+1)+' · '+p2(d.getHours())+':'+p2(d.getMinutes())+':'+p2(d.getSeconds())};
@@ -1913,7 +1913,7 @@ document.addEventListener('mouseover',e=>{const f=e.target.closest('.face');if(f
 document.addEventListener('focusin',e=>{const f=e.target.closest('.face');if(f)showTip(f);else hideTip()});
 document.addEventListener('scroll',hideTip,true);
 /* ---------- app instalable y versiones ---------- */
-const APP_VERSION='2.7.4';
+const APP_VERSION='2.7.5';
 document.getElementById('verchip').textContent='v'+APP_VERSION;
 (function(){
   const w=document.querySelector('.wrap');const v=document.createElement('p');v.className='appver';v.textContent='Martona United · versión '+APP_VERSION;w.appendChild(v);
@@ -2456,7 +2456,8 @@ function renderAdmin(){
 
 /* ---------- contactos (email y teléfono): se guardan aparte y solo los admin los pueden leer ---------- */
 let CONT={},CEST={};
-async function loadCEst(){if(!sb)return;const {data,error}=await sb.rpc('contactos_estado');if(error)return;CEST={};(data||[]).forEach(c=>CEST[c.jugador_id]={email:c.tiene_email,tel:c.tiene_tel,dni:c.tiene_dni});if(sheetId&&!$('sheet').hidden)openSheet(sheetId)}
+async function loadCEst(){if(!sb)return;const {data,error}=await sb.rpc('contactos_estado');if(error)return;CEST={};(data||[]).forEach(c=>CEST[c.jugador_id]={email:c.tiene_email,tel:c.tiene_tel,dni:c.tiene_dni,fin:c.dni_fin||''});if(sheetId&&!$('sheet').hidden)openSheet(sheetId)}
+const dniMask=fin=>'••.•••.'+String(fin||'').padStart(3,'•');
 const hasDni=id=>!!((CONT[id]&&CONT[id].dni)||(CEST[id]&&CEST[id].dni));
 const apin=()=>{try{return localStorage.getItem(KEY+'-apin')||''}catch(e){return ''}};
 async function loadContacts(){
@@ -2472,13 +2473,13 @@ async function saveContact(id,email,tel,dni,wait){
   // si todavía no se corrió dni.sql, guarda al menos email y teléfono
   if(error&&dni){const r2=await sb.rpc('guardar_contacto',{p_id:id,p_email:email||null,p_tel:tel||null});if(!r2.error){setSync('off','El DNI no se guardó: falta correr supabase/dni.sql en Supabase.');return}error=r2.error}
   if(error){setSync('off','No se pudo guardar el contacto: '+error.message);alert('Ojo: no se pudo guardar el '+(dni?'DNI':'contacto')+'. Probá de nuevo con internet.\n('+error.message+')');return}
-  const o=CEST[id]||{};CEST[id]={email:o.email||!!email,tel:o.tel||!!tel,dni:o.dni||!!dni};
+  const o=CEST[id]||{};CEST[id]={email:o.email||!!email,tel:o.tel||!!tel,dni:o.dni||!!dni,fin:dni?dni.slice(-3):o.fin||''};
   setSync('on',dni?'DNI guardado ✓':'Contacto guardado ✓');setTimeout(()=>setSync('on','Sincronizado con el equipo'),4000);
 }
 function fillContactFields(id){
   const c=isAdmin()?CONT[id]:null;$('f-mail').value=c?.email||'';$('f-tel').value=c?.tel||'';$('f-dni').value=c?.dni||'';
-  const e=CEST[id]||{};$('f-dni').placeholder=!isAdmin()&&e.dni?'Ya cargado ✓ (oculto)':'Ej: 23456789';$('f-mail').placeholder=!isAdmin()&&e.email?'Ya cargado ✓ (oculto)':'';$('f-tel').placeholder=!isAdmin()&&e.tel?'Ya cargado ✓ (oculto)':'';
-  $('f-contact-note').textContent=isAdmin()?'':(e.dni||e.email||e.tel?'Lo que dice "Ya cargado ✓" está guardado; por privacidad no se muestra. Escribí algo solo si lo querés cambiar.':'Por privacidad, lo que cargues no se vuelve a mostrar acá. Si escribís algo nuevo, reemplaza lo anterior.');
+  const e=CEST[id]||{};$('f-dni').placeholder=!isAdmin()&&e.dni?'Cargado ✓ '+(e.fin?dniMask(e.fin):'(oculto)'):'Ej: 23456789';$('f-mail').placeholder=!isAdmin()&&e.email?'Ya cargado ✓ (oculto)':'';$('f-tel').placeholder=!isAdmin()&&e.tel?'Ya cargado ✓ (oculto)':'';
+  $('f-contact-note').textContent=isAdmin()?'':(e.dni||e.email||e.tel?'Lo que dice "Cargado ✓" ya está guardado (del DNI se ven solo los últimos 3 números). Escribí algo solo si lo querés cambiar.':'Por privacidad, lo que cargues no se vuelve a mostrar acá. Si escribís algo nuevo, reemplaza lo anterior.');
 }
 function dniLista(){return S.players.slice().sort((a,b)=>(a.ideal==='DT')-(b.ideal==='DT')||a.name.localeCompare(b.name,'es')).map(p=>({p,d:(CONT[p.id]||{}).dni||''}))}
 function renderDniBox(){const box=$('dnibox');if(!box)return;box.hidden=!isAdmin();if(!isAdmin())return;
@@ -2488,7 +2489,7 @@ $('dni-copy').onclick=()=>{const L=dniLista(),t='MARTONA UNITED · Lista de juga
   (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>{b.textContent='Copiada';setTimeout(()=>b.textContent='Copiar lista',2000)},()=>{$('dni-msg').textContent='No se pudo copiar; seleccioná la lista.'})};
 const fmtDni=d=>String(d).replace(/\B(?=(\d{3})+(?!\d))/g,'.');
 function contactRows(id,row){
-  if(!isAdmin())return '';const c=CONT[id]||{};
+  if(!isAdmin()){const e=CEST[id]||{};return row('DNI',e.dni?`${e.fin?`<span class="sel">${dniMask(e.fin)}</span> · `:''}<span style="color:var(--ok,#7bd88f)">Cargado ✓</span>`:'Sin cargar')}const c=CONT[id]||{};
   const wa=c.tel?c.tel.replace(/\D/g,''):'';
   return row('DNI',c.dni?`<span class="sel">${esc(fmtDni(c.dni))}</span>`:'Sin cargar')+row('Email',c.email?`<span class="sel">${esc(c.email)}</span>`:'Sin cargar')+row('Teléfono',c.tel?`<span class="sel">${esc(c.tel)}</span>${wa?` · <a href="https://wa.me/${wa.startsWith('54')?wa:'549'+wa.replace(/^0/,'')}" target="_blank" rel="noopener">WhatsApp</a>`:''}`:'Sin cargar');
 }
