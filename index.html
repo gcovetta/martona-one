@@ -104,7 +104,7 @@ input,select{font:500 1rem var(--body);color:var(--ink);background:var(--surface
 .pill{display:inline-block;font:700 .75rem var(--display);text-transform:uppercase;letter-spacing:.06em;padding:2px 8px;border-radius:99px;color:#fff;align-self:flex-start}
 .pill.ok{background:var(--ok)}.pill.alt{background:var(--alt);color:#231a00}.pill.bad{background:var(--bad)}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
-.nodni{display:flex;flex-direction:column;gap:6px}.ndrow{display:flex;align-items:center;gap:10px;background:var(--surface2);border:1px solid var(--line);border-radius:12px;padding:6px 10px;color:inherit;font:600 .92rem var(--body);text-align:left;cursor:pointer;min-height:44px}.ndrow .av{width:32px;height:32px;font-size:.7rem;flex:none}.ndrow .av .num,.ndrow .av .foot,.ndrow .av .inj{display:none}
+.nodni{display:flex;flex-direction:column;gap:6px}.ndrow{display:flex;align-items:center;gap:10px;background:var(--surface2);border:1px solid var(--line);border-radius:12px;padding:6px 10px;color:inherit;font:600 .92rem var(--body);text-align:left;cursor:pointer;min-height:44px}.ndrow>span:last-child{display:flex;flex-direction:column;min-width:0}.ndrow small{font:500 .8rem var(--body);color:var(--muted)}.ndrow .av{width:32px;height:32px;font-size:.7rem;flex:none}.ndrow .av .num,.ndrow .av .foot,.ndrow .av .inj{display:none}
 .chip{font-size:.8rem;border:1px solid var(--line);border-radius:99px;padding:3px 9px;background:var(--surface2);font-variant-numeric:tabular-nums}
 .chip b{font-family:var(--display);font-size:.95rem}
 
@@ -1148,8 +1148,8 @@ if(document.readyState==='complete')done();else addEventListener('load',done);se
     <div style="display:flex;flex-direction:column;gap:16px">
       <p class="mehint" id="meHint" hidden><b>¿Cuál sos vos?</b> Buscá tu nombre en la lista de abajo, tocalo y elegí <b>"Este soy yo"</b>. Desde ahí, "Mi perfil" arriba te lleva directo a tu ficha.</p>
       <details class="panel fold" id="nodni" hidden>
-        <summary><h2>Falta cargar el DNI</h2><span class="fsum" id="nodni-n"></span></summary>
-        <p class="sub2" style="margin:2px 0 10px">Lo pide el club para autorizarnos de visitante. Tocá tu nombre → <b>Editar ficha</b> → DNI.</p>
+        <summary><h2>Perfil incompleto</h2><span class="fsum" id="nodni-n"></span></summary>
+        <p class="sub2" style="margin:2px 0 10px">Necesitamos de cada uno: <b>nombre y apellido, DNI, teléfono, mail y fecha de nacimiento</b> (los piden los clubes para autorizarnos). Tocá tu nombre → <b>Editar ficha</b>.</p>
         <div class="nodni" id="nodni-list"></div>
         <div class="btns" style="margin-top:10px"><button type="button" class="btn small" id="nodni-copy">Copiar lista para WhatsApp</button><span class="sub2" id="nodni-msg" aria-live="polite"></span></div>
       </details>
@@ -1926,7 +1926,7 @@ document.addEventListener('mouseover',e=>{const f=e.target.closest('.face');if(f
 document.addEventListener('focusin',e=>{const f=e.target.closest('.face');if(f)showTip(f);else hideTip()});
 document.addEventListener('scroll',hideTip,true);
 /* ---------- app instalable y versiones ---------- */
-const APP_VERSION='2.7.7';
+const APP_VERSION='2.7.8';
 document.getElementById('verchip').textContent='v'+APP_VERSION;
 (function(){
   const w=document.querySelector('.wrap');const v=document.createElement('p');v.className='appver';v.textContent='Martona United · versión '+APP_VERSION;w.appendChild(v);
@@ -2506,15 +2506,18 @@ function contactRows(id,row){
   const wa=c.tel?c.tel.replace(/\D/g,''):'';
   return row('DNI',c.dni?`<span class="sel">${esc(fmtDni(c.dni))}</span>`:'Sin cargar')+row('Email',c.email?`<span class="sel">${esc(c.email)}</span>`:'Sin cargar')+row('Teléfono',c.tel?`<span class="sel">${esc(c.tel)}</span>${wa?` · <a href="https://wa.me/${wa.startsWith('54')?wa:'549'+wa.replace(/^0/,'')}" target="_blank" rel="noopener">WhatsApp</a>`:''}`:'Sin cargar');
 }
+const cInfo=id=>{const c=CONT[id],e=CEST[id]||{};return {dni:!!((c&&c.dni)||e.dni),tel:!!((c&&c.tel)||e.tel),email:!!((c&&c.email)||e.email)}};
+function faltan(p){const c=cInfo(p.id),f=[];if(p.name.trim().split(/\s+/).length<2)f.push('apellido');if(!c.dni)f.push('DNI');if(!c.tel)f.push('teléfono');if(!c.email)f.push('mail');if(!p.bday||!p.byear)f.push('fecha de nacimiento');return f}
+const incompletos=()=>S.players.map(p=>({p,f:faltan(p)})).filter(x=>x.f.length).sort((a,b)=>a.p.name.localeCompare(b.p.name,'es'));
 function renderNoDni(){const box=$('nodni');if(!box)return;try{CEST}catch(_){return}
   const known=isAdmin()&&Object.keys(CONT).length||Object.keys(CEST).length;if(!known){box.hidden=true;return}
-  const L=S.players.filter(p=>!hasDni(p.id)).sort((a,b)=>a.name.localeCompare(b.name,'es'));
+  const L=incompletos();
   box.hidden=!L.length;$('nodni-n').textContent=L.length?`${L.length} de ${S.players.length}`:'';
-  $('nodni-list').innerHTML=L.map(p=>`<button type="button" class="ndrow" data-id="${p.id}">${avatar(p,'')}<span>${esc(dn(p))}</span></button>`).join('');
+  $('nodni-list').innerHTML=L.map(({p,f})=>`<button type="button" class="ndrow" data-id="${p.id}">${avatar(p,'')}<span><b>${esc(dn(p))}</b><small>Falta: ${f.join(', ')}</small></span></button>`).join('');
 }
 $('nodni-list').addEventListener('click',e=>{const b=e.target.closest('.ndrow');if(b)openSheet(b.dataset.id)});
-$('nodni-copy').onclick=async()=>{const L=S.players.filter(p=>!hasDni(p.id)).sort((a,b)=>a.name.localeCompare(b.name,'es'));
-  const t=`Martona United · falta cargar el DNI (lo pide el club para jugar de visitante):\n${L.map(p=>'• '+p.name).join('\n')}\n\nSe carga en la app: tocá tu nombre en Plantel → Editar ficha → DNI.`;
+$('nodni-copy').onclick=async()=>{const L=incompletos();
+  const t=`Martona United · perfiles incompletos (${L.length}). Necesitamos nombre y apellido, DNI, teléfono, mail y fecha de nacimiento (para autorizarnos en los clubes):\n${L.map(({p,f})=>'• '+p.name+' — falta: '+f.join(', ')).join('\n')}\n\nSe carga en la app: Plantel → tocá tu nombre → Editar ficha.`;
   try{await navigator.clipboard.writeText(t);$('nodni-msg').textContent='Copiado ✓'}catch(_){$('nodni-msg').textContent='No se pudo copiar'}setTimeout(()=>$('nodni-msg').textContent='',2500)};
 function render(){hideTip();renderMe();renderNoDni();if(typeof renderDniBox==='function')renderDniBox();renderPartidos();renderQ();renderCamisetas();renderTally();renderTemas();if(typeof renderTeso==='function')renderTeso();if(!$('v-general').hidden&&typeof renderGeneral==='function')renderGeneral();if(typeof renderTorneo==='function'&&!$('v-torneo').hidden&&!(document.activeElement&&document.activeElement.closest&&document.activeElement.closest('#v-torneo')))renderTorneo();const C=counts();renderCancha(C);renderTabla(C);renderPlantel()}
 let t0='partidos';try{t0=sessionStorage.getItem(KEY+'-tab')||'partidos'}catch(e){}
