@@ -738,10 +738,10 @@ input:disabled{cursor:not-allowed}
       <div class="panel">
         <h2>Indumentaria</h2>
         <div class="kits">
-          <figure class="kit"><a href="kits/kit-titular.webp?v=2" target="_blank" rel="noopener"><img alt="Equipo titular de Martona United: camiseta blanca con franja verde y amarilla y short verde, de frente, de perfil y de espalda" src="kits/kit-titular.webp?v=2" loading="lazy" width="1600" height="667"></a><figcaption>Titular<span>Blanca · verde y amarillo</span></figcaption></figure>
-          <figure class="kit"><a href="kits/kit-suplente.webp" target="_blank" rel="noopener"><img alt="Equipo suplente de Martona United: camiseta verde petróleo con franja crema y amarilla y short crudo, de frente, de perfil y de espalda" src="kits/kit-suplente.webp" loading="lazy" width="1600" height="667"></a><figcaption>Suplente<span>Verde petróleo · short crudo</span></figcaption></figure>
-          <figure class="kit"><a href="kits/kit-arquero.webp" target="_blank" rel="noopener"><img alt="Conjunto de arquero de Martona United, violeta, de frente, de perfil y de espalda" src="kits/kit-arquero.webp" loading="lazy" width="1600" height="895"></a><figcaption>Arquero<span>Violeta</span></figcaption></figure>
-          <figure class="kit"><a href="kits/kit-cuerpo-tecnico.webp" target="_blank" rel="noopener"><img alt="Remera amarilla del cuerpo técnico de Martona United, de frente y de espalda con la leyenda Cuerpo Técnico" src="kits/kit-cuerpo-tecnico.webp" loading="lazy" width="1600" height="902"></a><figcaption>Cuerpo técnico<span>Remera amarilla</span></figcaption></figure>
+          <figure class="kit"><a href="kits/kit-titular.webp?v=2" data-img="kits/kit-titular.webp?v=2" aria-label="Ver en grande"><img alt="Equipo titular de Martona United: camiseta blanca con franja verde y amarilla y short verde, de frente, de perfil y de espalda" src="kits/kit-titular.webp?v=2" loading="lazy" width="1600" height="667"></a><figcaption>Titular<span>Blanca · verde y amarillo</span></figcaption></figure>
+          <figure class="kit"><a href="kits/kit-suplente.webp" data-img="kits/kit-suplente.webp" aria-label="Ver en grande"><img alt="Equipo suplente de Martona United: camiseta verde petróleo con franja crema y amarilla y short crudo, de frente, de perfil y de espalda" src="kits/kit-suplente.webp" loading="lazy" width="1600" height="667"></a><figcaption>Suplente<span>Verde petróleo · short crudo</span></figcaption></figure>
+          <figure class="kit"><a href="kits/kit-arquero.webp" data-img="kits/kit-arquero.webp" aria-label="Ver en grande"><img alt="Conjunto de arquero de Martona United, violeta, de frente, de perfil y de espalda" src="kits/kit-arquero.webp" loading="lazy" width="1600" height="895"></a><figcaption>Arquero<span>Violeta</span></figcaption></figure>
+          <figure class="kit"><a href="kits/kit-cuerpo-tecnico.webp" data-img="kits/kit-cuerpo-tecnico.webp" aria-label="Ver en grande"><img alt="Remera amarilla del cuerpo técnico de Martona United, de frente y de espalda con la leyenda Cuerpo Técnico" src="kits/kit-cuerpo-tecnico.webp" loading="lazy" width="1600" height="902"></a><figcaption>Cuerpo técnico<span>Remera amarilla</span></figcaption></figure>
         </div>
       </div>
     </div>
@@ -1818,7 +1818,7 @@ document.addEventListener('mouseover',e=>{const f=e.target.closest('.face');if(f
 document.addEventListener('focusin',e=>{const f=e.target.closest('.face');if(f)showTip(f);else hideTip()});
 document.addEventListener('scroll',hideTip,true);
 /* ---------- app instalable y versiones ---------- */
-const APP_VERSION='2.5.4';
+const APP_VERSION='2.5.5';
 document.getElementById('verchip').textContent='v'+APP_VERSION;
 (function(){
   const w=document.querySelector('.wrap');const v=document.createElement('p');v.className='appver';v.textContent='Martona United · versión '+APP_VERSION;w.appendChild(v);
@@ -1891,7 +1891,7 @@ $('m-photo').onchange=e=>{const f=e.target.files[0];if(!f)return;const rd=new Fi
   c.getContext('2d').drawImage(img,0,0,c.width,c.height);mPhoto=c.toDataURL('image/jpeg',.72);mPhotoPrev()};img.src=rd.result};rd.readAsDataURL(f)};
 $('m-photo-x').onclick=()=>{mPhoto='';$('m-photo').value='';mPhotoPrev()};
 // ver la foto en grande
-const lb=document.createElement('div');lb.className='lightbox';lb.hidden=true;lb.setAttribute('role','dialog');lb.setAttribute('aria-label','Foto del partido');
+const lb=document.createElement('div');lb.className='lightbox';lb.hidden=true;lb.setAttribute('role','dialog');lb.setAttribute('aria-label','Foto en grande');
 lb.innerHTML='<img alt=""><button type="button" class="qx lbx" aria-label="Cerrar foto">✕</button>';document.body.appendChild(lb);
 lb.addEventListener('click',()=>{lb.hidden=true});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-img]');if(!b)return;e.preventDefault();lb.querySelector('img').src=b.dataset.img;lb.querySelector('img').alt=b.querySelector('img')?.alt||'';lb.hidden=false});
