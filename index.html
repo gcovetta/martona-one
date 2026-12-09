@@ -1230,10 +1230,10 @@ function openSheet(id){
   // la camiseta de espaldas con el número y el nombre que eligió
   const nm=dt?(p.dorso||p.nick||p.name.split(' ')[0]).toUpperCase():(p.dorso||''),nu=dt?'':(p.num||p.num===0?String(p.num):''),fs=nm.length>9?Math.max(15,Math.round(26*9/nm.length)):26;
   // camiseta real de espaldas (foto del modelo) con el nombre y el número encima
-  const KIT={titular:{img:'kits/back-titular.webp',w:337,h:390,cx:170,ny:47,nfs:21,uy:152,ufs:104,ink:'#0f5a32'},
-    suplente:{img:'kits/back-suplente.webp',w:337,h:406,cx:170,ny:47,nfs:21,uy:152,ufs:104,ink:'#efe3c2'},
-    arquero:{img:'kits/back-arquero.webp',w:400,h:630,cx:200,ny:88,nfs:26,uy:236,ufs:140,ink:'#fbf8ff'},
-    dt:{img:'kits/back-cuerpo-tecnico.webp',w:560,h:655,cx:285,ny:250,nfs:40,uy:0,ufs:0,ink:'#0f4a2a'}};
+  const KIT={titular:{img:'kits/back-titular.webp',w:337,h:390,cx:170,ny:52,nfs:28,uy:156,ufs:100,ink:'#0f5a32'},
+    suplente:{img:'kits/back-suplente.webp',w:337,h:406,cx:170,ny:52,nfs:28,uy:156,ufs:100,ink:'#efe3c2'},
+    arquero:{img:'kits/back-arquero.webp',w:400,h:630,cx:200,ny:94,nfs:34,uy:240,ufs:136,ink:'#fbf8ff'},
+    dt:{img:'kits/back-cuerpo-tecnico.webp',w:560,h:655,cx:285,ny:258,nfs:48,uy:0,ufs:0,ink:'#0f4a2a'}};
   const shirtSvg=(nm,nu,k,big,lbl)=>{const K=KIT[k]||KIT.titular,lim=k==='dt'?14:9,f=nm.length>lim?Math.max(12,Math.round(K.nfs*lim/nm.length)):K.nfs;
     return `<svg viewBox="0 0 ${K.w} ${K.h}" class="${big?'big':''}" role="img" aria-label="${lbl}: ${esc(nm||'sin nombre')}${nu?' '+esc(nu):''}">
     <image href="${K.img}" width="${K.w}" height="${K.h}"/>
@@ -1719,7 +1719,7 @@ document.addEventListener('mouseover',e=>{const f=e.target.closest('.face');if(f
 document.addEventListener('focusin',e=>{const f=e.target.closest('.face');if(f)showTip(f);else hideTip()});
 document.addEventListener('scroll',hideTip,true);
 /* ---------- app instalable y versiones ---------- */
-const APP_VERSION='2.2.2';
+const APP_VERSION='2.2.3';
 document.getElementById('verchip').textContent='v'+APP_VERSION;
 (function(){
   const w=document.querySelector('.wrap');const v=document.createElement('p');v.className='appver';v.textContent='Martona United · versión '+APP_VERSION;w.appendChild(v);
