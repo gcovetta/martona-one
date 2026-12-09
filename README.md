@@ -26,3 +26,8 @@ Sin las claves de Supabase, la app funciona igual pero guarda solo en el navegad
   - Ficha del rival antes del partido: cómo juegan, figuras, cancha, resultado anterior.
   - Modo "día de partido": desde la mañana del partido, Inicio muestra hora, cancha, convocados, quién lleva la pelota, clima y un botón "llegué".
   - Penales: lista de pateadores con historial de convertidos y errados para decidir el orden.
+- **Para cuando estemos anotados en el torneo:**
+  - Próximo partido en Inicio: tarjeta con rival, escudo, día, hora, local o visitante y botón de Waze, sacada del fixture.
+  - Cuenta regresiva al debut y después a la próxima fecha.
+  - Tabla automática: cargar los resultados de cada fecha y que la tabla de posiciones se arme sola.
+  - Sancionados: cruzar la lista de sancionados de ADUES con el plantel y avisar si alguno está suspendido para la próxima fecha.
