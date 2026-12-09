@@ -532,6 +532,7 @@ input:disabled{cursor:not-allowed}
 .rvlogo.ph,.fxlogo.ph{display:grid;place-items:center;font:800 .8rem var(--display);color:var(--muted);background:var(--surface2)}
 .rvm .desc{color:var(--alt);font-weight:700}
 .gobtns{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}.gobtns .btn{margin-top:0}.btn.waze{background:#33ccff;color:#06263a;border-color:#33ccff}
+.wzhint{font-size:.72rem;color:var(--alt);max-width:9em;text-align:right}
 </style>
 
 <div class="wrap">
@@ -1820,7 +1821,7 @@ document.addEventListener('mouseover',e=>{const f=e.target.closest('.face');if(f
 document.addEventListener('focusin',e=>{const f=e.target.closest('.face');if(f)showTip(f);else hideTip()});
 document.addEventListener('scroll',hideTip,true);
 /* ---------- app instalable y versiones ---------- */
-const APP_VERSION='2.5.0';
+const APP_VERSION='2.5.1';
 document.getElementById('verchip').textContent='v'+APP_VERSION;
 (function(){
   const w=document.querySelector('.wrap');const v=document.createElement('p');v.className='appver';v.textContent='Martona United · versión '+APP_VERSION;w.appendChild(v);
@@ -2286,7 +2287,7 @@ function renderTorneo(){
   const rk=x=>x.prev?(x.prev.cat?-100+(+x.prev.pos):+x.prev.pos):99;const R=TN.rivales.slice().sort((a,b)=>rk(a)-rk(b)||a.nombre.localeCompare(b.nombre,'es'));$('rv-n').textContent=R.length?R.length+'':'';
   $('rv-list').innerHTML=R.map(x=>{const mu=mapsUrl(x),pj=TN.fixture.filter(f=>f.rival===x.id&&f.gf!==''&&f.gf!=null);
     return `<div class="rvrow">${rivLogo(x)}<div class="rvm"><b>${esc(x.nombre)}</b>${x.prev?`<small>${x.prev.cat?'<b class="desc">Bajó de '+esc(x.prev.cat)+'</b> · ':''}Clausura 2026: ${esc(x.prev.pos)}° · ${esc(x.prev.pts)} pts · ${esc(x.prev.g)}G ${esc(x.prev.e)}E ${esc(x.prev.p)}P · goles ${esc(x.prev.gf)}-${esc(x.prev.gc)}</small>`:''}<small>${x.predio?esc(x.predio):'Predio sin cargar'}${x.dir?' · '+esc(x.dir):''}</small>${pj.length?`<small>Contra ellos: ${pj.map(f=>esc(f.gf)+'-'+esc(f.gc)).join(', ')}</small>`:''}</div>
-      ${goBtns(x)}
+      ${goBtns(x)}${adm&&x.maps&&!coordsOf(x)?'<small class="wzhint">Para Waze faltan las coordenadas (✎)</small>':''}
       ${adm?`<div class="acts"><button type="button" class="ib" data-rved="${x.id}" aria-label="Editar ${esc(x.nombre)}" title="Editar">✎</button><button type="button" class="ib no" data-rvdel="${x.id}" aria-label="Borrar ${esc(x.nombre)}" title="Borrar">✕</button></div>`:''}</div>`}).join('')||'<p class="empty">Todavía no hay rivales cargados.</p>';
 }
 const tnId=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
