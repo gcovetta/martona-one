@@ -1408,7 +1408,7 @@ function openSheet(id){
       <div class="cn-top"><img src="${CREST}" alt="Escudo de Martona United"><div><b>Martona United</b><small>Más 40 · Senior B</small></div><img class="cn-adues" src="https://sport.adues.org.ar/_next/image?url=%2F7.png&amp;w=256&amp;q=75" alt="ADUES Sport" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'cn-adues t',textContent:'ADUES'}))"></div>
       <div class="cn-mid"><div class="cn-foto">${p.photo?`<img src="${p.photo}" alt="">`:`<span>${esc((nom[0]||'')+(ape[0]||'')).toUpperCase()}</span>`}</div>
         <div class="cn-who"><small>${p.ideal==='DT'?'Director técnico':'Jugador'}</small><b>${esc(nom)}<br>${esc(ape)}</b><span>${p.nick?'“'+esc(p.nick)+'”':''}${p.nick&&p.ideal&&p.ideal!=='DT'?' · ':''}${p.ideal&&p.ideal!=='DT'?esc(POS[p.ideal].n):''}</span>${p.ideal!=='DT'&&(p.num||p.num===0)?`<span class="cn-num"><b>${esc(p.num)}</b></span>`:''}</div><div class="cn-shirt" id="cn-shirt"></div></div>
-      <div class="cn-dni${id!==myId&&dni?' otro':''}"${id!==myId&&dni?' onclick="this.classList.toggle(\'ver\')" title="Tocá para ver"':''}><small>DNI${id!==myId&&dni?' · tocá para ver':''}</small>${dni?`<b>${esc(fmtDni(dni))}</b>`:`<em>${id===myId?'Cargá tu DNI en tu ficha (Editar ficha)':'DNI sin cargar'}</em>`}</div>
+      <div class="cn-dni${id!==myId&&dni?' otro':''}"${id!==myId&&dni?' onclick="this.classList.toggle(\'ver\')" title="Tocá para ver"':''}><small>DNI${id!==myId&&dni?' · tocá para ver':''}</small>${dni?`<b>${esc(fmtDni(dni))}</b>`:`<em>${hasDni(id)?(id===myId?'Cargado ✓ · para verlo en este celular, volvé a escribirlo en tu ficha':'Cargado ✓'):(id===myId?'Cargá tu DNI en tu ficha (Editar ficha)':'DNI sin cargar')}</em>`}</div>
       <div class="cn-data"><div><small>Condición</small><b>${p.ideal==='DT'?'Cuerpo técnico':p.guest?'Invitado':'Socio'}</b></div><div><small>UF</small><b>${p.uf?esc(p.uf):'—'}</b></div><div><small>Temporada</small><b>${temp}</b></div></div>
       <div class="cn-foot"><span><i></i>Carnet vigente</span><b id="cn-clock"></b></div></div>`;
     const tick=()=>{const c=$('cn-clock');if(!c)return;const d=new Date();const p2=n=>String(n).padStart(2,'0');c.textContent=d.toLocaleDateString('es-AR',{weekday:'short'}).replace('.','')+' '+d.getDate()+'/'+(d.getMonth()+1)+' · '+p2(d.getHours())+':'+p2(d.getMinutes())+':'+p2(d.getSeconds())};
@@ -1501,7 +1501,7 @@ $('form').onsubmit=e=>{
   if(editing){p=byId(editing);Object.assign(p,data)}
   else{p={id:'p'+Date.now().toString(36),...data};S.players.push(p)}
   if(dni&&p.id===myId){try{localStorage.setItem(KEY+'-mydni',dni)}catch(e){}}
-  pushPlayer(p);if(mail||tel||dni)saveContact(p.id,mail,tel,dni);resetForm();render();
+  const pp=pushPlayer(p);if(mail||tel||dni)saveContact(p.id,mail,tel,dni,pp);resetForm();render();
 };
 
 /* ---------- conteos ---------- */
@@ -1913,7 +1913,7 @@ document.addEventListener('mouseover',e=>{const f=e.target.closest('.face');if(f
 document.addEventListener('focusin',e=>{const f=e.target.closest('.face');if(f)showTip(f);else hideTip()});
 document.addEventListener('scroll',hideTip,true);
 /* ---------- app instalable y versiones ---------- */
-const APP_VERSION='2.7.3';
+const APP_VERSION='2.7.4';
 document.getElementById('verchip').textContent='v'+APP_VERSION;
 (function(){
   const w=document.querySelector('.wrap');const v=document.createElement('p');v.className='appver';v.textContent='Martona United · versión '+APP_VERSION;w.appendChild(v);
@@ -2455,24 +2455,30 @@ function renderAdmin(){
 }
 
 /* ---------- contactos (email y teléfono): se guardan aparte y solo los admin los pueden leer ---------- */
-let CONT={};
+let CONT={},CEST={};
+async function loadCEst(){if(!sb)return;const {data,error}=await sb.rpc('contactos_estado');if(error)return;CEST={};(data||[]).forEach(c=>CEST[c.jugador_id]={email:c.tiene_email,tel:c.tiene_tel,dni:c.tiene_dni});if(sheetId&&!$('sheet').hidden)openSheet(sheetId)}
+const hasDni=id=>!!((CONT[id]&&CONT[id].dni)||(CEST[id]&&CEST[id].dni));
 const apin=()=>{try{return localStorage.getItem(KEY+'-apin')||''}catch(e){return ''}};
 async function loadContacts(){
   if(!sb||!isAdmin()||!apin())return;
   const {data,error}=await sb.rpc('ver_contactos',{p_pin:apin()});
   if(error)return;CONT={};(data||[]).forEach(c=>CONT[c.jugador_id]={email:c.email||'',tel:c.telefono||'',dni:c.dni||''});if(typeof renderDniBox==='function')renderDniBox();
 }
-async function saveContact(id,email,tel,dni){
+async function saveContact(id,email,tel,dni,wait){
   if(isAdmin()){const o=CONT[id]||{};CONT[id]={email:email||o.email||'',tel:tel||o.tel||'',dni:dni||o.dni||''}}
   if(!sb)return;
+  if(wait)await wait;
   let {error}=await sb.rpc('guardar_contacto',{p_id:id,p_email:email||null,p_tel:tel||null,p_dni:dni||null});
   // si todavía no se corrió dni.sql, guarda al menos email y teléfono
   if(error&&dni){const r2=await sb.rpc('guardar_contacto',{p_id:id,p_email:email||null,p_tel:tel||null});if(!r2.error){setSync('off','El DNI no se guardó: falta correr supabase/dni.sql en Supabase.');return}error=r2.error}
-  if(error)setSync('off','No se pudo guardar el contacto: falta crear la tabla de contactos en Supabase.');
+  if(error){setSync('off','No se pudo guardar el contacto: '+error.message);alert('Ojo: no se pudo guardar el '+(dni?'DNI':'contacto')+'. Probá de nuevo con internet.\n('+error.message+')');return}
+  const o=CEST[id]||{};CEST[id]={email:o.email||!!email,tel:o.tel||!!tel,dni:o.dni||!!dni};
+  setSync('on',dni?'DNI guardado ✓':'Contacto guardado ✓');setTimeout(()=>setSync('on','Sincronizado con el equipo'),4000);
 }
 function fillContactFields(id){
   const c=isAdmin()?CONT[id]:null;$('f-mail').value=c?.email||'';$('f-tel').value=c?.tel||'';$('f-dni').value=c?.dni||'';
-  $('f-contact-note').textContent=isAdmin()?'':'Por privacidad no se muestra lo que ya está cargado. Si escribís algo nuevo, reemplaza lo anterior.';
+  const e=CEST[id]||{};$('f-dni').placeholder=!isAdmin()&&e.dni?'Ya cargado ✓ (oculto)':'Ej: 23456789';$('f-mail').placeholder=!isAdmin()&&e.email?'Ya cargado ✓ (oculto)':'';$('f-tel').placeholder=!isAdmin()&&e.tel?'Ya cargado ✓ (oculto)':'';
+  $('f-contact-note').textContent=isAdmin()?'':(e.dni||e.email||e.tel?'Lo que dice "Ya cargado ✓" está guardado; por privacidad no se muestra. Escribí algo solo si lo querés cambiar.':'Por privacidad, lo que cargues no se vuelve a mostrar acá. Si escribís algo nuevo, reemplaza lo anterior.');
 }
 function dniLista(){return S.players.slice().sort((a,b)=>(a.ideal==='DT')-(b.ideal==='DT')||a.name.localeCompare(b.name,'es')).map(p=>({p,d:(CONT[p.id]||{}).dni||''}))}
 function renderDniBox(){const box=$('dnibox');if(!box)return;box.hidden=!isAdmin();if(!isAdmin())return;
@@ -2488,5 +2494,5 @@ function contactRows(id,row){
 }
 function render(){hideTip();renderMe();if(typeof renderDniBox==='function')renderDniBox();renderPartidos();renderQ();renderCamisetas();renderTally();renderTemas();if(typeof renderTeso==='function')renderTeso();if(!$('v-general').hidden&&typeof renderGeneral==='function')renderGeneral();if(typeof renderTorneo==='function'&&!$('v-torneo').hidden&&!(document.activeElement&&document.activeElement.closest&&document.activeElement.closest('#v-torneo')))renderTorneo();const C=counts();renderCancha(C);renderTabla(C);renderPlantel()}
 let t0='partidos';try{t0=sessionStorage.getItem(KEY+'-tab')||'partidos'}catch(e){}
-prev();tReset();mReset();loadContacts();if(!['cancha','partidos','plantel','temas','camisetas','tesoreria','torneo','general','instalar'].includes(t0))t0='partidos';showTab(t0);pull();pullT2();pullM();pullTS();pullTN();listen();
+prev();tReset();mReset();loadContacts();if(!['cancha','partidos','plantel','temas','camisetas','tesoreria','torneo','general','instalar'].includes(t0))t0='partidos';showTab(t0);pull();pullT2();pullM();pullTS();pullTN();loadCEst();listen();
 </script>
