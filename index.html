@@ -1361,7 +1361,7 @@ function openSheet(id){
     tick();clearInterval(window._cnT);window._cnT=setInterval(tick,1000)}
   else $('sh-card').innerHTML='';
   const dt=p.ideal==='DT',chip=(t,c='')=>`<span class="shc ${c}">${t}</span>`;
-  $('sh-chips').innerHTML=(dt?chip('DT','gold'):p.ideal?chip(POS[p.ideal].n,'gold'):'')+(p.inj?chip('Lesionado · '+injTxt(p),'bad'):chip('Disponible','ok'))+(p.guest?chip('Invitado'):'')+(p.foot&&FOOT[p.foot]?chip(feet(p.foot,20)):'');
+  $('sh-chips').innerHTML=(p.inj?chip('Lesionado · '+injTxt(p),'bad'):'')+(p.guest?chip('Invitado'):'');$('sh-chips').hidden=!$('sh-chips').innerHTML;
   const sec=(t,h)=>`<section class="shsec"><h3>${t}</h3>${h}</section>`,kv=(k,v)=>`<div class="kv"><span>${k}</span><b>${v}</b></div>`;
   const kids=kidsOf(p);
   // la camiseta de espaldas con el número y el nombre que eligió
@@ -1859,7 +1859,7 @@ document.addEventListener('mouseover',e=>{const f=e.target.closest('.face');if(f
 document.addEventListener('focusin',e=>{const f=e.target.closest('.face');if(f)showTip(f);else hideTip()});
 document.addEventListener('scroll',hideTip,true);
 /* ---------- app instalable y versiones ---------- */
-const APP_VERSION='2.6.2';
+const APP_VERSION='2.6.3';
 document.getElementById('verchip').textContent='v'+APP_VERSION;
 (function(){
   const w=document.querySelector('.wrap');const v=document.createElement('p');v.className='appver';v.textContent='Martona United · versión '+APP_VERSION;w.appendChild(v);
