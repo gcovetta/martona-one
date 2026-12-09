@@ -1699,16 +1699,16 @@ function daysTo(b){const n=new Date(),t=new Date(n.getFullYear(),n.getMonth(),n.
 const CAKE='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 21h16M5 21v-7a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v7"/><path d="M5 16c1.5 1 3 1 4.5 0s3-1 4.5 0 3 1 5 0"/><path d="M12 12V8M12 5.5c.8-.6.8-1.7 0-2.5-.8.8-.8 1.9 0 2.5z"/></svg>';
 function renderBdNews(){
   const now=new Date(),mm=now.getMonth()+1;
-  $('bdnews-m').textContent=MESES[now.getMonth()][0].toUpperCase()+MESES[now.getMonth()].slice(1);
+  $('bdnews-m').textContent='Próximos 7 días';
   const all=S.players.filter(p=>p.bday).map(p=>({p,d:daysTo(p.bday)}));
   const hoy=all.filter(x=>x.d===0);
-  const mes=all.filter(x=>+x.p.bday.slice(0,2)===mm&&x.d!==0).sort((a,b)=>a.p.bday.localeCompare(b.p.bday));
-  const prox=all.filter(x=>x.d>0&&x.d<=7&&+x.p.bday.slice(0,2)!==mm).sort((a,b)=>a.d-b.d);
+  // solo el de hoy y los de los próximos 7 días
+  const prox=all.filter(x=>x.d>0&&x.d<=7).sort((a,b)=>a.d-b.d);
   let h='';
   if(hoy.length)h+=`<div class="bd-today">${CAKE}<span>Hoy es el cumple de ${hoy.map(x=>`<b>${esc(dn(x.p))}</b>`).join(' y ')}. ¡Feliz cumple!</span></div>`;
   const row=x=>{const past=x.d>300;return `<button type="button" class="bdrow${past?' past':''}" data-id="${x.p.id}">${avatar(x.p,'')}<span class="bdn">${esc(dn(x.p))}</span><span class="bdd">${+x.p.bday.slice(3)}/${+x.p.bday.slice(0,2)}${past?' · ya pasó':x.d===1?' · mañana':` · en ${x.d} días`}</span></button>`};
-  h+=[...mes,...prox].map(row).join('');
-  if(!h)h=`<p class="empty">${all.length?'Nadie cumple este mes.':'Todavía nadie cargó su cumpleaños. Se carga en la ficha de cada jugador.'}</p>`;
+  h+=prox.map(row).join('');
+  if(!h)h=`<p class="empty">${all.length?'Nadie cumple en los próximos 7 días.':'Todavía nadie cargó su cumpleaños. Se carga en la ficha de cada jugador.'}</p>`;
   $('bdnews-list').innerHTML=h;
   // lesionados: los que tienen semanas cargadas, primero los que vuelven antes
   const inj=S.players.filter(p=>p.inj).map(p=>({p,w:weeksLeft(p)})).sort((a,b)=>(a.w??99)-(b.w??99));
@@ -1823,7 +1823,7 @@ document.addEventListener('mouseover',e=>{const f=e.target.closest('.face');if(f
 document.addEventListener('focusin',e=>{const f=e.target.closest('.face');if(f)showTip(f);else hideTip()});
 document.addEventListener('scroll',hideTip,true);
 /* ---------- app instalable y versiones ---------- */
-const APP_VERSION='2.5.2';
+const APP_VERSION='2.5.3';
 document.getElementById('verchip').textContent='v'+APP_VERSION;
 (function(){
   const w=document.querySelector('.wrap');const v=document.createElement('p');v.className='appver';v.textContent='Martona United · versión '+APP_VERSION;w.appendChild(v);
