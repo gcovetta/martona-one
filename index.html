@@ -165,9 +165,9 @@ tr.grp td{background:var(--surface2);font:800 .95rem var(--display);text-transfo
 td.names .a{color:var(--muted)}
 .st{font:700 .72rem var(--display);text-transform:uppercase;letter-spacing:.05em;padding:2px 7px;border-radius:99px;white-space:nowrap}
 .st.ok{background:var(--ok);color:#06200d}.st.alt{background:var(--alt);color:#231a00}.st.bad{background:var(--bad);color:#fff}
-.tabs{display:flex!important;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.tabs{display:flex!important;flex-wrap:wrap;justify-content:center}
 .tabs::-webkit-scrollbar{display:none}
-.tabs button{flex:1 0 auto;font-size:.9rem;padding:10px 12px;letter-spacing:.03em;white-space:nowrap}
+.tabs button{flex:1 1 auto;font-size:.84rem;padding:8px 6px;letter-spacing:.02em;white-space:nowrap;min-height:40px}
 .kits{display:grid;grid-template-columns:1fr;gap:18px}
 .kit img{height:auto}
 .kit{margin:0;display:flex;flex-direction:column;gap:6px;min-width:0}
@@ -548,6 +548,7 @@ input:disabled{cursor:not-allowed}
     <button role="tab" id="tab-camisetas" aria-selected="false" data-tab="camisetas">Camisetas</button>
     <button role="tab" id="tab-tesoreria" aria-selected="false" data-tab="tesoreria">Tesorería</button>
     <button role="tab" id="tab-torneo" aria-selected="false" data-tab="torneo">Estadísticas</button>
+    <button role="tab" id="tab-general" aria-selected="false" data-tab="general">General</button>
     <button role="tab" id="tab-temas" aria-selected="false" data-tab="temas">Temas <span class="tcount" id="tcount"></span></button>
     <button role="tab" id="tab-instalar" aria-selected="false" data-tab="instalar">Instalar</button>
   </div>
@@ -1008,6 +1009,34 @@ input:disabled{cursor:not-allowed}
     </div>
   </section>
 
+  <section id="v-general" class="view" hidden>
+    <div style="display:flex;flex-direction:column;gap:16px">
+      <div class="panel" id="aut-panel">
+        <h2>Autorización de visitante</h2>
+        <p class="sub2" style="margin:0">Arma la lista del plantel con nombre, apellido y DNI para mandarle al barrio o club donde jugamos de visitante.</p>
+        <p class="mehint" id="aut-lock" hidden>Los DNI están protegidos: entrá con el PIN de admin desde Inicio para generar la autorización.</p>
+        <form id="aut-form" class="tsform">
+          <label for="aut-riv" class="full">Rival<select id="aut-riv"></select></label>
+          <label for="aut-dia">Fecha<input id="aut-dia" type="date"></label>
+          <label for="aut-hora">Hora<input id="aut-hora" type="time"></label>
+          <label class="chk full" for="aut-dt"><input id="aut-dt" type="checkbox" checked> Incluir al cuerpo técnico</label>
+          <div class="btns full"><button class="btn primary" type="submit">Generar autorización</button></div>
+        </form>
+        <div id="aut-out" hidden>
+          <p class="err" id="aut-warn" hidden></p>
+          <pre class="resumen" id="aut-txt"></pre>
+          <div class="btns"><button type="button" class="btn primary" id="aut-copy">Copiar</button><button type="button" class="btn" id="aut-share">Compartir</button><span class="sub2" id="aut-msg" aria-live="polite"></span></div>
+        </div>
+      </div>
+      <details class="panel fold" id="dnibox" hidden>
+        <summary><h2>Lista con DNI</h2><span class="fsum" id="dni-sum"></span></summary>
+        <p class="sub2" style="margin:0">Para autorizar al plantel en los partidos de visitante. Solo la ven los admin.</p>
+        <div class="btns"><button type="button" class="btn small primary" id="dni-copy">Copiar lista</button><span class="sub2" id="dni-msg" aria-live="polite"></span></div>
+        <div id="dni-list"></div>
+      </details>
+    </div>
+  </section>
+
   <section id="v-instalar" class="view" hidden>
     <div style="display:flex;flex-direction:column;gap:16px">
       <div class="panel">
@@ -1042,12 +1071,6 @@ input:disabled{cursor:not-allowed}
   <section id="v-plantel" class="view" hidden>
     <div style="display:flex;flex-direction:column;gap:16px">
       <p class="mehint" id="meHint" hidden><b>¿Cuál sos vos?</b> Buscá tu nombre en la lista de abajo, tocalo y elegí <b>"Soy yo"</b>. Desde ahí, "Mi perfil" arriba te lleva directo a tu ficha.</p>
-      <details class="panel fold" id="dnibox" hidden>
-        <summary><h2>Lista con DNI</h2><span class="fsum" id="dni-sum"></span></summary>
-        <p class="sub2" style="margin:0">Para autorizar al plantel en los partidos de visitante. Solo la ven los admin.</p>
-        <div class="btns"><button type="button" class="btn small primary" id="dni-copy">Copiar lista</button><span class="sub2" id="dni-msg" aria-live="polite"></span></div>
-        <div id="dni-list"></div>
-      </details>
       <form class="panel" id="form" autocomplete="off">
         <h2 id="formTitle">Sumar jugador nuevo</h2>
         <div class="editwarn" id="f-warn" hidden>Estás editando la ficha de <b id="f-who"></b>. Si no sos vos y querés anotarte, tocá <button type="button" class="linkbtn" id="f-new">Soy nuevo</button>.</div>
@@ -1244,7 +1267,7 @@ function stat(n,need){if(!need)return n?['alt','No se usa']:['ok','—'];return 
 document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
 function showTab(t){
   document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===t));
-  ['cancha','partidos','plantel','temas','camisetas','tesoreria','torneo','instalar'].forEach(v=>$('v-'+v).hidden=v!==t);
+  ['cancha','partidos','plantel','temas','camisetas','tesoreria','torneo','general','instalar'].forEach(v=>$('v-'+v).hidden=v!==t);
   if(typeof renderBday==='function')renderBday();
   const tb=document.querySelector(`.tabs [data-tab="${t}"]`);if(tb)tb.scrollIntoView({block:'nearest',inline:'nearest'});
   try{sessionStorage.setItem(KEY+'-tab',t)}catch(e){}
@@ -1797,7 +1820,7 @@ document.addEventListener('mouseover',e=>{const f=e.target.closest('.face');if(f
 document.addEventListener('focusin',e=>{const f=e.target.closest('.face');if(f)showTip(f);else hideTip()});
 document.addEventListener('scroll',hideTip,true);
 /* ---------- app instalable y versiones ---------- */
-const APP_VERSION='2.4.3';
+const APP_VERSION='2.5.0';
 document.getElementById('verchip').textContent='v'+APP_VERSION;
 (function(){
   const w=document.querySelector('.wrap');const v=document.createElement('p');v.className='appver';v.textContent='Martona United · versión '+APP_VERSION;w.appendChild(v);
@@ -2291,6 +2314,29 @@ $('v-torneo').addEventListener('click',e=>{const b=e.target.closest('button');if
   else if(d.rved){const x=rivById(d.rved);if(!x)return;rvEdit=x.id;$('rv-nom').value=x.nombre;$('rv-pre').value=x.predio||'';$('rv-dir').value=x.dir||'';$('rv-map').value=x.maps||'';$('rv-ll').value=x.ll||'';$('rv-save').textContent='Guardar cambios';$('rv-cancel').hidden=false;$('rv-sum').textContent='Editar rival';$('rv-adm').open=true;$('rv-adm').scrollIntoView({behavior:'smooth',block:'center'})}
   else if(d.rvdel){TN.rivales=TN.rivales.filter(y=>y.id!==d.rvdel);TN.fixture.forEach(f=>{if(f.rival===d.rvdel)f.rival=''});pushTN('rivales');pushTN('fixture');renderTorneo()}
   else if(d.tbdel){TN.tabla.splice(+d.tbdel,1);renderTorneo()}});
+
+/* ---------- general: autorización de visitante con nombre, apellido y DNI ---------- */
+function renderGeneral(){
+  const adm=isAdmin();$('aut-lock').hidden=adm;$('aut-form').hidden=!adm;if(!adm)$('aut-out').hidden=true;
+  const sel=$('aut-riv');if(document.activeElement===sel)return;const cur=sel.value;
+  const R=(typeof TN!=='undefined'?TN.rivales:[]).slice().sort((a,b)=>a.nombre.localeCompare(b.nombre,'es'));
+  sel.innerHTML='<option value="">Elegí el rival…</option>'+R.map(x=>`<option value="${x.id}">${esc(x.nombre)}</option>`).join('');
+  if(cur)sel.value=cur;else{const hoy=new Date().toISOString().slice(0,10),nx=(TN.fixture||[]).filter(f=>f.cond==='V'&&f.dia&&f.dia>=hoy).sort((a,b)=>a.dia.localeCompare(b.dia))[0];if(nx){sel.value=nx.rival||'';$('aut-dia').value=nx.dia;$('aut-hora').value=nx.hora||''}}
+}
+function autTexto(){const rv=rivById($('aut-riv').value),dia=$('aut-dia').value,hora=$('aut-hora').value,conDT=$('aut-dt').checked;
+  const fullN=p=>p.name.trim().replace(/\s+/g,' ').split(' ').map(w=>w?w[0].toUpperCase()+w.slice(1):w).join(' ');
+  const J=S.players.filter(p=>p.ideal!=='DT').sort((a,b)=>fullN(a).localeCompare(fullN(b),'es')),DT=S.players.filter(p=>p.ideal==='DT');
+  const dni=p=>(CONT[p.id]||{}).dni||'',fecha=dia?new Date(dia+'T12:00').toLocaleDateString('es-AR',{weekday:'long',day:'numeric',month:'long',year:'numeric'}):'';
+  const L=['AUTORIZACIÓN DE INGRESO · EQUIPO VISITANTE','','Equipo: Martona United (Senior B · Liga Intercountry ADUES)'];
+  if(rv)L.push(`Partido: vs ${rv.nombre}${rv.predio?' · '+rv.predio:''}`);
+  if(fecha)L.push(`Fecha: ${fecha}${hora?' · '+hora+' h':''}`);
+  L.push('',`JUGADORES (${J.length})`);J.forEach((p,i)=>L.push(`${i+1}. ${fullN(p)} · DNI ${dni(p)?fmtDni(dni(p)):'pendiente'}`));
+  if(conDT&&DT.length){L.push('','CUERPO TÉCNICO');DT.forEach(p=>L.push(`DT: ${fullN(p)} · DNI ${dni(p)?fmtDni(dni(p)):'pendiente'}`))}
+  const falt=[...J,...(conDT?DT:[])].filter(p=>!dni(p));return {txt:L.join('\n'),falt}}
+$('aut-form').onsubmit=e=>{e.preventDefault();const {txt,falt}=autTexto();$('aut-txt').textContent=txt;$('aut-out').hidden=false;
+  $('aut-warn').hidden=!falt.length;$('aut-warn').textContent=falt.length?`Falta el DNI de ${falt.length}: ${falt.map(p=>p.nick||p.name).join(', ')}. Cargalo en su ficha antes de mandarla.`:'';$('aut-msg').textContent='';$('aut-out').scrollIntoView({behavior:'smooth',block:'start'})};
+$('aut-copy').onclick=()=>{const t=$('aut-txt').textContent;(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>{$('aut-msg').textContent='Copiada: pegala en WhatsApp o en un mail.'},()=>{const sel=getSelection(),rg=document.createRange();rg.selectNodeContents($('aut-txt'));sel.removeAllRanges();sel.addRange(rg);$('aut-msg').textContent='Quedó seleccionada: copiala.'})};
+$('aut-share').onclick=()=>{const t=$('aut-txt').textContent;if(navigator.share)navigator.share({title:'Autorización Martona United',text:t}).catch(()=>{});else $('aut-copy').click()};
 /* ---------- modo admin: solo Garo carga y edita partidos ---------- */
 // Es un candado de la app, no una seguridad real: alcanza para que nadie cargue partidos por error.
 const ADMIN_HASH='83e8822b33be4a6c7cb88716a92d38fd481b79f991ca5d5f8e6fdf908c3c1a9e';
@@ -2347,7 +2393,7 @@ function contactRows(id,row){
   const wa=c.tel?c.tel.replace(/\D/g,''):'';
   return row('DNI',c.dni?`<span class="sel">${esc(fmtDni(c.dni))}</span>`:'Sin cargar')+row('Email',c.email?`<span class="sel">${esc(c.email)}</span>`:'Sin cargar')+row('Teléfono',c.tel?`<span class="sel">${esc(c.tel)}</span>${wa?` · <a href="https://wa.me/${wa.startsWith('54')?wa:'549'+wa.replace(/^0/,'')}" target="_blank" rel="noopener">WhatsApp</a>`:''}`:'Sin cargar');
 }
-function render(){hideTip();renderMe();if(typeof renderDniBox==='function')renderDniBox();renderPartidos();renderQ();renderCamisetas();renderTally();renderTemas();if(typeof renderTeso==='function')renderTeso();if(typeof renderTorneo==='function'&&!$('v-torneo').hidden&&!(document.activeElement&&document.activeElement.closest&&document.activeElement.closest('#v-torneo')))renderTorneo();const C=counts();renderCancha(C);renderTabla(C);renderPlantel()}
+function render(){hideTip();renderMe();if(typeof renderDniBox==='function')renderDniBox();renderPartidos();renderQ();renderCamisetas();renderTally();renderTemas();if(typeof renderTeso==='function')renderTeso();if(!$('v-general').hidden&&typeof renderGeneral==='function')renderGeneral();if(typeof renderTorneo==='function'&&!$('v-torneo').hidden&&!(document.activeElement&&document.activeElement.closest&&document.activeElement.closest('#v-torneo')))renderTorneo();const C=counts();renderCancha(C);renderTabla(C);renderPlantel()}
 let t0='partidos';try{t0=sessionStorage.getItem(KEY+'-tab')||'partidos'}catch(e){}
-prev();tReset();mReset();loadContacts();if(!['cancha','partidos','plantel','temas','camisetas','tesoreria','torneo','instalar'].includes(t0))t0='partidos';showTab(t0);pull();pullT2();pullM();pullTS();pullTN();listen();
+prev();tReset();mReset();loadContacts();if(!['cancha','partidos','plantel','temas','camisetas','tesoreria','torneo','general','instalar'].includes(t0))t0='partidos';showTab(t0);pull();pullT2();pullM();pullTS();pullTN();listen();
 </script>
