@@ -18,3 +18,9 @@ Sin las claves de Supabase, la app funciona igual pero guarda solo en el navegad
 ## Pendientes
 
 - **Tesorería · confirmación automática con Mercado Pago:** que la app lea las transferencias que entran a la cuenta del equipo y marque sola quién pagó (por nombre y monto). Necesita primero la cuenta de Mercado Pago del equipo; después se conecta con un servicio en Supabase.
+- **Ideas guardadas (dic 2026):**
+  - Historia del equipo: línea de tiempo con fundación, primer partido, cambios de nombre, camisetas y torneos.
+  - Vidriera de sponsors: cada logo lleva a su web o WhatsApp y la app cuenta los clics, para mostrarles el retorno.
+  - Racha del equipo: partidos seguidos sin perder, último gol, mayor goleada.
+  - Premios de fin de año votados: goleador, mejor compañero, revelación, el que nunca faltó.
+  - Ficha del rival antes del partido: cómo juegan, figuras, cancha, resultado anterior.
