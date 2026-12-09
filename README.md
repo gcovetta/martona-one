@@ -24,3 +24,5 @@ Sin las claves de Supabase, la app funciona igual pero guarda solo en el navegad
   - Racha del equipo: partidos seguidos sin perder, último gol, mayor goleada.
   - Premios de fin de año votados: goleador, mejor compañero, revelación, el que nunca faltó.
   - Ficha del rival antes del partido: cómo juegan, figuras, cancha, resultado anterior.
+  - Modo "día de partido": desde la mañana del partido, Inicio muestra hora, cancha, convocados, quién lleva la pelota, clima y un botón "llegué".
+  - Penales: lista de pateadores con historial de convertidos y errados para decidir el orden.
