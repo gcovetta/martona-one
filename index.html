@@ -1268,7 +1268,7 @@ function showTab(t){
   ['cancha','partidos','plantel','temas','camisetas','tesoreria','torneo','general','instalar'].forEach(v=>$('v-'+v).hidden=v!==t);
   if(typeof renderBday==='function')renderBday();
   // en Inicio no van el buscador ni los conteos del plantel
-  const ini=t==='partidos';$('tally').hidden=ini;$('qbox').hidden=ini;if(ini){$('qres').hidden=true}
+  const ini=t==='partidos',noQ=ini||t==='torneo';$('tally').hidden=ini;$('qbox').hidden=noQ;if(noQ){$('qres').hidden=true}
   const tb=document.querySelector(`.tabs [data-tab="${t}"]`);if(tb)tb.scrollIntoView({block:'nearest',inline:'nearest'});
   try{sessionStorage.setItem(KEY+'-tab',t)}catch(e){}
   render();
@@ -1799,7 +1799,7 @@ document.addEventListener('click',e=>{
 
 function renderQ(){
   $('q-x').hidden=!Q;
-  if(!Q||!$('v-partidos').hidden){$('qres').hidden=true;return}
+  if(!Q||!$('v-partidos').hidden||!$('v-torneo').hidden){$('qres').hidden=true;return}
   const hits=sorted().filter(qm);
   $('qres').hidden=false;
   $('qres').innerHTML=hits.length?`<span class="sub2">${hits.length} coincidencia${hits.length>1?'s':''}:</span>`+hits.map(p=>`<button type="button" class="qhit" data-id="${p.id}">${avatar(p,p.ideal?'ok':'')}<span>${esc(dn(p))}</span></button>`).join(''):'<span class="sub2">Nadie coincide con la búsqueda.</span>';
@@ -1818,7 +1818,7 @@ document.addEventListener('mouseover',e=>{const f=e.target.closest('.face');if(f
 document.addEventListener('focusin',e=>{const f=e.target.closest('.face');if(f)showTip(f);else hideTip()});
 document.addEventListener('scroll',hideTip,true);
 /* ---------- app instalable y versiones ---------- */
-const APP_VERSION='2.5.5';
+const APP_VERSION='2.5.6';
 document.getElementById('verchip').textContent='v'+APP_VERSION;
 (function(){
   const w=document.querySelector('.wrap');const v=document.createElement('p');v.className='appver';v.textContent='Martona United · versión '+APP_VERSION;w.appendChild(v);
