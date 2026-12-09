@@ -531,6 +531,7 @@ input:disabled{cursor:not-allowed}
 .rvlogo,.fxlogo{width:40px;height:40px;border-radius:50%;object-fit:cover;flex:none;background:#fff;border:1px solid var(--line)}.fxlogo{width:34px;height:34px}
 .rvlogo.ph,.fxlogo.ph{display:grid;place-items:center;font:800 .8rem var(--display);color:var(--muted);background:var(--surface2)}
 .rvm .desc{color:var(--alt);font-weight:700}
+.gobtns{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}.gobtns .btn{margin-top:0}.btn.waze{background:#33ccff;color:#06263a;border-color:#33ccff}
 </style>
 
 <div class="wrap">
@@ -996,7 +997,8 @@ input:disabled{cursor:not-allowed}
             <label for="rv-nom" class="full">Equipo<input id="rv-nom" maxlength="40" placeholder="Ej: Los Pinos Más 40"></label>
             <label for="rv-pre" class="full">Predio / cancha<input id="rv-pre" maxlength="60" placeholder="Ej: Club Los Pinos"></label>
             <label for="rv-dir" class="full">Dirección<input id="rv-dir" maxlength="120" placeholder="Ej: Av. San Martín 1234, Cañuelas"></label>
-            <label for="rv-map" class="full">Link de Google Maps (opcional)<input id="rv-map" type="url" maxlength="300" placeholder="https://maps.app.goo.gl/…"></label>
+            <label for="rv-map" class="full">Link de Google Maps (opcional)<input id="rv-map" type="url" maxlength="400" placeholder="https://maps.app.goo.gl/…"></label>
+            <label for="rv-ll" class="full">Coordenadas para Waze (opcional)<input id="rv-ll" maxlength="40" inputmode="decimal" placeholder="-34.8682, -58.4799"></label>
             <div class="btns full"><button class="btn primary" type="submit" id="rv-save">Agregar</button><button class="btn" type="button" id="rv-cancel" hidden>Cancelar</button></div>
             <p class="err full" id="rv-err" hidden></p>
           </form>
@@ -1795,7 +1797,7 @@ document.addEventListener('mouseover',e=>{const f=e.target.closest('.face');if(f
 document.addEventListener('focusin',e=>{const f=e.target.closest('.face');if(f)showTip(f);else hideTip()});
 document.addEventListener('scroll',hideTip,true);
 /* ---------- app instalable y versiones ---------- */
-const APP_VERSION='2.4.2';
+const APP_VERSION='2.4.3';
 document.getElementById('verchip').textContent='v'+APP_VERSION;
 (function(){
   const w=document.querySelector('.wrap');const v=document.createElement('p');v.className='appver';v.textContent='Martona United · versión '+APP_VERSION;w.appendChild(v);
@@ -2231,6 +2233,10 @@ async function pullTN(){if(!sb)return;const {data,error}=await sb.from('torneo')
 async function pushTN(k){tnSave();if(!sb)return;const {error}=await sb.from('torneo').upsert({id:k,data:TN[k]});if(error){tnErr='No se pudo guardar en línea: '+error.message;renderTorneo()}}
 const rivById=id=>TN.rivales.find(x=>x.id===id);
 const rivLogo=(rv,cls='rvlogo')=>rv&&rv.logo?`<img class="${cls}" src="${esc(rv.logo)}" alt="" loading="lazy">`:`<span class="${cls} ph" aria-hidden="true">${esc(((rv&&rv.nombre)||'?').split(/\s+/).map(w=>w[0]).join('').slice(0,2).toUpperCase())}</span>`;
+// Waze: con coordenadas va directo al punto; si no, busca la dirección
+const coordsOf=r=>{if(!r)return null;if(r.ll&&/^-?\d+(\.\d+)?,-?\d+(\.\d+)?$/.test(r.ll))return r.ll;const m=(r.maps||'').match(/!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)/)||(r.maps||'').match(/@(-?\d+\.\d+),(-?\d+\.\d+)/);return m?m[1]+','+m[2]:null};
+const wazeUrl=r=>{const ll=coordsOf(r);return ll?'https://waze.com/ul?ll='+ll+'&navigate=yes':r&&r.dir?'https://waze.com/ul?q='+encodeURIComponent(r.dir)+'&navigate=yes':''};
+const goBtns=r=>{const w=wazeUrl(r),m=mapsUrl(r);return w||m?`<span class="gobtns">${w?`<a class="btn small maps waze" href="${esc(w)}" target="_blank" rel="noopener">Ir con Waze</a>`:''}${m?`<a class="btn small maps" href="${esc(m)}" target="_blank" rel="noopener">${w?'Maps':'📍 Cómo llegar'}</a>`:''}</span>`:''};
 const mapsUrl=r=>r&&(r.maps||(r.dir?'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(r.dir):''));
 let fxEdit=null,rvEdit=null,tbEditing=false;
 function renderTorneo(){
@@ -2242,7 +2248,7 @@ function renderTorneo(){
   $('fx-list').innerHTML=(tnErr?`<p class="err">${esc(tnErr)}</p>`:'')+(F.map(x=>{const rv=rivById(x.rival),jug=x.gf!==''&&x.gf!=null,res=jug?(+x.gf>+x.gc?'G':+x.gf<+x.gc?'P':'E'):'',mu=mapsUrl(rv);
     return `<div class="fxrow${x===prox?' prox':''}"><div class="fxn">${x.num?'F'+esc(x.num):'—'}</div>${rivLogo(rv,'fxlogo')}<div class="fxm"><b>${x.cond==='V'?'<span class="fxv">Visitante</span>':'<span class="fxl">Local</span>'} vs ${esc(rv?rv.nombre:'Rival a confirmar')}</b>
       <small>${x.dia?fdate(x.dia):'Día a confirmar'}${x.hora?' · '+esc(x.hora):''}${x.cond==='V'&&rv&&rv.predio?' · '+esc(rv.predio):''}${x===prox?' · <b class="gold">Próxima</b>':''}</small>
-      ${x.cond==='V'&&mu?`<a class="btn small maps" href="${esc(mu)}" target="_blank" rel="noopener">📍 Cómo llegar</a>`:''}</div>
+      ${x.cond==='V'?goBtns(rv):''}</div>
       ${jug?`<div class="fxres ${res}"><b>${esc(x.gf)} - ${esc(x.gc)}</b><small>${res==='G'?'Ganado':res==='P'?'Perdido':'Empate'}</small></div>`:''}
       ${adm?`<div class="acts"><button type="button" class="ib" data-fxed="${x.id}" aria-label="Editar fecha ${esc(x.num||'')}" title="Editar">✎</button><button type="button" class="ib no" data-fxdel="${x.id}" aria-label="Borrar fecha ${esc(x.num||'')}" title="Borrar">✕</button></div>`:''}</div>`}).join('')||'<p class="empty">Todavía no hay fixture cargado.</p>');
   const rs=$('fx-riv'),rsv=rs.value;rs.innerHTML='<option value="">Rival a confirmar</option>'+TN.rivales.slice().sort((a,b)=>a.nombre.localeCompare(b.nombre,'es')).map(x=>`<option value="${x.id}">${esc(x.nombre)}</option>`).join('');rs.value=rsv;
@@ -2257,7 +2263,7 @@ function renderTorneo(){
   const rk=x=>x.prev?(x.prev.cat?-100+(+x.prev.pos):+x.prev.pos):99;const R=TN.rivales.slice().sort((a,b)=>rk(a)-rk(b)||a.nombre.localeCompare(b.nombre,'es'));$('rv-n').textContent=R.length?R.length+'':'';
   $('rv-list').innerHTML=R.map(x=>{const mu=mapsUrl(x),pj=TN.fixture.filter(f=>f.rival===x.id&&f.gf!==''&&f.gf!=null);
     return `<div class="rvrow">${rivLogo(x)}<div class="rvm"><b>${esc(x.nombre)}</b>${x.prev?`<small>${x.prev.cat?'<b class="desc">Bajó de '+esc(x.prev.cat)+'</b> · ':''}Clausura 2026: ${esc(x.prev.pos)}° · ${esc(x.prev.pts)} pts · ${esc(x.prev.g)}G ${esc(x.prev.e)}E ${esc(x.prev.p)}P · goles ${esc(x.prev.gf)}-${esc(x.prev.gc)}</small>`:''}<small>${x.predio?esc(x.predio):'Predio sin cargar'}${x.dir?' · '+esc(x.dir):''}</small>${pj.length?`<small>Contra ellos: ${pj.map(f=>esc(f.gf)+'-'+esc(f.gc)).join(', ')}</small>`:''}</div>
-      ${mu?`<a class="btn small maps" href="${esc(mu)}" target="_blank" rel="noopener">📍 Cómo llegar</a>`:''}
+      ${goBtns(x)}
       ${adm?`<div class="acts"><button type="button" class="ib" data-rved="${x.id}" aria-label="Editar ${esc(x.nombre)}" title="Editar">✎</button><button type="button" class="ib no" data-rvdel="${x.id}" aria-label="Borrar ${esc(x.nombre)}" title="Borrar">✕</button></div>`:''}</div>`}).join('')||'<p class="empty">Todavía no hay rivales cargados.</p>';
 }
 const tnId=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
@@ -2267,7 +2273,8 @@ $('fx-form').onsubmit=e=>{e.preventDefault();const v={num:$('fx-num').value,cond
   if((v.gf==='')!==(v.gc==='')){$('fx-err').hidden=false;$('fx-err').textContent='Completá los dos resultados o dejá los dos vacíos.';return}
   if(fxEdit){Object.assign(TN.fixture.find(x=>x.id===fxEdit)||{},v)}else TN.fixture.push({id:tnId('f'),...v});pushTN('fixture');fxReset();renderTorneo()};
 $('fx-cancel').onclick=()=>{fxReset();renderTorneo()};
-$('rv-form').onsubmit=e=>{e.preventDefault();const v={nombre:$('rv-nom').value.trim(),predio:$('rv-pre').value.trim(),dir:$('rv-dir').value.trim(),maps:$('rv-map').value.trim()};
+$('rv-form').onsubmit=e=>{e.preventDefault();const v={nombre:$('rv-nom').value.trim(),predio:$('rv-pre').value.trim(),dir:$('rv-dir').value.trim(),maps:$('rv-map').value.trim(),ll:$('rv-ll').value.replace(/\s+/g,'')};
+  if(v.ll&&!/^-?\d+(\.\d+)?,-?\d+(\.\d+)?$/.test(v.ll)){$('rv-err').hidden=false;$('rv-err').textContent='Las coordenadas van así: -34.8682, -58.4799';return}
   if(!v.nombre){$('rv-err').hidden=false;$('rv-err').textContent='Poné el nombre del equipo.';return}
   if(v.maps&&!/^https:\/\//.test(v.maps)){$('rv-err').hidden=false;$('rv-err').textContent='El link de Maps tiene que empezar con https://';return}
   if(rvEdit){Object.assign(TN.rivales.find(x=>x.id===rvEdit)||{},v)}else TN.rivales.push({id:tnId('r'),...v});pushTN('rivales');rvReset();renderTorneo()};
@@ -2281,7 +2288,7 @@ $('v-torneo').addEventListener('input',e=>{const t=e.target;if(t.classList.conta
 $('v-torneo').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
   if(d.fxed){const x=TN.fixture.find(y=>y.id===d.fxed);if(!x)return;fxEdit=x.id;$('fx-num').value=x.num||'';$('fx-cond').value=x.cond||'L';$('fx-dia').value=x.dia||'';$('fx-hora').value=x.hora||'';$('fx-riv').value=x.rival||'';$('fx-gf').value=x.gf??'';$('fx-gc').value=x.gc??'';$('fx-save').textContent='Guardar cambios';$('fx-cancel').hidden=false;$('fx-sum').textContent='Editar fecha';$('fx-adm').open=true;$('fx-adm').scrollIntoView({behavior:'smooth',block:'center'})}
   else if(d.fxdel){TN.fixture=TN.fixture.filter(y=>y.id!==d.fxdel);pushTN('fixture');renderTorneo()}
-  else if(d.rved){const x=rivById(d.rved);if(!x)return;rvEdit=x.id;$('rv-nom').value=x.nombre;$('rv-pre').value=x.predio||'';$('rv-dir').value=x.dir||'';$('rv-map').value=x.maps||'';$('rv-save').textContent='Guardar cambios';$('rv-cancel').hidden=false;$('rv-sum').textContent='Editar rival';$('rv-adm').open=true;$('rv-adm').scrollIntoView({behavior:'smooth',block:'center'})}
+  else if(d.rved){const x=rivById(d.rved);if(!x)return;rvEdit=x.id;$('rv-nom').value=x.nombre;$('rv-pre').value=x.predio||'';$('rv-dir').value=x.dir||'';$('rv-map').value=x.maps||'';$('rv-ll').value=x.ll||'';$('rv-save').textContent='Guardar cambios';$('rv-cancel').hidden=false;$('rv-sum').textContent='Editar rival';$('rv-adm').open=true;$('rv-adm').scrollIntoView({behavior:'smooth',block:'center'})}
   else if(d.rvdel){TN.rivales=TN.rivales.filter(y=>y.id!==d.rvdel);TN.fixture.forEach(f=>{if(f.rival===d.rvdel)f.rival=''});pushTN('rivales');pushTN('fixture');renderTorneo()}
   else if(d.tbdel){TN.tabla.splice(+d.tbdel,1);renderTorneo()}});
 /* ---------- modo admin: solo Garo carga y edita partidos ---------- */
