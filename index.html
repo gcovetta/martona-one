@@ -571,8 +571,8 @@ input:disabled{cursor:not-allowed}
 #splash .sp-crest{width:128px;height:128px;border-radius:50%;box-shadow:0 0 0 3px #f2c230,0 10px 30px rgba(0,0,0,.45)}
 #splash .sp-t{font:800 italic 2rem/1 var(--display);text-transform:uppercase;letter-spacing:.02em;color:#fdf6e3;animation-delay:.12s}
 #splash .sp-s{font:700 .85rem var(--display);letter-spacing:.2em;text-transform:uppercase;color:#f2c230;animation-delay:.2s}
-#splash .sp-shirt{position:relative;width:130px;margin-top:6px;animation-delay:.3s;filter:drop-shadow(0 6px 10px rgba(0,0,0,.4))}
-#splash .sp-shirt svg{width:100%;height:auto;display:block}
+#splash .sp-shirt{display:flex;align-items:flex-end;justify-content:center;gap:6px;margin-top:6px;animation-delay:.3s;filter:drop-shadow(0 6px 10px rgba(0,0,0,.4))}
+#splash .sp-shirt svg{display:block}#splash .sp-shirt svg.me{height:150px;width:auto}#splash .sp-shirt svg.kid{height:88px;width:auto}
 #splash .sp-bar{width:min(220px,60vw);height:4px;border-radius:4px;background:#1c5a37;overflow:hidden;margin-top:10px;animation-delay:.38s}
 #splash .sp-bar i{display:block;height:100%;width:8%;background:#f2c230;border-radius:4px;animation:spLd 1.4s .4s ease-out forwards}
 #splash .sp-hi{font:600 .95rem var(--body);color:#bcd3c2;min-height:1.2em;text-align:center;max-width:280px;animation-delay:.45s}
@@ -598,8 +598,13 @@ else if(!(p.ideal==='DT')&&!(p.num!=null&&p.num!==''))document.getElementById('s
 if(p){var e=function(t){return String(t).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
 var hi=p.nick||String(p.name||'').split(' ')[0];if(hi)document.getElementById('sp-hi').textContent='Hola, '+hi;
 var dt=p.ideal==='DT',k=dt?'cuerpo-tecnico':(p.ideal==='ARQ'?'arquero':'titular'),num=p.num!=null&&p.num!==''?String(p.num):'',nm=p.dorso||'';
-if(dt||num){var sh=document.getElementById('sp-shirt');sh.className='sp-shirt k-'+k;var KK={titular:[337,390,170,63,28,156,100,'#0f5a32'],arquero:[400,630,200,110,34,240,136,'#fbf8ff'],'cuerpo-tecnico':[560,655,285,0,0,0,0,'']}[k],f=nm.length>9?Math.max(12,Math.round(KK[4]*9/nm.length)):KK[4],F='font-family="Barlow Condensed,Arial Narrow,sans-serif" font-weight="800" text-anchor="middle" fill="'+KK[7]+'"';
-sh.innerHTML='<svg viewBox="0 0 '+KK[0]+' '+KK[1]+'"><image href="kits/nobg/back-'+k+'.webp" width="'+KK[0]+'" height="'+KK[1]+'"/>'+(dt?'':'<text x="'+KK[2]+'" y="'+KK[3]+'" font-size="'+f+'" letter-spacing="1.2" '+F+'>'+e(nm)+'</text><text x="'+KK[2]+'" y="'+KK[5]+'" font-size="'+(num.length>1?KK[6]*.92:KK[6])+'" letter-spacing="-2" '+F+'>'+e(num)+'</text>')+'</svg>';sh.hidden=false}}}catch(e){}
+var KT={titular:[337,390,170,63,28,156,100,'#0f5a32'],suplente:[337,406,170,63,28,156,100,'#efe3c2'],arquero:[400,630,200,110,34,240,136,'#fbf8ff'],'cuerpo-tecnico':[560,655,285,0,0,0,0,'']},
+svg=function(k,nm,num,cls){var KK=KT[k]||KT.titular;k=KT[k]?k:'titular';nm=String(nm||'');num=String(num==null?'':num);var f=nm.length>9?Math.max(12,Math.round(KK[4]*9/nm.length)):KK[4],F='font-family="Barlow Condensed,Arial Narrow,sans-serif" font-weight="800" text-anchor="middle" fill="'+KK[7]+'"';
+return '<svg class="'+cls+'" viewBox="0 0 '+KK[0]+' '+KK[1]+'"><image href="kits/nobg/back-'+k+'.webp" width="'+KK[0]+'" height="'+KK[1]+'"/>'+(k==='cuerpo-tecnico'?'':'<text x="'+KK[2]+'" y="'+KK[3]+'" font-size="'+f+'" letter-spacing="1.2" '+F+'>'+e(nm)+'</text><text x="'+KK[2]+'" y="'+KK[5]+'" font-size="'+(num.length>1?KK[6]*.92:KK[6])+'" letter-spacing="-2" '+F+'>'+e(num||'?')+'</text>')+'</svg>'},
+kids=Array.isArray(p.hijos)?p.hijos:p.hijo?[{modelo:p.hijoModelo,num:p.hijoNum,dorso:p.hijoDorso}]:[],html='';
+if(dt||num)html+=svg(k,nm,num,'me');
+kids.slice(0,3).forEach(function(c){html+=svg(c.modelo||'titular',c.dorso,c.num,'kid')});
+if(html){var sh=document.getElementById('sp-shirt');sh.innerHTML=html;sh.hidden=false}}}catch(e){}
 var t0=Date.now(),done=function(){var w=Math.max(0,1500-(Date.now()-t0));setTimeout(function(){S.classList.add('out');setTimeout(function(){S.remove()},450)},w)};
 if(document.readyState==='complete')done();else addEventListener('load',done);setTimeout(function(){if(S.isConnected){S.classList.add('out');setTimeout(function(){S.remove()},450)}},3500)})();
 </script>
@@ -1908,7 +1913,7 @@ document.addEventListener('mouseover',e=>{const f=e.target.closest('.face');if(f
 document.addEventListener('focusin',e=>{const f=e.target.closest('.face');if(f)showTip(f);else hideTip()});
 document.addEventListener('scroll',hideTip,true);
 /* ---------- app instalable y versiones ---------- */
-const APP_VERSION='2.7.2';
+const APP_VERSION='2.7.3';
 document.getElementById('verchip').textContent='v'+APP_VERSION;
 (function(){
   const w=document.querySelector('.wrap');const v=document.createElement('p');v.className='appver';v.textContent='Martona United · versión '+APP_VERSION;w.appendChild(v);
