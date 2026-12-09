@@ -527,6 +527,9 @@ input:disabled{cursor:not-allowed}
 .postbl td{padding:6px 4px;border-bottom:1px solid var(--line);text-align:center}.postbl td.eq{text-align:left;font-weight:600;white-space:nowrap}.postbl th:nth-child(2){text-align:left}
 .postbl td.pts{font:800 1rem var(--display);color:var(--gold)}.postbl tr.us td{background:rgba(242,195,24,.1);font-weight:700}
 .tbin{width:3.2em;padding:6px 4px;text-align:center}.tbin.w{width:9em;text-align:left}
+.catcard{flex-direction:row;align-items:center;justify-content:space-between;gap:12px}.catcard>div{display:flex;flex-direction:column}.catcard b{font:800 1.6rem/1.1 var(--display);color:var(--gold)}.catcard small{color:var(--muted);font-size:.82rem}.catcard .btn{text-decoration:none}
+.rvlogo,.fxlogo{width:40px;height:40px;border-radius:50%;object-fit:cover;flex:none;background:#fff;border:1px solid var(--line)}.fxlogo{width:34px;height:34px}
+.rvlogo.ph,.fxlogo.ph{display:grid;place-items:center;font:800 .8rem var(--display);color:var(--muted);background:var(--surface2)}
 </style>
 
 <div class="wrap">
@@ -955,6 +958,10 @@ input:disabled{cursor:not-allowed}
   <!-- INSTALAR APP -->
   <section id="v-torneo" class="view" hidden>
     <div style="display:flex;flex-direction:column;gap:16px">
+      <div class="panel catcard">
+        <div><span class="lbl3">Categoría</span><b>Senior B</b><small>Liga Intercountry · ADUES</small></div>
+        <a class="btn small" href="https://sport.adues.org.ar/torneos/2e255c24-2462-48d0-9057-72d0f8a3a655" target="_blank" rel="noopener">Ver en ADUES ↗</a>
+      </div>
       <div class="panel">
         <div class="toolbar"><h2>Fixture</h2><span class="sub2" id="fx-n"></span></div>
         <div id="fx-list"></div>
@@ -1787,7 +1794,7 @@ document.addEventListener('mouseover',e=>{const f=e.target.closest('.face');if(f
 document.addEventListener('focusin',e=>{const f=e.target.closest('.face');if(f)showTip(f);else hideTip()});
 document.addEventListener('scroll',hideTip,true);
 /* ---------- app instalable y versiones ---------- */
-const APP_VERSION='2.4.0';
+const APP_VERSION='2.4.1';
 document.getElementById('verchip').textContent='v'+APP_VERSION;
 (function(){
   const w=document.querySelector('.wrap');const v=document.createElement('p');v.className='appver';v.textContent='Martona United · versión '+APP_VERSION;w.appendChild(v);
@@ -2222,6 +2229,7 @@ async function pullTN(){if(!sb)return;const {data,error}=await sb.from('torneo')
   tnErr='';(data||[]).forEach(r=>{if(['fixture','tabla','rivales'].includes(r.id)&&Array.isArray(r.data))TN[r.id]=r.data});tnSave();renderTorneo()}
 async function pushTN(k){tnSave();if(!sb)return;const {error}=await sb.from('torneo').upsert({id:k,data:TN[k]});if(error){tnErr='No se pudo guardar en línea: '+error.message;renderTorneo()}}
 const rivById=id=>TN.rivales.find(x=>x.id===id);
+const rivLogo=(rv,cls='rvlogo')=>rv&&rv.logo?`<img class="${cls}" src="${esc(rv.logo)}" alt="" loading="lazy">`:`<span class="${cls} ph" aria-hidden="true">${esc(((rv&&rv.nombre)||'?').split(/\s+/).map(w=>w[0]).join('').slice(0,2).toUpperCase())}</span>`;
 const mapsUrl=r=>r&&(r.maps||(r.dir?'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(r.dir):''));
 let fxEdit=null,rvEdit=null,tbEditing=false;
 function renderTorneo(){
@@ -2231,7 +2239,7 @@ function renderTorneo(){
   const hoy=new Date().toISOString().slice(0,10),prox=F.find(x=>x.dia&&x.dia>=hoy&&(x.gf===''||x.gf==null));
   $('fx-n').textContent=F.length?`${F.filter(x=>x.gf!==''&&x.gf!=null).length} de ${F.length} jugadas`:'';
   $('fx-list').innerHTML=(tnErr?`<p class="err">${esc(tnErr)}</p>`:'')+(F.map(x=>{const rv=rivById(x.rival),jug=x.gf!==''&&x.gf!=null,res=jug?(+x.gf>+x.gc?'G':+x.gf<+x.gc?'P':'E'):'',mu=mapsUrl(rv);
-    return `<div class="fxrow${x===prox?' prox':''}"><div class="fxn">${x.num?'F'+esc(x.num):'—'}</div><div class="fxm"><b>${x.cond==='V'?'<span class="fxv">Visitante</span>':'<span class="fxl">Local</span>'} vs ${esc(rv?rv.nombre:'Rival a confirmar')}</b>
+    return `<div class="fxrow${x===prox?' prox':''}"><div class="fxn">${x.num?'F'+esc(x.num):'—'}</div>${rivLogo(rv,'fxlogo')}<div class="fxm"><b>${x.cond==='V'?'<span class="fxv">Visitante</span>':'<span class="fxl">Local</span>'} vs ${esc(rv?rv.nombre:'Rival a confirmar')}</b>
       <small>${x.dia?fdate(x.dia):'Día a confirmar'}${x.hora?' · '+esc(x.hora):''}${x.cond==='V'&&rv&&rv.predio?' · '+esc(rv.predio):''}${x===prox?' · <b class="gold">Próxima</b>':''}</small>
       ${x.cond==='V'&&mu?`<a class="btn small maps" href="${esc(mu)}" target="_blank" rel="noopener">📍 Cómo llegar</a>`:''}</div>
       ${jug?`<div class="fxres ${res}"><b>${esc(x.gf)} - ${esc(x.gc)}</b><small>${res==='G'?'Ganado':res==='P'?'Perdido':'Empate'}</small></div>`:''}
@@ -2245,9 +2253,9 @@ function renderTorneo(){
   $('tb-note').textContent=T.length||tbEditing?'Puntos: 3 por partido ganado y 1 por empate. Se ordena por puntos, diferencia de gol y goles a favor.':'La tabla se carga cuando arranque el torneo de ADUES.';
   $('tb-btns').hidden=!tbEditing;
   // rivales
-  const R=TN.rivales.slice().sort((a,b)=>a.nombre.localeCompare(b.nombre,'es'));$('rv-n').textContent=R.length?R.length+'':'';
+  const R=TN.rivales.slice().sort((a,b)=>((a.prev&&+a.prev.pos)||99)-((b.prev&&+b.prev.pos)||99)||a.nombre.localeCompare(b.nombre,'es'));$('rv-n').textContent=R.length?R.length+'':'';
   $('rv-list').innerHTML=R.map(x=>{const mu=mapsUrl(x),pj=TN.fixture.filter(f=>f.rival===x.id&&f.gf!==''&&f.gf!=null);
-    return `<div class="rvrow"><div class="rvm"><b>${esc(x.nombre)}</b><small>${x.predio?esc(x.predio):'Predio sin cargar'}${x.dir?' · '+esc(x.dir):''}</small>${pj.length?`<small>Contra ellos: ${pj.map(f=>esc(f.gf)+'-'+esc(f.gc)).join(', ')}</small>`:''}</div>
+    return `<div class="rvrow">${rivLogo(x)}<div class="rvm"><b>${esc(x.nombre)}</b>${x.prev?`<small>Clausura 2026: ${esc(x.prev.pos)}° · ${esc(x.prev.pts)} pts · ${esc(x.prev.g)}G ${esc(x.prev.e)}E ${esc(x.prev.p)}P · goles ${esc(x.prev.gf)}-${esc(x.prev.gc)}</small>`:''}<small>${x.predio?esc(x.predio):'Predio sin cargar'}${x.dir?' · '+esc(x.dir):''}</small>${pj.length?`<small>Contra ellos: ${pj.map(f=>esc(f.gf)+'-'+esc(f.gc)).join(', ')}</small>`:''}</div>
       ${mu?`<a class="btn small maps" href="${esc(mu)}" target="_blank" rel="noopener">📍 Cómo llegar</a>`:''}
       ${adm?`<div class="acts"><button type="button" class="ib" data-rved="${x.id}" aria-label="Editar ${esc(x.nombre)}" title="Editar">✎</button><button type="button" class="ib no" data-rvdel="${x.id}" aria-label="Borrar ${esc(x.nombre)}" title="Borrar">✕</button></div>`:''}</div>`}).join('')||'<p class="empty">Todavía no hay rivales cargados.</p>';
 }
