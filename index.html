@@ -534,6 +534,7 @@ input:disabled{cursor:not-allowed}
 .gobtns{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}.gobtns .btn{margin-top:0}.btn.waze{background:#33ccff;color:#06263a;border-color:#33ccff}
 .wzhint{font-size:.72rem;color:var(--alt);max-width:9em;text-align:right}
 .pform{display:flex;flex-direction:column;gap:12px}
+.tinj{display:inline-flex;align-items:center;gap:6px}.rcross{position:relative;display:inline-block;width:16px;height:16px;border-radius:4px;background:#e1251b}.rcross::before,.rcross::after{content:'';position:absolute;background:#fff;left:50%;top:50%;transform:translate(-50%,-50%)}.rcross::before{width:10px;height:3px}.rcross::after{width:3px;height:10px}
 </style>
 
 <div class="wrap">
@@ -1726,7 +1727,7 @@ function renderTally(){renderBday();
   if(!$('v-camisetas').hidden){ // en Camisetas: jugadores, relevadas, faltan y de chicos
     const rel=S.players.filter(camDone).length,falt=S.players.length-rel,kids=S.players.reduce((a,p)=>a+kidsOf(p).length,0);
     $('tally').innerHTML=`<span><b>${n}</b> jugador${n===1?'':'es'}${hasDT?' + DT':''}</span><span><b>${rel}</b> relevada${rel===1?'':'s'}</span><span class="${falt?'bad':''}"><b>${falt}</b> falta${falt===1?'':'n'}</span><span><b>${kids}</b> de chicos pedida${kids===1?'':'s'}</span>`;return}
-  $('tally').innerHTML=`<span><b>${n}</b> jugador${n===1?'':'es'} anotado${n===1?'':'s'}${hasDT?' + DT':''}</span><span><b>${pos}</b> con posición cargada</span>${inj?`<span><b>${inj}</b> lesionado${inj>1?'s':''}</span>`:''}`;
+  $('tally').innerHTML=`<span><b>${n}</b> jugador${n===1?'':'es'} anotado${n===1?'':'s'}${hasDT?' + DT':''}</span><span><b>${pos}</b> con posición cargada</span>${inj?`<span class="tinj" title="Lesionados"><b>${inj}</b><i class="rcross" role="img" aria-label="lesionado${inj>1?'s':''}"></i></span>`:''}`;
 }
 /* ---------- temas varios (tareas) ---------- */
 const TKEY=KEY+'-tareas';
@@ -1818,7 +1819,7 @@ document.addEventListener('mouseover',e=>{const f=e.target.closest('.face');if(f
 document.addEventListener('focusin',e=>{const f=e.target.closest('.face');if(f)showTip(f);else hideTip()});
 document.addEventListener('scroll',hideTip,true);
 /* ---------- app instalable y versiones ---------- */
-const APP_VERSION='2.5.7';
+const APP_VERSION='2.5.8';
 document.getElementById('verchip').textContent='v'+APP_VERSION;
 (function(){
   const w=document.querySelector('.wrap');const v=document.createElement('p');v.className='appver';v.textContent='Martona United · versión '+APP_VERSION;w.appendChild(v);
