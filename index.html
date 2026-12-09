@@ -552,7 +552,7 @@ input:disabled{cursor:not-allowed}
 @media (prefers-reduced-motion:reduce){.cn-foot i{animation:none}}
 .feet{display:inline-block;vertical-align:-3px;flex:none}.footv{display:inline-flex;align-items:center;gap:6px}.foot .feet{vertical-align:0}.foot{padding:0 2px}
 .cn-top>div{flex:1;min-width:0}.cn-adues{width:auto!important;height:54px!important;border-radius:0!important;margin-left:auto;object-fit:contain}.cn-adues.t{font:800 1rem var(--display);color:#f2c318;height:auto!important}
-.cn-mid .cn-who{flex:1}.cn-shirt{width:70px;flex:none;align-self:center}.cn-shirt svg{width:100%;height:auto;border-radius:10px}
+.cn-mid .cn-who{flex:1}.cn-shirt{width:92px;flex:none;align-self:center;margin-right:-6px}.cn-shirt svg{width:100%;height:auto;border-radius:0;background:none!important;box-shadow:none!important;filter:drop-shadow(0 3px 4px rgba(0,0,0,.18))}
 </style>
 
 <div class="wrap">
@@ -1371,15 +1371,15 @@ function openSheet(id){
     suplente:{img:'kits/back-suplente.webp',w:337,h:406,cx:170,ny:52,nfs:28,uy:156,ufs:100,ink:'#efe3c2'},
     arquero:{img:'kits/back-arquero.webp',w:400,h:630,cx:200,ny:94,nfs:34,uy:240,ufs:136,ink:'#fbf8ff'},
     dt:{img:'kits/back-cuerpo-tecnico.webp',w:560,h:655,cx:285,ny:258,nfs:48,uy:0,ufs:0,ink:'#0f4a2a'}};
-  const shirtSvg=(nm,nu,k,big,lbl)=>{const K=KIT[k]||KIT.titular,lim=k==='dt'?14:9,f=nm.length>lim?Math.max(12,Math.round(K.nfs*lim/nm.length)):K.nfs;
+  const shirtSvg=(nm,nu,k,big,lbl,nobg)=>{const K=KIT[k]||KIT.titular,img=nobg?K.img.replace('kits/','kits/nobg/').replace(/\?.*$/,''):K.img,lim=k==='dt'?14:9,f=nm.length>lim?Math.max(12,Math.round(K.nfs*lim/nm.length)):K.nfs;
     return `<svg viewBox="0 0 ${K.w} ${K.h}" class="${big?'big':''}" role="img" aria-label="${lbl}: ${esc(nm||'sin nombre')}${nu?' '+esc(nu):''}">
-    <image href="${K.img}" width="${K.w}" height="${K.h}"/>
+    <image href="${img}" width="${K.w}" height="${K.h}"/>
     <text x="${K.cx}" y="${K.ny}" text-anchor="middle" font-family="Barlow Condensed, Arial Narrow, sans-serif" font-weight="800" font-size="${f}" letter-spacing="1.2" fill="${K.ink}">${esc(nm||'')}</text>
     ${K.ufs?`<text x="${K.cx}" y="${K.uy}" text-anchor="middle" font-family="Barlow Condensed, Arial Narrow, sans-serif" font-weight="800" font-size="${(nu||'?').length>1?K.ufs*.92:K.ufs}" letter-spacing="-2" fill="${K.ink}">${esc(nu||'?')}</text>`:''}</svg>`};
   const kidsS=kidsOf(p).map((k,i,a)=>`<figure class="kidshirt">${shirtSvg(k.dorso||'',k.num!==''&&k.num!=null?String(k.num):'',k.modelo||'titular',false,'Camiseta del hijo/a')}<figcaption class="sub2">Hijo/a${a.length>1?' '+(i+1):''}${k.talle?' · talle '+esc(k.talle):''}</figcaption></figure>`).join('');
   const shirt=`<div class="shirts"><figure class="shirt">${shirtSvg(nm,nu,dt?'dt':(p.ideal==='ARQ'?'arquero':'titular'),true,'Camiseta de espaldas')}${!dt&&!nu?`<figcaption class="sub2">Falta elegir el número</figcaption>`:''}</figure>${kidsS?`<div class="kidshirts">${kidsS}</div>`:''}</div>`;
   $('sh-shirt').innerHTML=shirt;
-  if($('cn-shirt'))$('cn-shirt').innerHTML=shirtSvg(nm,nu,dt?'dt':(p.ideal==='ARQ'?'arquero':'titular'),false,'Su camiseta');
+  if($('cn-shirt'))$('cn-shirt').innerHTML=shirtSvg(nm,nu,dt?'dt':(p.ideal==='ARQ'?'arquero':'titular'),false,'Su camiseta',true);
   let more=sec('Camiseta',kv('Número',dt?'DT':(p.num||p.num===0?p.num:'<span class="sub2">sin cargar</span>'))+kv('Nombre en la espalda',p.dorso?esc(p.dorso):'<span class="sub2">sin cargar</span>')+kv('Talle',p.talle?p.talle:'<span class="sub2">sin cargar</span>')
     +kids.map((k,i,a)=>kv(`Hijo/a${a.length>1?' '+(i+1):''}`,kidTxt(k))).join('')+(kids.length?kv('A pagar por lo de los hijos',plata(hijoPrecio(p))):''));
   const myT=(typeof T!=='undefined'?T:[]).filter(t=>!t.done&&t.resp.includes('p:'+p.id));
@@ -1859,7 +1859,7 @@ document.addEventListener('mouseover',e=>{const f=e.target.closest('.face');if(f
 document.addEventListener('focusin',e=>{const f=e.target.closest('.face');if(f)showTip(f);else hideTip()});
 document.addEventListener('scroll',hideTip,true);
 /* ---------- app instalable y versiones ---------- */
-const APP_VERSION='2.6.4';
+const APP_VERSION='2.6.5';
 document.getElementById('verchip').textContent='v'+APP_VERSION;
 (function(){
   const w=document.querySelector('.wrap');const v=document.createElement('p');v.className='appver';v.textContent='Martona United · versión '+APP_VERSION;w.appendChild(v);
