@@ -515,6 +515,18 @@ input:disabled{cursor:not-allowed}
 .shirts{display:flex;align-items:flex-end;justify-content:center;gap:10px;flex-wrap:wrap}.shirt,.kidshirt{margin:4px 0 0;display:flex;flex-direction:column;align-items:center;gap:4px}.shirts svg{height:auto;border-radius:12px}.shirts svg.big{width:min(210px,56vw)}.kidshirt svg{width:min(100px,27vw)}.kidshirts{display:flex;gap:8px}
 .verchip{display:inline-block;margin-left:8px;font:700 .68rem var(--body);letter-spacing:.04em;color:var(--muted);border:1px solid var(--line);border-radius:99px;padding:1px 7px;vertical-align:middle;text-transform:none}
 .dnirow{display:flex;justify-content:space-between;gap:10px;padding:5px 0;border-top:1px solid var(--line);font-size:.92rem}.dnirow .neg{color:var(--neg);font-weight:600}
+.fxrow,.rvrow{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}.fxrow.prox{background:rgba(242,195,24,.08);border-radius:10px;padding:10px 8px;border-top-color:transparent}
+.fxn{font:800 1.05rem var(--display);color:var(--muted);min-width:30px;text-align:center}
+.fxm,.rvm{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}.fxm small,.rvm small{color:var(--muted);font-size:.8rem}.fxm .gold{color:var(--gold)}.fxm small b{font:700 .8rem var(--body)}
+.fxv{color:var(--alt);font-weight:700}.fxl{color:var(--ok);font-weight:700}
+.btn.maps{align-self:flex-start;text-decoration:none;margin-top:4px}
+.fxres{display:flex;flex-direction:column;align-items:center;min-width:52px}.fxres b{font:800 1.3rem var(--display);font-variant-numeric:tabular-nums}.fxres small{font-size:.7rem;color:var(--muted)}
+.fxres.G b{color:var(--ok)}.fxres.P b{color:var(--neg)}.fxres.E b{color:var(--gold)}
+.fxrow .acts,.rvrow .acts{display:flex;gap:4px;flex:none}
+.postbl{width:100%;border-collapse:collapse;font-size:.85rem;font-variant-numeric:tabular-nums}.postbl th{font:700 .7rem var(--display);letter-spacing:.05em;color:var(--muted);padding:5px 4px;border-bottom:1px solid var(--line);text-align:center}
+.postbl td{padding:6px 4px;border-bottom:1px solid var(--line);text-align:center}.postbl td.eq{text-align:left;font-weight:600;white-space:nowrap}.postbl th:nth-child(2){text-align:left}
+.postbl td.pts{font:800 1rem var(--display);color:var(--gold)}.postbl tr.us td{background:rgba(242,195,24,.1);font-weight:700}
+.tbin{width:3.2em;padding:6px 4px;text-align:center}.tbin.w{width:9em;text-align:left}
 </style>
 
 <div class="wrap">
@@ -530,6 +542,7 @@ input:disabled{cursor:not-allowed}
     <button role="tab" id="tab-plantel" aria-selected="false" data-tab="plantel">Plantel</button>
     <button role="tab" id="tab-camisetas" aria-selected="false" data-tab="camisetas">Camisetas</button>
     <button role="tab" id="tab-tesoreria" aria-selected="false" data-tab="tesoreria">Tesorería</button>
+    <button role="tab" id="tab-torneo" aria-selected="false" data-tab="torneo">Estadísticas</button>
     <button role="tab" id="tab-temas" aria-selected="false" data-tab="temas">Temas <span class="tcount" id="tcount"></span></button>
     <button role="tab" id="tab-instalar" aria-selected="false" data-tab="instalar">Instalar</button>
   </div>
@@ -940,6 +953,51 @@ input:disabled{cursor:not-allowed}
   </section>
 
   <!-- INSTALAR APP -->
+  <section id="v-torneo" class="view" hidden>
+    <div style="display:flex;flex-direction:column;gap:16px">
+      <div class="panel">
+        <div class="toolbar"><h2>Fixture</h2><span class="sub2" id="fx-n"></span></div>
+        <div id="fx-list"></div>
+        <details class="spcomp tnadm" id="fx-adm" hidden><summary id="fx-sum">Agregar fecha</summary>
+          <form id="fx-form" class="tsform">
+            <label for="fx-num">Fecha N°<input id="fx-num" type="number" min="1" inputmode="numeric" placeholder="1"></label>
+            <label for="fx-cond">Condición<select id="fx-cond"><option value="L">Local</option><option value="V">Visitante</option></select></label>
+            <label for="fx-dia">Día<input id="fx-dia" type="date"></label>
+            <label for="fx-hora">Hora<input id="fx-hora" type="time"></label>
+            <label for="fx-riv" class="full">Rival<select id="fx-riv"></select></label>
+            <label for="fx-gf">Goles nuestros<input id="fx-gf" type="number" min="0" inputmode="numeric" placeholder="—"></label>
+            <label for="fx-gc">Goles de ellos<input id="fx-gc" type="number" min="0" inputmode="numeric" placeholder="—"></label>
+            <div class="btns full"><button class="btn primary" type="submit" id="fx-save">Agregar</button><button class="btn" type="button" id="fx-cancel" hidden>Cancelar</button></div>
+            <p class="err full" id="fx-err" hidden></p>
+          </form>
+        </details>
+      </div>
+
+      <div class="panel">
+        <div class="toolbar"><h2>Posiciones</h2><button type="button" class="btn small" id="tb-edit" hidden>Editar tabla</button></div>
+        <div class="tblwrap"><table class="postbl" id="tb-tbl"></table></div>
+        <p class="sub2" id="tb-note" style="margin:0"></p>
+        <div class="btns" id="tb-btns" hidden><button type="button" class="btn small" id="tb-add">+ Equipo</button><button type="button" class="btn small primary" id="tb-save">Guardar tabla</button><button type="button" class="btn small" id="tb-cancel">Cancelar</button></div>
+      </div>
+
+      <div class="panel">
+        <div class="toolbar"><h2>Rivales</h2><span class="sub2" id="rv-n"></span></div>
+        <div id="rv-list"></div>
+        <details class="spcomp tnadm" id="rv-adm" hidden><summary id="rv-sum">Agregar rival</summary>
+          <form id="rv-form" class="tsform">
+            <label for="rv-nom" class="full">Equipo<input id="rv-nom" maxlength="40" placeholder="Ej: Los Pinos Más 40"></label>
+            <label for="rv-pre" class="full">Predio / cancha<input id="rv-pre" maxlength="60" placeholder="Ej: Club Los Pinos"></label>
+            <label for="rv-dir" class="full">Dirección<input id="rv-dir" maxlength="120" placeholder="Ej: Av. San Martín 1234, Cañuelas"></label>
+            <label for="rv-map" class="full">Link de Google Maps (opcional)<input id="rv-map" type="url" maxlength="300" placeholder="https://maps.app.goo.gl/…"></label>
+            <div class="btns full"><button class="btn primary" type="submit" id="rv-save">Agregar</button><button class="btn" type="button" id="rv-cancel" hidden>Cancelar</button></div>
+            <p class="err full" id="rv-err" hidden></p>
+          </form>
+        </details>
+      </div>
+      <p class="sub2" id="tn-adminnote" style="margin:0;text-align:center">Para cargar el fixture, la tabla o los rivales entrá con el PIN de admin desde Inicio.</p>
+    </div>
+  </section>
+
   <section id="v-instalar" class="view" hidden>
     <div style="display:flex;flex-direction:column;gap:16px">
       <div class="panel">
@@ -1138,6 +1196,7 @@ let pullT=null;
 function listen(){
   if(!sb)return;
   sb.channel('jugadores').on('postgres_changes',{event:'*',schema:'public',table:'jugadores'},()=>{clearTimeout(pullT);pullT=setTimeout(pull,400)}).subscribe();
+  let tn=null;sb.channel('torneo').on('postgres_changes',{event:'*',schema:'public',table:'torneo'},()=>{clearTimeout(tn);tn=setTimeout(pullTN,400)}).subscribe();
   let tm=null;sb.channel('partidos').on('postgres_changes',{event:'*',schema:'public',table:'partidos'},()=>{clearTimeout(tm);tm=setTimeout(pullM,400)}).subscribe();
   let ts=null;['teso_pagos','teso_movs','teso_config'].forEach(tb=>sb.channel(tb).on('postgres_changes',{event:'*',schema:'public',table:tb},()=>{clearTimeout(ts);ts=setTimeout(pullTS,400)}).subscribe());
   let tt=null;sb.channel('tareas').on('postgres_changes',{event:'*',schema:'public',table:'tareas'},()=>{clearTimeout(tt);tt=setTimeout(pullT2,400)}).subscribe();
@@ -1175,7 +1234,7 @@ function stat(n,need){if(!need)return n?['alt','No se usa']:['ok','—'];return 
 document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
 function showTab(t){
   document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===t));
-  ['cancha','partidos','plantel','temas','camisetas','tesoreria','instalar'].forEach(v=>$('v-'+v).hidden=v!==t);
+  ['cancha','partidos','plantel','temas','camisetas','tesoreria','torneo','instalar'].forEach(v=>$('v-'+v).hidden=v!==t);
   if(typeof renderBday==='function')renderBday();
   const tb=document.querySelector(`.tabs [data-tab="${t}"]`);if(tb)tb.scrollIntoView({block:'nearest',inline:'nearest'});
   try{sessionStorage.setItem(KEY+'-tab',t)}catch(e){}
@@ -1728,7 +1787,7 @@ document.addEventListener('mouseover',e=>{const f=e.target.closest('.face');if(f
 document.addEventListener('focusin',e=>{const f=e.target.closest('.face');if(f)showTip(f);else hideTip()});
 document.addEventListener('scroll',hideTip,true);
 /* ---------- app instalable y versiones ---------- */
-const APP_VERSION='2.3.0';
+const APP_VERSION='2.4.0';
 document.getElementById('verchip').textContent='v'+APP_VERSION;
 (function(){
   const w=document.querySelector('.wrap');const v=document.createElement('p');v.className='appver';v.textContent='Martona United · versión '+APP_VERSION;w.appendChild(v);
@@ -2153,6 +2212,69 @@ function renderExec(m,soc,okM){
     ${pag.map(x=>ln(['Liga','Comisión','Verano'].includes(x.cat)&&x.conc?esc(x.conc):(x.conc&&x.cat==='Camisetas'?esc(x.conc):esc(x.cat)+(x.conc?' · '+esc(x.conc):'')),`${fdate(x.fecha)} · ${org(fondoOf(x)==='sponsors'?'Sponsors':'Cuotas')}`,plata(x.monto))).join('')||'<p class="empty">Todavía no se pagó nada este mes.</p>'}</div>
   ${PAU.length?`<div class="panel exsec expausa"><div class="exhd"><h2>En pausa · arranca con el torneo</h2><b class="exv">${plata(pauT)}${!C.verano&&PAU.includes('Verano')?' + verano':''}/mes</b></div><small>${PAU.map(c=>FIX_NOM[c]+(c==='Verano'&&!C.verano?': monto a confirmar':' '+plata(fixMonto(c)))).join(' · ')}. No suman hasta que arranquen.</small></div>`:''}`;
 }
+
+/* ---------- torneo: fixture, posiciones y rivales (solo el admin carga) ---------- */
+const TNKEY=KEY+'-torneo';
+let TN={fixture:[],tabla:[],rivales:[]};try{const v=JSON.parse(localStorage.getItem(TNKEY)||'null');if(v)TN={...TN,...v}}catch(e){}
+const tnSave=()=>{try{localStorage.setItem(TNKEY,JSON.stringify(TN))}catch(e){}};
+let tnErr='';
+async function pullTN(){if(!sb)return;const {data,error}=await sb.from('torneo').select('*');if(error){tnErr='Falta crear la tabla del torneo en Supabase: lo que cargues queda solo en este teléfono.';renderTorneo();return}
+  tnErr='';(data||[]).forEach(r=>{if(['fixture','tabla','rivales'].includes(r.id)&&Array.isArray(r.data))TN[r.id]=r.data});tnSave();renderTorneo()}
+async function pushTN(k){tnSave();if(!sb)return;const {error}=await sb.from('torneo').upsert({id:k,data:TN[k]});if(error){tnErr='No se pudo guardar en línea: '+error.message;renderTorneo()}}
+const rivById=id=>TN.rivales.find(x=>x.id===id);
+const mapsUrl=r=>r&&(r.maps||(r.dir?'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(r.dir):''));
+let fxEdit=null,rvEdit=null,tbEditing=false;
+function renderTorneo(){
+  const adm=isAdmin();['fx-adm','rv-adm'].forEach(id=>$(id).hidden=!adm);$('tb-edit').hidden=!adm||tbEditing;$('tn-adminnote').hidden=adm;
+  // fixture
+  const F=TN.fixture.slice().sort((a,b)=>(+a.num||0)-(+b.num||0)||(a.dia||'').localeCompare(b.dia||''));
+  const hoy=new Date().toISOString().slice(0,10),prox=F.find(x=>x.dia&&x.dia>=hoy&&(x.gf===''||x.gf==null));
+  $('fx-n').textContent=F.length?`${F.filter(x=>x.gf!==''&&x.gf!=null).length} de ${F.length} jugadas`:'';
+  $('fx-list').innerHTML=(tnErr?`<p class="err">${esc(tnErr)}</p>`:'')+(F.map(x=>{const rv=rivById(x.rival),jug=x.gf!==''&&x.gf!=null,res=jug?(+x.gf>+x.gc?'G':+x.gf<+x.gc?'P':'E'):'',mu=mapsUrl(rv);
+    return `<div class="fxrow${x===prox?' prox':''}"><div class="fxn">${x.num?'F'+esc(x.num):'—'}</div><div class="fxm"><b>${x.cond==='V'?'<span class="fxv">Visitante</span>':'<span class="fxl">Local</span>'} vs ${esc(rv?rv.nombre:'Rival a confirmar')}</b>
+      <small>${x.dia?fdate(x.dia):'Día a confirmar'}${x.hora?' · '+esc(x.hora):''}${x.cond==='V'&&rv&&rv.predio?' · '+esc(rv.predio):''}${x===prox?' · <b class="gold">Próxima</b>':''}</small>
+      ${x.cond==='V'&&mu?`<a class="btn small maps" href="${esc(mu)}" target="_blank" rel="noopener">📍 Cómo llegar</a>`:''}</div>
+      ${jug?`<div class="fxres ${res}"><b>${esc(x.gf)} - ${esc(x.gc)}</b><small>${res==='G'?'Ganado':res==='P'?'Perdido':'Empate'}</small></div>`:''}
+      ${adm?`<div class="acts"><button type="button" class="ib" data-fxed="${x.id}" aria-label="Editar fecha ${esc(x.num||'')}" title="Editar">✎</button><button type="button" class="ib no" data-fxdel="${x.id}" aria-label="Borrar fecha ${esc(x.num||'')}" title="Borrar">✕</button></div>`:''}</div>`}).join('')||'<p class="empty">Todavía no hay fixture cargado.</p>');
+  const rs=$('fx-riv'),rsv=rs.value;rs.innerHTML='<option value="">Rival a confirmar</option>'+TN.rivales.slice().sort((a,b)=>a.nombre.localeCompare(b.nombre,'es')).map(x=>`<option value="${x.id}">${esc(x.nombre)}</option>`).join('');rs.value=rsv;
+  // posiciones
+  const T=TN.tabla.map(x=>({...x,pts:3*(+x.g||0)+(+x.e||0),dg:(+x.gf||0)-(+x.gc||0)})).sort((a,b)=>b.pts-a.pts||b.dg-a.dg||(+b.gf||0)-(+a.gf||0));
+  const H='<thead><tr><th>#</th><th>Equipo</th><th>PJ</th><th>G</th><th>E</th><th>P</th><th>GF</th><th>GC</th><th>DG</th><th>Pts</th>'+(tbEditing?'<th></th>':'')+'</tr></thead>';
+  if(tbEditing){$('tb-tbl').innerHTML=H+'<tbody>'+TN.tabla.map((x,i)=>`<tr><td>${i+1}</td><td><input class="tbin w" data-i="${i}" data-k="equipo" value="${esc(x.equipo||'')}" aria-label="Equipo"></td>${['pj','g','e','p','gf','gc'].map(k=>`<td><input class="tbin" type="number" min="0" inputmode="numeric" data-i="${i}" data-k="${k}" value="${esc(x[k]??'')}" aria-label="${k.toUpperCase()} de ${esc(x.equipo||'equipo')}"></td>`).join('')}<td>—</td><td>—</td><td><button type="button" class="ib no" data-tbdel="${i}" aria-label="Sacar equipo" title="Sacar">✕</button></td></tr>`).join('')+'</tbody>'}
+  else $('tb-tbl').innerHTML=T.length?H+'<tbody>'+T.map((x,i)=>`<tr class="${/martona/i.test(x.equipo)?'us':''}"><td>${i+1}</td><td class="eq">${esc(x.equipo)}</td><td>${+x.pj||0}</td><td>${+x.g||0}</td><td>${+x.e||0}</td><td>${+x.p||0}</td><td>${+x.gf||0}</td><td>${+x.gc||0}</td><td>${x.dg>0?'+':''}${x.dg}</td><td class="pts">${x.pts}</td></tr>`).join('')+'</tbody>':'';
+  $('tb-note').textContent=T.length||tbEditing?'Puntos: 3 por partido ganado y 1 por empate. Se ordena por puntos, diferencia de gol y goles a favor.':'La tabla se carga cuando arranque el torneo de ADUES.';
+  $('tb-btns').hidden=!tbEditing;
+  // rivales
+  const R=TN.rivales.slice().sort((a,b)=>a.nombre.localeCompare(b.nombre,'es'));$('rv-n').textContent=R.length?R.length+'':'';
+  $('rv-list').innerHTML=R.map(x=>{const mu=mapsUrl(x),pj=TN.fixture.filter(f=>f.rival===x.id&&f.gf!==''&&f.gf!=null);
+    return `<div class="rvrow"><div class="rvm"><b>${esc(x.nombre)}</b><small>${x.predio?esc(x.predio):'Predio sin cargar'}${x.dir?' · '+esc(x.dir):''}</small>${pj.length?`<small>Contra ellos: ${pj.map(f=>esc(f.gf)+'-'+esc(f.gc)).join(', ')}</small>`:''}</div>
+      ${mu?`<a class="btn small maps" href="${esc(mu)}" target="_blank" rel="noopener">📍 Cómo llegar</a>`:''}
+      ${adm?`<div class="acts"><button type="button" class="ib" data-rved="${x.id}" aria-label="Editar ${esc(x.nombre)}" title="Editar">✎</button><button type="button" class="ib no" data-rvdel="${x.id}" aria-label="Borrar ${esc(x.nombre)}" title="Borrar">✕</button></div>`:''}</div>`}).join('')||'<p class="empty">Todavía no hay rivales cargados.</p>';
+}
+const tnId=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
+function fxReset(){fxEdit=null;$('fx-form').reset();$('fx-save').textContent='Agregar';$('fx-cancel').hidden=true;$('fx-sum').textContent='Agregar fecha';$('fx-err').hidden=true}
+function rvReset(){rvEdit=null;$('rv-form').reset();$('rv-save').textContent='Agregar';$('rv-cancel').hidden=true;$('rv-sum').textContent='Agregar rival';$('rv-err').hidden=true}
+$('fx-form').onsubmit=e=>{e.preventDefault();const v={num:$('fx-num').value,cond:$('fx-cond').value,dia:$('fx-dia').value,hora:$('fx-hora').value,rival:$('fx-riv').value,gf:$('fx-gf').value,gc:$('fx-gc').value};
+  if((v.gf==='')!==(v.gc==='')){$('fx-err').hidden=false;$('fx-err').textContent='Completá los dos resultados o dejá los dos vacíos.';return}
+  if(fxEdit){Object.assign(TN.fixture.find(x=>x.id===fxEdit)||{},v)}else TN.fixture.push({id:tnId('f'),...v});pushTN('fixture');fxReset();renderTorneo()};
+$('fx-cancel').onclick=()=>{fxReset();renderTorneo()};
+$('rv-form').onsubmit=e=>{e.preventDefault();const v={nombre:$('rv-nom').value.trim(),predio:$('rv-pre').value.trim(),dir:$('rv-dir').value.trim(),maps:$('rv-map').value.trim()};
+  if(!v.nombre){$('rv-err').hidden=false;$('rv-err').textContent='Poné el nombre del equipo.';return}
+  if(v.maps&&!/^https:\/\//.test(v.maps)){$('rv-err').hidden=false;$('rv-err').textContent='El link de Maps tiene que empezar con https://';return}
+  if(rvEdit){Object.assign(TN.rivales.find(x=>x.id===rvEdit)||{},v)}else TN.rivales.push({id:tnId('r'),...v});pushTN('rivales');rvReset();renderTorneo()};
+$('rv-cancel').onclick=()=>{rvReset();renderTorneo()};
+let tbDraft=null;
+$('tb-edit').onclick=()=>{tbEditing=true;tbDraft=JSON.parse(JSON.stringify(TN.tabla));if(!TN.tabla.length)TN.tabla.push({equipo:'Martona United',pj:0,g:0,e:0,p:0,gf:0,gc:0});renderTorneo()};
+$('tb-add').onclick=()=>{TN.tabla.push({equipo:'',pj:0,g:0,e:0,p:0,gf:0,gc:0});renderTorneo();const ins=document.querySelectorAll('.tbin.w');ins[ins.length-1]?.focus()};
+$('tb-save').onclick=()=>{TN.tabla=TN.tabla.filter(x=>(x.equipo||'').trim());tbEditing=false;pushTN('tabla');renderTorneo()};
+$('tb-cancel').onclick=()=>{TN.tabla=tbDraft||TN.tabla;tbEditing=false;renderTorneo()};
+$('v-torneo').addEventListener('input',e=>{const t=e.target;if(t.classList.contains('tbin')){const x=TN.tabla[+t.dataset.i];if(x)x[t.dataset.k]=t.dataset.k==='equipo'?t.value:(t.value===''?0:Math.max(0,parseInt(t.value,10)||0))}});
+$('v-torneo').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+  if(d.fxed){const x=TN.fixture.find(y=>y.id===d.fxed);if(!x)return;fxEdit=x.id;$('fx-num').value=x.num||'';$('fx-cond').value=x.cond||'L';$('fx-dia').value=x.dia||'';$('fx-hora').value=x.hora||'';$('fx-riv').value=x.rival||'';$('fx-gf').value=x.gf??'';$('fx-gc').value=x.gc??'';$('fx-save').textContent='Guardar cambios';$('fx-cancel').hidden=false;$('fx-sum').textContent='Editar fecha';$('fx-adm').open=true;$('fx-adm').scrollIntoView({behavior:'smooth',block:'center'})}
+  else if(d.fxdel){TN.fixture=TN.fixture.filter(y=>y.id!==d.fxdel);pushTN('fixture');renderTorneo()}
+  else if(d.rved){const x=rivById(d.rved);if(!x)return;rvEdit=x.id;$('rv-nom').value=x.nombre;$('rv-pre').value=x.predio||'';$('rv-dir').value=x.dir||'';$('rv-map').value=x.maps||'';$('rv-save').textContent='Guardar cambios';$('rv-cancel').hidden=false;$('rv-sum').textContent='Editar rival';$('rv-adm').open=true;$('rv-adm').scrollIntoView({behavior:'smooth',block:'center'})}
+  else if(d.rvdel){TN.rivales=TN.rivales.filter(y=>y.id!==d.rvdel);TN.fixture.forEach(f=>{if(f.rival===d.rvdel)f.rival=''});pushTN('rivales');pushTN('fixture');renderTorneo()}
+  else if(d.tbdel){TN.tabla.splice(+d.tbdel,1);renderTorneo()}});
 /* ---------- modo admin: solo Garo carga y edita partidos ---------- */
 // Es un candado de la app, no una seguridad real: alcanza para que nadie cargue partidos por error.
 const ADMIN_HASH='83e8822b33be4a6c7cb88716a92d38fd481b79f991ca5d5f8e6fdf908c3c1a9e';
@@ -2209,7 +2331,7 @@ function contactRows(id,row){
   const wa=c.tel?c.tel.replace(/\D/g,''):'';
   return row('DNI',c.dni?`<span class="sel">${esc(fmtDni(c.dni))}</span>`:'Sin cargar')+row('Email',c.email?`<span class="sel">${esc(c.email)}</span>`:'Sin cargar')+row('Teléfono',c.tel?`<span class="sel">${esc(c.tel)}</span>${wa?` · <a href="https://wa.me/${wa.startsWith('54')?wa:'549'+wa.replace(/^0/,'')}" target="_blank" rel="noopener">WhatsApp</a>`:''}`:'Sin cargar');
 }
-function render(){hideTip();renderMe();if(typeof renderDniBox==='function')renderDniBox();renderPartidos();renderQ();renderCamisetas();renderTally();renderTemas();if(typeof renderTeso==='function')renderTeso();const C=counts();renderCancha(C);renderTabla(C);renderPlantel()}
+function render(){hideTip();renderMe();if(typeof renderDniBox==='function')renderDniBox();renderPartidos();renderQ();renderCamisetas();renderTally();renderTemas();if(typeof renderTeso==='function')renderTeso();if(typeof renderTorneo==='function'&&!$('v-torneo').hidden&&!(document.activeElement&&document.activeElement.closest&&document.activeElement.closest('#v-torneo')))renderTorneo();const C=counts();renderCancha(C);renderTabla(C);renderPlantel()}
 let t0='partidos';try{t0=sessionStorage.getItem(KEY+'-tab')||'partidos'}catch(e){}
-prev();tReset();mReset();loadContacts();if(!['cancha','partidos','plantel','temas','camisetas','tesoreria','instalar'].includes(t0))t0='partidos';showTab(t0);pull();pullT2();pullM();pullTS();listen();
+prev();tReset();mReset();loadContacts();if(!['cancha','partidos','plantel','temas','camisetas','tesoreria','torneo','instalar'].includes(t0))t0='partidos';showTab(t0);pull();pullT2();pullM();pullTS();pullTN();listen();
 </script>
