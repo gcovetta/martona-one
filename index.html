@@ -535,6 +535,21 @@ input:disabled{cursor:not-allowed}
 .wzhint{font-size:.72rem;color:var(--alt);max-width:9em;text-align:right}
 .pform{display:flex;flex-direction:column;gap:12px}
 .tinj{display:inline-flex;align-items:center;gap:6px}.rcross{position:relative;display:inline-block;width:16px;height:16px;border-radius:4px;background:#e1251b}.rcross::before,.rcross::after{content:'';position:absolute;background:#fff;left:50%;top:50%;transform:translate(-50%,-50%)}.rcross::before{width:10px;height:3px}.rcross::after{width:3px;height:10px}
+.carnet{border-radius:20px;overflow:hidden;background:#f4efe1;color:#10301f;box-shadow:0 14px 34px rgba(0,0,0,.4);display:flex;flex-direction:column;border:1px solid #dcd1b6}
+.cn-top{background:linear-gradient(135deg,#0f3b24,#145a36);padding:14px 16px;display:flex;align-items:center;gap:12px;position:relative;color:#f4efe1}
+.cn-top::after{content:'';position:absolute;left:0;right:0;bottom:0;height:5px;background:linear-gradient(90deg,#f2c318 0 33%,#f4efe1 33% 66%,#145a36 66%)}
+.cn-top img{width:52px;height:52px;border-radius:50%;flex:none}.cn-top div{display:flex;flex-direction:column}.cn-top b{font:italic 800 1.4rem/1 var(--display);text-transform:uppercase}.cn-top small{font:700 .7rem var(--body);letter-spacing:.12em;text-transform:uppercase;color:#f2c318;margin-top:4px}
+.cn-mid{padding:16px;display:flex;gap:14px;align-items:center}
+.cn-foto{width:96px;height:116px;border-radius:14px;overflow:hidden;flex:none;border:3px solid #f2c318;background:linear-gradient(160deg,#3d6b4f,#1f4a33);display:grid;place-items:center}.cn-foto img{width:100%;height:100%;object-fit:cover}.cn-foto span{font:800 2.4rem var(--display);color:#f4efe1}
+.cn-who{display:flex;flex-direction:column;gap:2px;min-width:0}.cn-who small,.cn-dni small,.cn-data small,.cn-num small{font:700 .66rem var(--body);letter-spacing:.13em;text-transform:uppercase;color:#5a6a57}
+.cn-who>b{font:800 1.6rem/1.02 var(--display);text-transform:uppercase;overflow-wrap:anywhere}.cn-who>span{font-size:.85rem;color:#3d5a47}
+.cn-num{display:inline-flex!important;align-items:baseline;gap:6px;margin-top:4px}.cn-num b{font:800 2.3rem/1 var(--display);color:#145a36}
+.cn-dni{margin:0 16px;padding:12px 14px;border-radius:14px;background:#fffaf0;border:1.5px solid #dcd1b6;display:flex;flex-direction:column}.cn-dni b{font:800 2.2rem/1.05 var(--display);letter-spacing:.04em;font-variant-numeric:tabular-nums}.cn-dni em{font-style:normal;color:#b3261e;font-weight:600;padding:6px 0}
+.cn-data{padding:12px 16px 16px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.cn-data div{display:flex;flex-direction:column}.cn-data b{font-size:.95rem}
+.cn-foot{background:#10301f;color:#f4efe1;padding:9px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:.78rem}.cn-foot span{display:flex;align-items:center;gap:8px}
+.cn-foot i{width:9px;height:9px;border-radius:50%;background:#62d36a;animation:cnp 1.4s ease-in-out infinite}.cn-foot b{color:#f2c318;font-variant-numeric:tabular-nums;font-weight:600}
+@keyframes cnp{0%,100%{box-shadow:0 0 0 0 rgba(98,211,106,.6)}50%{box-shadow:0 0 0 6px rgba(98,211,106,0)}}
+@media (prefers-reduced-motion:reduce){.cn-foot i{animation:none}}
 </style>
 
 <div class="wrap">
@@ -1136,7 +1151,8 @@ input:disabled{cursor:not-allowed}
 <div class="ioshint" id="ioshint" hidden><span>Instalá la app: tocá <b>Compartir</b> <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7"/><path d="M16 6l-4-4-4 4"/><path d="M12 2v13"/></svg> y después <b>Agregar a inicio</b>.</span><button type="button" class="qx" id="ioshint-x" aria-label="Cerrar aviso">✕</button></div>
 <div class="sheet-bg" id="sheet" hidden>
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sh-name">
-    <div class="sh-head"><span id="sh-av"></span><div style="min-width:0"><h2 id="sh-name"></h2><div id="sh-sub" class="sh-sub"></div></div></div>
+    <div id="sh-card"></div>
+    <div class="sh-head" id="sh-head"><span id="sh-av"></span><div style="min-width:0"><h2 id="sh-name"></h2><div id="sh-sub" class="sh-sub"></div></div></div>
     <div class="sh-chips" id="sh-chips"></div>
     <div id="sh-shirt"></div>
     <dl class="sh-list" id="sh-list"></dl>
@@ -1324,6 +1340,19 @@ function openSheet(id){
   $('sh-list').innerHTML=(p.ideal==='DT'?row('Rol','DT (director técnico)'):row('Ideal',p.ideal?POS[p.ideal].n:'Sin definir')+row('2ª opción',p.alt1?POS[p.alt1].n:'—')+row('3ª opción',p.alt2?POS[p.alt2].n:'—'))
     +row('Pierna',p.foot?FOOT[p.foot]:'Sin definir')+row('UF',p.guest?'Invitado':p.uf?esc(p.uf):'Sin cargar')+contactRows(p.id,row)+row('Cumpleaños',p.bday?bdayTxt(p.bday):'Sin cargar')+row('Estado',p.inj?`<b style="color:#ff8a80">${injTxt(p)}</b>`:'Disponible');
   // perfil del jugador: chips, camiseta, tareas y (admin) cuotas
+  // carnet: lo ve cada uno en su propio perfil (y el admin en todos)
+  const showCard=id===myId||isAdmin();$('sh-head').hidden=showCard;
+  if(showCard){const dni=(CONT[id]||{}).dni||(id===myId?myDni():''),y=new Date(),temp=y.getMonth()>=10?y.getFullYear()+1:y.getFullYear(),pts=p.name.trim().split(/\s+/),nom=pts[0],ape=pts.slice(1).join(' ');
+    $('sh-card').innerHTML=`<div class="carnet">
+      <div class="cn-top"><img src="${CREST}" alt="Escudo de Martona United"><div><b>Martona United</b><small>Más 40 · Senior B · ADUES</small></div></div>
+      <div class="cn-mid"><div class="cn-foto">${p.photo?`<img src="${p.photo}" alt="">`:`<span>${esc((nom[0]||'')+(ape[0]||'')).toUpperCase()}</span>`}</div>
+        <div class="cn-who"><small>${p.ideal==='DT'?'Director técnico':'Jugador'}</small><b>${esc(nom)}<br>${esc(ape)}</b><span>${p.nick?'“'+esc(p.nick)+'”':''}${p.nick&&p.ideal&&p.ideal!=='DT'?' · ':''}${p.ideal&&p.ideal!=='DT'?esc(POS[p.ideal].n):''}</span>${p.ideal!=='DT'&&(p.num||p.num===0)?`<span class="cn-num"><b>${esc(p.num)}</b><small>Número</small></span>`:''}</div></div>
+      <div class="cn-dni"><small>DNI</small>${dni?`<b>${esc(fmtDni(dni))}</b>`:`<em>${id===myId?'Cargá tu DNI en tu ficha (Editar ficha)':'DNI sin cargar'}</em>`}</div>
+      <div class="cn-data"><div><small>Condición</small><b>${p.ideal==='DT'?'Cuerpo técnico':p.guest?'Invitado':'Socio'}</b></div><div><small>UF</small><b>${p.uf?esc(p.uf):'—'}</b></div><div><small>Temporada</small><b>${temp}</b></div></div>
+      <div class="cn-foot"><span><i></i>Carnet vigente</span><b id="cn-clock"></b></div></div>`;
+    const tick=()=>{const c=$('cn-clock');if(!c)return;const d=new Date();const p2=n=>String(n).padStart(2,'0');c.textContent=d.toLocaleDateString('es-AR',{weekday:'short'}).replace('.','')+' '+d.getDate()+'/'+(d.getMonth()+1)+' · '+p2(d.getHours())+':'+p2(d.getMinutes())+':'+p2(d.getSeconds())};
+    tick();clearInterval(window._cnT);window._cnT=setInterval(tick,1000)}
+  else $('sh-card').innerHTML='';
   const dt=p.ideal==='DT',chip=(t,c='')=>`<span class="shc ${c}">${t}</span>`;
   $('sh-chips').innerHTML=(dt?chip('DT','gold'):p.ideal?chip(POS[p.ideal].n,'gold'):'')+(p.inj?chip('Lesionado · '+injTxt(p),'bad'):chip('Disponible','ok'))+(p.guest?chip('Invitado'):'')+(p.foot&&FOOT[p.foot]?chip('Pierna '+FOOT[p.foot].toLowerCase()):'');
   const sec=(t,h)=>`<section class="shsec"><h3>${t}</h3>${h}</section>`,kv=(k,v)=>`<div class="kv"><span>${k}</span><b>${v}</b></div>`;
@@ -1358,7 +1387,9 @@ let myId='';try{myId=localStorage.getItem(KEY+'-me')||''}catch(e){}
 function renderMe(){const p=myId&&byId(myId);$('meAv').innerHTML=p?avatar(p,''):'';$('meBtn').classList.toggle('has',!!p)}
 $('meBtn').onclick=()=>{if(myId&&byId(myId))openSheet(myId);else{showTab('plantel');const m=$('meHint');if(m){m.hidden=false;m.scrollIntoView({behavior:'smooth',block:'center'})}}};
 $('sh-me').onclick=()=>{myId=myId===sheetId?'':sheetId;try{localStorage.setItem(KEY+'-me',myId)}catch(e){};renderMe();openSheet(sheetId)};
-function closeSheet(){$('sheet').hidden=true;sheetId=null}
+function closeSheet(){$('sheet').hidden=true;sheetId=null;clearInterval(window._cnT)}
+// el DNI propio se guarda también en este celular, así cada uno lo ve en su carnet sin PIN
+const myDni=()=>{try{return localStorage.getItem(KEY+'-mydni')||''}catch(e){return ''}};
 $('sh-close').onclick=closeSheet;
 $('sheet').addEventListener('click',e=>{if(e.target.id==='sheet')closeSheet()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('sheet').hidden)closeSheet()});
@@ -1407,6 +1438,7 @@ $('form').onsubmit=e=>{
   let p;
   if(editing){p=byId(editing);Object.assign(p,data)}
   else{p={id:'p'+Date.now().toString(36),...data};S.players.push(p)}
+  if(dni&&p.id===myId){try{localStorage.setItem(KEY+'-mydni',dni)}catch(e){}}
   pushPlayer(p);if(mail||tel||dni)saveContact(p.id,mail,tel,dni);resetForm();render();
 };
 
@@ -1819,7 +1851,7 @@ document.addEventListener('mouseover',e=>{const f=e.target.closest('.face');if(f
 document.addEventListener('focusin',e=>{const f=e.target.closest('.face');if(f)showTip(f);else hideTip()});
 document.addEventListener('scroll',hideTip,true);
 /* ---------- app instalable y versiones ---------- */
-const APP_VERSION='2.5.8';
+const APP_VERSION='2.6.0';
 document.getElementById('verchip').textContent='v'+APP_VERSION;
 (function(){
   const w=document.querySelector('.wrap');const v=document.createElement('p');v.className='appver';v.textContent='Martona United · versión '+APP_VERSION;w.appendChild(v);
