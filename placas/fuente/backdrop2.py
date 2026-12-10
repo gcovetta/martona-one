@@ -5,8 +5,8 @@ def flo(im,key,cx,cy,mw,mh):
     x=int(cx-lg.width/2);y=int(cy-lg.height/2);im.paste(sh,(x+3,y+6),sh);im.paste(lg,(x,y),lg)
 def wall1(im,top):
     # tamaños según aporte: The One $1.300.000, Dr. Maya $1.100.000, resto $350.000 c/u (todos iguales)
-    flo(im,'theone-crema.png',W/2-140,top+62,540,84);flo(im,'drmaya-pleno.png',W/2+320,top+62,220,140)
-    y=top+178
+    flo(im,'theone-crema.png',W/2-140,top+62,540,84);flo(im,'drmaya-pleno.png',W/2+320,top+58,220,136)
+    y=top+204
     for i,(k,mw,mh) in enumerate([('b-fp.png',168,72),('b-nr.png',168,72),('sp-c.png',76,76),('b-mia.png',168,72),('np-negro.png',80,80)]):
         flo(im,k,W/2+(i-2)*188,y,mw,mh)
     return y+40
