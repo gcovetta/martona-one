@@ -6,7 +6,7 @@ def flo(im,key,cx,cy,mw,mh):
 def wall1(im,top):
     flo(im,'theone-crema.png',W/2-150,top+60,560,84);flo(im,'drmaya-pleno.png',W/2+330,top+60,200,130)
     y=top+175
-    for k,cx,mw,mh in [('fp-badge.png',150,170,64),('nr-crema.png',345,150,70),('sp-c.png',515,58,58),('mia-badge.png',705,180,64),('np-negro.png',905,70,70)]:
+    for k,cx,mw,mh in [('fp-badge.png',150,170,64),('nr-badge.png',340,150,84),('sp-c.png',515,58,58),('mia-badge.png',705,180,64),('np-negro.png',905,70,70)]:
         flo(im,k,cx,y,mw,mh)
     return y+45
 im=bg();d=ImageDraw.Draw(im);G=(242,194,48);C=(246,238,220)
