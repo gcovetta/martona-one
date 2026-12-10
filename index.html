@@ -2027,7 +2027,7 @@ document.addEventListener('mouseover',e=>{const f=e.target.closest('.face');if(f
 document.addEventListener('focusin',e=>{const f=e.target.closest('.face');if(f)showTip(f);else hideTip()});
 document.addEventListener('scroll',hideTip,true);
 /* ---------- app instalable y versiones ---------- */
-const APP_VERSION='3.3.2';
+const APP_VERSION='3.3.3';
 document.getElementById('verchip').textContent='v'+APP_VERSION;
 (function(){
   const w=document.querySelector('.wrap');const v=document.createElement('p');v.className='appver';v.textContent='Martona United · versión '+APP_VERSION;w.appendChild(v);
@@ -2058,9 +2058,8 @@ document.getElementById('verchip').textContent='v'+APP_VERSION;
 })();
 /* ---------- partidos ---------- */
 const MKEY=KEY+'-partidos';
-const M_SEED=[{id:'m1',date:'2026-12-05',type:'Amistoso',rival:'Martona Selección',gf:0,gc:2,place:'',note:'',photo:'fotos/partido-2026-12-05.webp',logo:'logos/la-martona.webp'},
-  {id:'m2',date:'2026-12-12',type:'Amistoso',rival:'Rival a confirmar',gf:'',gc:'',place:'',note:'Sábado 16:30 (a confirmar) · Estamos buscando rival',photo:'',logo:''}];
-let M=M_SEED.slice();try{const v=localStorage.getItem(MKEY);if(v)M=JSON.parse(v)}catch(e){}
+const M_SEED=[{id:'m1',date:'2026-12-05',type:'Amistoso',rival:'Martona Selección',gf:0,gc:2,place:'',note:'',photo:'fotos/partido-2026-12-05.webp',logo:'logos/la-martona.webp'}];
+let M=M_SEED.slice();try{const v=localStorage.getItem(MKEY);if(v)M=JSON.parse(v).filter(m=>!(m.id==='m2'&&/a confirmar/i.test(m.rival)))}catch(e){}
 // completa foto y escudo del amistoso del 5/12 si una copia vieja no los tiene
 function patchSeed(){M.forEach(m=>{const s0=M_SEED.find(x=>x.id===m.id);if(s0){if(!m.photo)m.photo=s0.photo;if(!m.logo)m.logo=s0.logo}})}
 patchSeed();
@@ -2072,7 +2071,7 @@ const mTo=m=>({id:m.id,fecha:m.date,tipo:m.type,rival:m.rival,goles_favor:m.gf==
 let mErr='';
 async function pullM(){if(!sb)return;const {data,error}=await sb.from('partidos').select('*').order('fecha',{ascending:false});
   if(error){mErr='Falta crear la tabla de partidos en Supabase. Mientras tanto se guardan solo en este teléfono.';renderPartidos();return}
-  mErr='';M=data.map(mFrom);patchSeed();saveM();renderPartidos()}
+  mErr='';M=data.map(mFrom).filter(m=>!(m.id==='m2'&&/a confirmar/i.test(m.rival)));patchSeed();saveM();renderPartidos()} // m2 era el amistoso sin rival del 12/12: se reemplazó por el aviso vs St. Thomas
 async function pushM(m){saveM();if(!sb)return;let {error}=await sb.from('partidos').upsert(mTo(m));
   if(error&&/logo_rival|foto/.test(error.message)){const row=mTo(m);delete row.logo_rival;delete row.foto;({error}=await sb.from('partidos').upsert(row))}if(error){mErr='No se pudo guardar en línea: '+error.message;renderPartidos()}}
 async function delM(id){saveM();if(!sb)return;await sb.from('partidos').delete().eq('id',id)}
