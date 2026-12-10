@@ -2000,7 +2000,7 @@ document.addEventListener('mouseover',e=>{const f=e.target.closest('.face');if(f
 document.addEventListener('focusin',e=>{const f=e.target.closest('.face');if(f)showTip(f);else hideTip()});
 document.addEventListener('scroll',hideTip,true);
 /* ---------- app instalable y versiones ---------- */
-const APP_VERSION='3.1.8';
+const APP_VERSION='3.1.9';
 document.getElementById('verchip').textContent='v'+APP_VERSION;
 (function(){
   const w=document.querySelector('.wrap');const v=document.createElement('p');v.className='appver';v.textContent='Martona United · versión '+APP_VERSION;w.appendChild(v);
@@ -2083,11 +2083,15 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')lb.hidden=true});
 // imagen de un aviso: al tocar la notificación se abre en grande
 function verImgAviso(src,alt){if(!/^https:\/\/\S+$/.test(String(src||'')))return;lb.querySelector('img').src=src;lb.querySelector('img').alt=alt||'Imagen del aviso';lb.hidden=false}
 (function(){try{const q=new URLSearchParams(location.search),im=q.get('img');if(im){verImgAviso(im);q.delete('img');history.replaceState(null,'',location.pathname+(q.toString()?'?'+q:'')+location.hash)}}catch(_){}})();
-async function apLog(m){try{const c=await caches.open('martona-aviso');const r=await c.match('./log');const a=r?await r.json():[];a.push(new Date().toTimeString().slice(0,8)+' APP '+m);await c.put('./log',new Response(JSON.stringify(a.slice(-25))))}catch(_){}}
-let apUlt=0;async function avisoPendiente(origen){try{if(!('caches' in window))return;const c=await caches.open('martona-aviso'),r=await c.match('./aviso-pendiente');
-  if(origen&&origen!=='intervalo')apLog('reviso ('+origen+'): '+(r?'hay placa':'nada'));else if(r)apLog('reviso (intervalo): hay placa');if(!r)return;const d=await r.json();await c.delete('./aviso-pendiente');
-  if(Date.now()-(d.t||0)<10*60*1000){const sp=document.getElementById('splash');if(sp)sp.remove();verImgAviso(d.image,d.title);apLog('muestro la placa')}else apLog('placa vieja, no la muestro')}catch(err){apLog('error: '+err.message)}}
-if('serviceWorker' in navigator){navigator.serviceWorker.addEventListener('message',e=>{const d=e.data||{};if(d.tipo==='aviso-img'){apLog('mensaje del SW recibido');const sp=document.getElementById('splash');if(sp)sp.remove();verImgAviso(d.image,d.title);try{caches.open('martona-aviso').then(c=>c.delete('./aviso-pendiente'))}catch(_){}}});try{navigator.serviceWorker.startMessages()}catch(_){}}
+function kvDb(){return new Promise((res,rej)=>{const r=indexedDB.open('martona-aviso',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
+function kvOp(mode,fn){return kvDb().then(db=>new Promise((res,rej)=>{const tx=db.transaction('kv',mode),q=fn(tx.objectStore('kv'));tx.oncomplete=()=>{db.close();res(q&&q.result)};tx.onerror=()=>{db.close();rej(tx.error)}}))}
+const kvGet=k=>kvOp('readonly',s=>s.get(k)),kvSet=(k,v)=>kvOp('readwrite',s=>s.put(v,k)),kvDel=k=>kvOp('readwrite',s=>s.delete(k));
+let kvLogQ=Promise.resolve();function kvLog(who,m){kvLogQ=kvLogQ.then(async()=>{try{const a=(await kvGet('log'))||[];a.push(new Date().toTimeString().slice(0,8)+' '+who+' '+m);await kvSet('log',a.slice(-30))}catch(_){}});return kvLogQ}
+const apLog=m=>kvLog('APP',m);
+async function avisoPendiente(origen){try{if(!('indexedDB' in window))return;const d=await kvGet('aviso-pendiente');
+  if(origen!=='intervalo')apLog('reviso ('+origen+'): '+(d?'hay placa':'nada'));else if(d)apLog('reviso (intervalo): hay placa');if(!d)return;await kvDel('aviso-pendiente');
+  if(Date.now()-(d.t||0)<10*60*1000){const sp=document.getElementById('splash');if(sp)sp.remove();verImgAviso(d.image,d.title);apLog('muestro la placa')}else apLog('placa vieja, no la muestro')}catch(err){apLog('error: '+(err&&err.message))}}
+if('serviceWorker' in navigator){navigator.serviceWorker.addEventListener('message',e=>{const d=e.data||{};if(d.tipo==='aviso-img'){apLog('mensaje del SW recibido');const sp=document.getElementById('splash');if(sp)sp.remove();verImgAviso(d.image,d.title);kvDel('aviso-pendiente').catch(()=>{})}});try{navigator.serviceWorker.startMessages()}catch(_){}}
 function swVer(){return new Promise(res=>{try{const c=navigator.serviceWorker.controller;if(!c)return res('ninguno');const ch=new MessageChannel();const t=setTimeout(()=>res('vieja'),1500);ch.port1.onmessage=e=>{clearTimeout(t);res(e.data)};c.postMessage('VERSION',[ch.port2])}catch(_){res('?')}})}
 async function swEstado(){try{if(!('serviceWorker' in navigator))return'';const reg=await navigator.serviceWorker.getRegistration();const v=await swVer();
   const esp=!!(reg&&(reg.waiting||reg.installing));const b=document.getElementById('sw-force');if(b)b.hidden=!(esp||v!==APP_VERSION);
@@ -2096,10 +2100,10 @@ document.addEventListener('click',async e=>{if(e.target.id!=='sw-force')return;c
   try{const reg=await navigator.serviceWorker.getRegistration();if(reg){await reg.update().catch(()=>{});const w=reg.waiting||reg.installing;
     if(w){if(w.state==='installing')await new Promise(r=>w.addEventListener('statechange',()=>{if(w.state==='installed')r()}));w.postMessage('SKIP_WAITING');setTimeout(()=>location.reload(),1500);return}}
     el.textContent='No había nada nuevo para instalar.';setTimeout(avisoDiag,1200)}catch(err){el.textContent='No se pudo: '+err.message}});
-async function avisoLogVer(){try{const r=await (await caches.open('martona-aviso')).match('./log');const a=r?await r.json():[];const el=document.getElementById('aviso-log');if(el)el.textContent=a.length?a.join('\n'):'(vacío)'}catch(_){}}
+async function avisoLogVer(){try{const a=(await kvGet('log'))||[];const el=document.getElementById('aviso-log');if(el)el.textContent=a.length?a.join('\n'):'(vacío)'}catch(_){}}
 document.addEventListener('click',e=>{if(e.target.id!=='aviso-log-copy')return;const t=document.getElementById('aviso-log').textContent;navigator.clipboard.writeText(t).then(()=>{e.target.textContent='¡Copiado!'},()=>{const r=document.createRange();r.selectNodeContents(document.getElementById('aviso-log'));const sl=getSelection();sl.removeAllRanges();sl.addRange(r)})});
-async function avisoDiag(){try{const el=document.getElementById('aviso-diag');if(!el||!('caches' in window))return;avisoLogVer();const est=await swEstado();const r=await (await caches.open('martona-aviso')).match('./ultimo-push');
-  if(!r){el.textContent='Diagnóstico: este celular todavía no registró ninguna notificación (app v'+APP_VERSION+est+').';return}const d=await r.json();
+async function avisoDiag(){try{const el=document.getElementById('aviso-diag');if(!el)return;avisoLogVer();const est=await swEstado();const d=await kvGet('ultimo-push');
+  if(!d){el.textContent='Diagnóstico: este celular todavía no registró ninguna notificación (app v'+APP_VERSION+est+').';return}
   el.textContent=`Diagnóstico: última notificación ${new Date(d.t).toLocaleTimeString('es-AR',{hour:'2-digit',minute:'2-digit'})} · ${d.image?'llegó con imagen':'llegó SIN imagen'} · sw ${d.sw||'?'}${est}`}catch(_){}}
 avisoDiag();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')setTimeout(avisoDiag,400)});
 setInterval(()=>{if(document.visibilityState==='visible')avisoPendiente('intervalo')},3000);
