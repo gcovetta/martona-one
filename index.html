@@ -839,7 +839,7 @@ if(document.readyState==='complete')done();else addEventListener('load',done);se
             <button type="button" class="mphoto" data-img="kits/tabla-talles.webp" aria-label="Ver la tabla de talles del proveedor en grande"><img src="kits/tabla-talles.webp" alt="Tabla de talles del proveedor FTL: ancho X y largo Y de cada talle, del 2 al 3XL" loading="lazy"></button>
           </div>
         </details>
-        <p class="sub2" style="margin:0">Cada uno completa su número, el nombre que quiere en la espalda (apodo, apellido o lo que quiera) y su talle. Las camisetas de los jugadores las pagan los sponsors. Si querés algo para tu hijo/a, marcá <b>Hijos/as</b>, elegí cuántos (podés cargar más de uno) y para cada uno el talle, si la querés <b>titular (blanca)</b>, <b>suplente (verde)</b> o <b>de arquero (violeta)</b>, y si es solo camiseta (<b>$36.000</b>) o el conjunto con pantalón (<b>$50.000</b>). Se guarda solo al cambiar cada dato.</p>
+        <p class="sub2" style="margin:0">Cada uno completa su número, el nombre que quiere en la espalda (apodo, apellido o lo que quiera) y su talle. Las camisetas de los jugadores las pagan los sponsors. Si querés algo para tu hijo/a, marcá <b>Hijos/as</b>, elegí cuántos (podés cargar más de uno) y para cada uno el talle, si la querés <b>titular (blanca)</b>, <b>suplente (verde)</b> o <b>de arquero (violeta)</b>, y si es solo camiseta (<b>$36.000</b>) el conjunto con pantalón (<b>$50.000</b>) o solo el short (<b>$30.000</b>). Se guarda solo al cambiar cada dato.</p>
         <div class="search"><label for="cam-q" class="sr">Filtrar camisetas</label>
           <svg class="sico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
           <input id="cam-q" type="search" placeholder="Filtrar por jugador o número" autocomplete="off"></div>
@@ -855,7 +855,7 @@ if(document.readyState==='complete')done();else addEventListener('load',done);se
       </div>
       <div class="panel" id="hpag-panel">
         <div class="toolbar"><h2>Pagos camisetas de los hijos</h2><button class="btn small primary" type="button" id="hpag-copy">Copiar para WhatsApp</button></div>
-        <p class="sub2" style="margin:0 0 6px">Se paga 50% de adelanto y 50% al entregar. Camiseta <b>$36.000</b> · Conjunto <b>$50.000</b>.</p>
+        <p class="sub2" style="margin:0 0 6px">Se paga 50% de adelanto y 50% al entregar. Camiseta <b>$36.000</b> · Conjunto <b>$50.000</b> · Short <b>$30.000</b>.</p>
         <div class="alias"><span>Transferir al alias</span><b id="hpag-alias">Nachopastore10</b><button class="btn small" type="button" id="hpag-acopy">Copiar alias</button></div>
         <div class="tbl"><table class="relev hpag"><thead><tr><th>Jugador</th><th class="n">Adelanto 50%</th><th class="n">Resta</th><th class="n">Total</th></tr></thead><tbody id="hpag-body"></tbody><tfoot id="hpag-foot"></tfoot></table></div>
         <p class="sub2" id="hpag-msg" aria-live="polite" style="margin:6px 0 0"></p>
@@ -1776,14 +1776,15 @@ const TALLES=['S','M','L','XL','2XL','3XL'],TALLES_HIJO=['2','4','6','8','10','1
 // medidas de la tabla del proveedor (FTL), en cm: X = ancho de pecho, Y = largo
 const MEDIDAS={'2':[33,47],'4':[35,50],'6':[39,53],'8':[42,56],'10':[43,59],'12':[44,62],'14':[46,65],'16':[49,68],'S':[52,71],'M':[55,74],'L':[58,77],'XL':[61,80],'2XL':[64,83],'3XL':[67,86]};
 const OLD_TALLE={XXL:'2XL',XXXL:'3XL',XS:'S'};
-const PRECIO_HIJO={camiseta:36000,conjunto:50000};
+const PRECIO_HIJO={camiseta:36000,conjunto:50000,short:30000};
 const MODELO_HIJO={titular:'Titular (blanca)',suplente:'Suplente (verde)',arquero:'Arquero (violeta)'};
 const MODELO_CORTO={titular:'blanca',suplente:'verde',arquero:'arquero'};
-const TIPO_HIJO={camiseta:'Camiseta',conjunto:'Conjunto (camiseta + pantalón)'};
+const TIPO_HIJO={camiseta:'Camiseta',conjunto:'Conjunto (camiseta + pantalón)',short:'Solo short'};
+const TIPO_CORTO={camiseta:'camiseta',conjunto:'conjunto',short:'short'};
 const plata=n=>'$'+n.toLocaleString('es-AR');
 const kidPrecio=k=>PRECIO_HIJO[k.tipo||'camiseta'];
 const hijoPrecio=p=>kidsOf(p).reduce((a,k)=>a+kidPrecio(k),0);
-const kidTxt=k=>`${k.talle?'talle '+esc(k.talle):'sin talle'} · ${k.tipo==='conjunto'?'conjunto':'camiseta'}${k.modelo?' '+MODELO_CORTO[k.modelo]:''}${k.num!==''&&k.num!=null?' · N° '+esc(k.num):''}${k.dorso?' '+esc(k.dorso):''}`;
+const kidTxt=k=>`${k.talle?'talle '+esc(k.talle):'sin talle'} · ${TIPO_CORTO[k.tipo||'camiseta']}${k.modelo?' '+MODELO_CORTO[k.modelo]:''}${k.num!==''&&k.num!=null?' · N° '+esc(k.num):''}${k.dorso?' '+esc(k.dorso):''}`;
 const med=t=>MEDIDAS[t]?`Ancho ${MEDIDAS[t][0]} · Largo ${MEDIDAS[t][1]} cm`:'';
 const dorsoSug=p=>'Ej: '+(p.nick||p.name.trim().split(/\s+/).slice(-1)[0]).toUpperCase();
 const optKid=v=>`<option value="">—</option><optgroup label="Chicos">${TALLES_HIJO.map(x=>`<option value="${x}"${x===v?' selected':''}>${x}</option>`).join('')}</optgroup><optgroup label="Adulto">${TALLES.map(x=>`<option value="${x}"${x===v?' selected':''}>${x}</option>`).join('')}</optgroup>`;
@@ -1822,7 +1823,7 @@ function renderCamisetas(){try{renderHPag()}catch(_){}
           <label for="chn-${p.id}-${i}">N°<input id="chn-${p.id}-${i}" data-k="num" type="number" min="0" max="99" inputmode="numeric" value="${esc(k.num??'')}" placeholder="—"></label>
           <label for="chd-${p.id}-${i}" class="span3">Nombre en la espalda<input id="chd-${p.id}-${i}" class="cdorso" data-k="dorso" maxlength="14" value="${esc(k.dorso||'')}" placeholder="Ej: su nombre" autocapitalize="characters"></label>
           <label for="chm-${p.id}-${i}" class="full">Modelo<select id="chm-${p.id}-${i}" data-k="modelo"><option value="">Elegí…</option>${Object.entries(MODELO_HIJO).map(([v,t])=>`<option value="${v}"${k.modelo===v?' selected':''}>${t}</option>`).join('')}</select></label>
-          <label for="chk-${p.id}-${i}" class="full">Qué lleva<select id="chk-${p.id}-${i}" data-k="tipo"><option value="camiseta"${(k.tipo||'camiseta')==='camiseta'?' selected':''}>Solo camiseta · ${plata(PRECIO_HIJO.camiseta)}</option><option value="conjunto"${k.tipo==='conjunto'?' selected':''}>Camiseta y pantalón · ${plata(PRECIO_HIJO.conjunto)}</option></select></label>
+          <label for="chk-${p.id}-${i}" class="full">Qué lleva<select id="chk-${p.id}-${i}" data-k="tipo"><option value="camiseta"${(k.tipo||'camiseta')==='camiseta'?' selected':''}>Solo camiseta · ${plata(PRECIO_HIJO.camiseta)}</option><option value="conjunto"${k.tipo==='conjunto'?' selected':''}>Camiseta y pantalón · ${plata(PRECIO_HIJO.conjunto)}</option><option value="short"${k.tipo==='short'?' selected':''}>Solo short · ${plata(PRECIO_HIJO.short)}</option></select></label>
           ${k.talle?`<p class="cammed full"><span>Talle ${k.talle}: ${med(k.talle)}</span></p>`:''}
         </fieldset>`).join('')}
         ${kidsOf(p).length?`<p class="hijopay">A pagar por lo de ${kidsOf(p).length>1?'los hijos':'el hijo/a'}: <b>${plata(hijoPrecio(p))}</b> · la camiseta del jugador la pagan los sponsors</p>`:''}
@@ -1833,7 +1834,7 @@ function renderCamisetas(){try{renderHPag()}catch(_){}
   const count=(arr,k,order)=>order.map(t=>[t,arr.filter(p=>p[k]===t).length]).filter(([,n])=>n);
   $('cam-sum').innerHTML=`<div class="camstat"><b>${withT.length}</b> de ${list.length} con talle · <b>${list.filter(p=>p.num&&p.ideal!=='DT').length}</b> con número · <b>${list.filter(p=>p.dorso).length}</b> con nombre · <b>${hijos.length}</b> para hijos</div>`
     +(withT.length?`<div class="chips">${count(withT,'talle',TALLES).map(([t,n])=>`<span class="chip"><b>${n}</b> ${t}</span>`).join('')}</div>`:'')
-    +(hijos.length?`<p class="hijotot">Lo de los hijos (${hijos.length} de ${conHijos.length} jugador${conHijos.length===1?'':'es'}): <b>${hijos.filter(k=>(k.tipo||'camiseta')==='camiseta').length}</b> camiseta${hijos.filter(k=>(k.tipo||'camiseta')==='camiseta').length===1?'':'s'} y <b>${hijos.filter(k=>k.tipo==='conjunto').length}</b> conjunto${hijos.filter(k=>k.tipo==='conjunto').length===1?'':'s'} · a cobrar <b>${plata(hijos.reduce((a,k)=>a+kidPrecio(k),0))}</b><br><span class="sub2">${Object.entries(MODELO_HIJO).map(([v,t])=>`${t}: ${hijos.filter(k=>k.modelo===v).length}`).join(' · ')}${hijos.some(k=>!k.modelo)?` · sin elegir: ${hijos.filter(k=>!k.modelo).length}`:''}</span></p>`:'')
+    +(hijos.length?`<p class="hijotot">Lo de los hijos (${hijos.length} de ${conHijos.length} jugador${conHijos.length===1?'':'es'}): <b>${hijos.filter(k=>(k.tipo||'camiseta')==='camiseta').length}</b> camiseta${hijos.filter(k=>(k.tipo||'camiseta')==='camiseta').length===1?'':'s'} · <b>${hijos.filter(k=>k.tipo==='conjunto').length}</b> conjunto${hijos.filter(k=>k.tipo==='conjunto').length===1?'':'s'}${hijos.some(k=>k.tipo==='short')?` y <b>${hijos.filter(k=>k.tipo==='short').length}</b> short${hijos.filter(k=>k.tipo==='short').length===1?'':'s'}`:''} · a cobrar <b>${plata(hijos.reduce((a,k)=>a+kidPrecio(k),0))}</b><br><span class="sub2">${Object.entries(MODELO_HIJO).map(([v,t])=>`${t}: ${hijos.filter(k=>k.modelo===v).length}`).join(' · ')}${hijos.some(k=>!k.modelo)?` · sin elegir: ${hijos.filter(k=>!k.modelo).length}`:''}</span></p>`:'')
     +(hijos.length?`<div class="chips"><span class="sub2">Hijos:</span>${count(hijos,'talle',[...TALLES_HIJO,...TALLES]).map(([t,n])=>`<span class="chip"><b>${n}</b> talle ${t}</span>`).join('')}${hijos.some(k=>!k.talle)?`<span class="chip"><b>${hijos.filter(k=>!k.talle).length}</b> sin talle</span>`:''}</div>`:'')
     +(taken.length?`<p class="sub2" style="margin:0">Números ocupados: ${taken.join(', ')}</p>`:'')+(list.length-withT.length?`<p class="sub2" style="margin:0">Falta talle: ${list.filter(p=>!p.talle).map(p=>esc(p.nick||shortName(p.name))).join(', ')}</p>`:'');
   $('cam-dup').hidden=!dups.length&&!camMsg;
@@ -1859,11 +1860,11 @@ $('cam-list').addEventListener('change',e=>{const el=e.target.closest('[data-k]'
 const HPAG_ALIAS='Nachopastore10';
 function hpagRows(){return S.players.filter(p=>kidsOf(p).length).map(p=>{const k=kidsOf(p),tot=hijoPrecio(p),ad=Math.ceil(tot/2);return{p,k,tot,ad,resta:tot-ad}}).sort((a,b)=>(a.p.nick||a.p.name).localeCompare(b.p.nick||b.p.name,'es'))}
 function renderHPag(){const R=hpagRows();if(!$('hpag-body'))return;
-  $('hpag-body').innerHTML=R.length?R.map(r=>`<tr><td><b>${esc(r.p.nick||r.p.name)}</b><br><span class="sub2">${r.k.map(k=>esc(k.dorso||'—')+(k.tipo==='conjunto'?' (conj.)':'')).join(', ')}</span></td><td class="n"><b>${plata(r.ad)}</b></td><td class="n">${plata(r.resta)}</td><td class="n">${plata(r.tot)}</td></tr>`).join(''):'<tr><td colspan="4" class="empty">Nadie pidió camisetas para los hijos todavía.</td></tr>';
+  $('hpag-body').innerHTML=R.length?R.map(r=>`<tr><td><b>${esc(r.p.nick||r.p.name)}</b><br><span class="sub2">${r.k.map(k=>esc(k.dorso||'—')+(k.tipo==='conjunto'?' (conj.)':k.tipo==='short'?' (short)':'')).join(', ')}</span></td><td class="n"><b>${plata(r.ad)}</b></td><td class="n">${plata(r.resta)}</td><td class="n">${plata(r.tot)}</td></tr>`).join(''):'<tr><td colspan="4" class="empty">Nadie pidió camisetas para los hijos todavía.</td></tr>';
   const T=R.reduce((a,r)=>({tot:a.tot+r.tot,ad:a.ad+r.ad,resta:a.resta+r.resta,n:a.n+r.k.length}),{tot:0,ad:0,resta:0,n:0});
   $('hpag-foot').innerHTML=R.length?`<tr><td><b>Total</b><br><span class="sub2">${T.n} prendas</span></td><td class="n"><b>${plata(T.ad)}</b></td><td class="n">${plata(T.resta)}</td><td class="n"><b>${plata(T.tot)}</b></td></tr>`:''}
 function hpagTxt(){const R=hpagRows();
-  return `👕 *CAMISETAS DE LOS HIJOS · MARTONA UNITED*\nAdelanto 50% ahora, el resto al entregar.\n💸 Transferir al alias: *${HPAG_ALIAS}*\n\n`+R.map(r=>`• *${r.p.nick?r.p.nick+' ('+r.p.name+')':r.p.name}* — ${r.k.map(k=>(k.dorso||'sin nombre')+' '+(k.tipo==='conjunto'?'conjunto':'camiseta')).join(', ')}\n   Adelanto: *${plata(r.ad)}* · Resta: ${plata(r.resta)} · Total: ${plata(r.tot)}`).join('\n')+`\n\nCamiseta $36.000 · Conjunto $50.000\nAlias: ${HPAG_ALIAS}`}
+  return `👕 *CAMISETAS DE LOS HIJOS · MARTONA UNITED*\nAdelanto 50% ahora, el resto al entregar.\n💸 Transferir al alias: *${HPAG_ALIAS}*\n\n`+R.map(r=>`• *${r.p.nick?r.p.nick+' ('+r.p.name+')':r.p.name}* — ${r.k.map(k=>(k.dorso||'sin nombre')+' '+TIPO_CORTO[k.tipo||'camiseta']).join(', ')}\n   Adelanto: *${plata(r.ad)}* · Resta: ${plata(r.resta)} · Total: ${plata(r.tot)}`).join('\n')+`\n\nCamiseta $36.000 · Conjunto $50.000 · Short $30.000\nAlias: ${HPAG_ALIAS}`}
 async function copiar(txt,btn,ok,orig){try{await navigator.clipboard.writeText(txt);btn.textContent=ok}catch(_){btn.textContent='No se pudo copiar'}setTimeout(()=>btn.textContent=orig,2000)}
 $('hpag-copy').onclick=()=>copiar(hpagTxt(),$('hpag-copy'),'¡Copiado! Pegalo en WhatsApp','Copiar para WhatsApp');
 $('hpag-acopy').onclick=()=>copiar(HPAG_ALIAS,$('hpag-acopy'),'Copiado','Copiar alias');
@@ -2026,7 +2027,7 @@ document.addEventListener('mouseover',e=>{const f=e.target.closest('.face');if(f
 document.addEventListener('focusin',e=>{const f=e.target.closest('.face');if(f)showTip(f);else hideTip()});
 document.addEventListener('scroll',hideTip,true);
 /* ---------- app instalable y versiones ---------- */
-const APP_VERSION='3.2.4';
+const APP_VERSION='3.2.5';
 document.getElementById('verchip').textContent='v'+APP_VERSION;
 (function(){
   const w=document.querySelector('.wrap');const v=document.createElement('p');v.className='appver';v.textContent='Martona United · versión '+APP_VERSION;w.appendChild(v);
