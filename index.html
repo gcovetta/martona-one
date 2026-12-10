@@ -617,6 +617,7 @@ input:disabled{cursor:not-allowed}
 @keyframes spLd{to{width:100%}}
 @media (prefers-reduced-motion:reduce){#splash>*,#splash .sp-bar i{animation:none}#splash .sp-bar i{width:100%}}
 .hclist{list-style:none;margin:0;padding:0}.hclist li{padding:8px 0;border-top:1px solid rgba(127,127,127,.18);font-size:14px;line-height:1.4}.hclist li:first-child{border-top:0}
+.alias{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:4px 0 10px;padding:10px 12px;border-radius:12px;background:rgba(242,194,48,.12);border:1px solid rgba(242,194,48,.35)}.alias span{font-size:13px;opacity:.8}.alias b{font-size:18px;letter-spacing:.3px;user-select:all}.alias .btn{margin-left:auto}.hpag tfoot td{border-top:2px solid rgba(127,127,127,.35);padding-top:8px}
 </style>
 
 <div id="splash" aria-hidden="true">
@@ -851,6 +852,13 @@ if(document.readyState==='complete')done();else addEventListener('load',done);se
       <div class="panel">
         <div class="toolbar"><h2>Camisetas relevadas</h2><span class="sub2" id="cam-relev-n"></span></div>
         <div class="tbl"><table class="relev"><thead><tr><th>N° · espalda</th><th>Jugador</th><th>Talle</th><th class="n">A pagar</th><th><span class="sr">Editar</span></th></tr></thead><tbody id="cam-relev"></tbody></table></div>
+      </div>
+      <div class="panel" id="hpag-panel">
+        <div class="toolbar"><h2>Pagos camisetas de los hijos</h2><button class="btn small primary" type="button" id="hpag-copy">Copiar para WhatsApp</button></div>
+        <p class="sub2" style="margin:0 0 6px">Se paga 50% de adelanto y 50% al entregar. Camiseta <b>$36.000</b> · Conjunto <b>$50.000</b>.</p>
+        <div class="alias"><span>Transferir al alias</span><b id="hpag-alias">Nachopastore10</b><button class="btn small" type="button" id="hpag-acopy">Copiar alias</button></div>
+        <div class="tbl"><table class="relev hpag"><thead><tr><th>Jugador · hijos</th><th class="n">Adelanto 50%</th><th class="n">Resta</th></tr></thead><tbody id="hpag-body"></tbody><tfoot id="hpag-foot"></tfoot></table></div>
+        <p class="sub2" id="hpag-msg" aria-live="polite" style="margin:6px 0 0"></p>
       </div>
       <div class="panel">
         <div class="toolbar"><h2>Pedido de camisetas</h2><button class="btn small" type="button" id="cam-copy">Copiar pedido</button></div>
@@ -1787,7 +1795,7 @@ let camEdit=new Set();
 function faltantesTxt(){const L=[];S.players.slice().sort((a,b)=>a.name.localeCompare(b.name,'es')).forEach(p=>{const f=[];if(!p.talle)f.push('talle');if(p.ideal!=='DT'&&!p.num&&p.num!==0)f.push('número');if(p.ideal!=='DT'&&!p.dorso)f.push('nombre');if(f.length)L.push(`• ${p.nick?p.nick+' ('+p.name+')':p.name}: falta ${f.length>1?f.slice(0,-1).join(', ')+' y '+f.at(-1):f[0]}`)});
   return L.length?`👕 CAMISETAS MARTONA UNITED\nFaltan completar en la app (solapa Camisetas):\n\n${L.join('\n')}\n\n${location.origin+location.pathname}`:'👕 Camisetas: ¡todos completaron talle, número y nombre!'}
 const camDone=p=>!!p.talle&&(p.ideal==='DT'||!!p.num);
-function renderCamisetas(){
+function renderCamisetas(){try{renderHPag()}catch(_){}
   const ae=document.activeElement;if($('v-camisetas').contains(ae)&&ae.tagName!=='BUTTON'&&ae.id!=='cam-q')return; // no pisar mientras alguien escribe
   const all=camPeople(),cq=fold($('cam-q').value.trim());
   const list=all;
@@ -1847,6 +1855,18 @@ $('cam-list').addEventListener('change',e=>{const el=e.target.closest('[data-k]'
   else if(k==='nhijos'){const n=+el.value,ks=kidsOf(p).map(x=>({...x}));while(ks.length<n)ks.push({talle:'',tipo:'camiseta',modelo:'',num:'',dorso:''});p.hijos=ks.slice(0,n);p.hijo=n>0}
   else p[k]=el.value;
   camMsg='';pushPlayer(p);el.blur();render()});
+// pagos de las camisetas de los hijos: 50% adelanto, 50% al entregar
+const HPAG_ALIAS='Nachopastore10';
+function hpagRows(){return S.players.filter(p=>kidsOf(p).length).map(p=>{const k=kidsOf(p),tot=hijoPrecio(p),ad=Math.ceil(tot/2);return{p,k,tot,ad,resta:tot-ad}}).sort((a,b)=>(a.p.nick||a.p.name).localeCompare(b.p.nick||b.p.name,'es'))}
+function renderHPag(){const R=hpagRows();if(!$('hpag-body'))return;
+  $('hpag-body').innerHTML=R.length?R.map(r=>`<tr><td><b>${esc(r.p.nick||r.p.name)}</b><br><span class="sub2">${r.k.map(k=>esc(k.dorso||'—')+(k.tipo==='conjunto'?' (conj.)':'')).join(', ')}</span></td><td class="n"><b>${plata(r.ad)}</b></td><td class="n">${plata(r.resta)}</td></tr>`).join(''):'<tr><td colspan="3" class="empty">Nadie pidió camisetas para los hijos todavía.</td></tr>';
+  const T=R.reduce((a,r)=>({tot:a.tot+r.tot,ad:a.ad+r.ad,resta:a.resta+r.resta,n:a.n+r.k.length}),{tot:0,ad:0,resta:0,n:0});
+  $('hpag-foot').innerHTML=R.length?`<tr><td><b>Total</b><br><span class="sub2">${T.n} prendas · ${plata(T.tot)}</span></td><td class="n"><b>${plata(T.ad)}</b></td><td class="n">${plata(T.resta)}</td></tr>`:''}
+function hpagTxt(){const R=hpagRows();
+  return `👕 *CAMISETAS DE LOS HIJOS · MARTONA UNITED*\nAdelanto 50% ahora, el resto al entregar.\n💸 Transferir al alias: *${HPAG_ALIAS}*\n\n`+R.map(r=>`• *${r.p.nick?r.p.nick+' ('+r.p.name+')':r.p.name}* — ${r.k.map(k=>(k.dorso||'sin nombre')+' '+(k.tipo==='conjunto'?'conjunto':'camiseta')).join(', ')}\n   Adelanto: *${plata(r.ad)}* · Resta: ${plata(r.resta)}`).join('\n')+`\n\nCamiseta $36.000 · Conjunto $50.000\nAlias: ${HPAG_ALIAS}`}
+async function copiar(txt,btn,ok,orig){try{await navigator.clipboard.writeText(txt);btn.textContent=ok}catch(_){btn.textContent='No se pudo copiar'}setTimeout(()=>btn.textContent=orig,2000)}
+$('hpag-copy').onclick=()=>copiar(hpagTxt(),$('hpag-copy'),'¡Copiado! Pegalo en WhatsApp','Copiar para WhatsApp');
+$('hpag-acopy').onclick=()=>copiar(HPAG_ALIAS,$('hpag-acopy'),'Copiado','Copiar alias');
 $('cam-copy').onclick=async()=>{
   const list=camPeople();
   const lines=['PEDIDO DE CAMISETAS · MARTONA UNITED',''];
@@ -2006,7 +2026,7 @@ document.addEventListener('mouseover',e=>{const f=e.target.closest('.face');if(f
 document.addEventListener('focusin',e=>{const f=e.target.closest('.face');if(f)showTip(f);else hideTip()});
 document.addEventListener('scroll',hideTip,true);
 /* ---------- app instalable y versiones ---------- */
-const APP_VERSION='3.2.2';
+const APP_VERSION='3.2.3';
 document.getElementById('verchip').textContent='v'+APP_VERSION;
 (function(){
   const w=document.querySelector('.wrap');const v=document.createElement('p');v.className='appver';v.textContent='Martona United · versión '+APP_VERSION;w.appendChild(v);
