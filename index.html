@@ -1148,7 +1148,7 @@ if(document.readyState==='complete')done();else addEventListener('load',done);se
         <form id="aviso-form" class="tsform" autocomplete="off">
           <label class="full" for="aviso-t">Título<input id="aviso-t" maxlength="80" required placeholder="Ej: Mañana se entrena a las 19"></label>
           <label class="full" for="aviso-x">Mensaje<textarea id="aviso-x" maxlength="400" rows="3" placeholder="Ej: Cancha 2. Traer camiseta blanca y verde."></textarea></label>
-          <label class="full" for="aviso-img">Imagen (opcional)<select id="aviso-img"><option value="">Sin imagen</option><option value="placas/ejemplo-proximo-partido.jpg">Placa: próximo partido</option><option value="placas/united-es-familia.webp">Placa: United es familia</option><option value="otra">Otra (link a una imagen)…</option></select></label>
+          <label class="full" for="aviso-img">Imagen (opcional)<select id="aviso-img"><option value="">Sin imagen</option><option value="placas/proximo-stthomas.jpg">Placa: próximo partido (St. Thomas)</option><option value="placas/ejemplo-proximo-partido.jpg">Placa: próximo partido (modelo)</option><option value="placas/united-es-familia.webp">Placa: United es familia</option><option value="otra">Otra (link a una imagen)…</option></select></label>
           <label class="full" for="aviso-url" id="aviso-url-l" hidden>Link de la imagen<input id="aviso-url" type="url" placeholder="https://…/imagen.jpg"></label>
           <div class="btns full"><button class="btn primary" type="submit" id="aviso-send">Enviar a todos</button><button class="btn small" type="button" id="aviso-test">Probármelo a mí</button></div>
         </form>
@@ -2027,7 +2027,7 @@ document.addEventListener('mouseover',e=>{const f=e.target.closest('.face');if(f
 document.addEventListener('focusin',e=>{const f=e.target.closest('.face');if(f)showTip(f);else hideTip()});
 document.addEventListener('scroll',hideTip,true);
 /* ---------- app instalable y versiones ---------- */
-const APP_VERSION='3.2.5';
+const APP_VERSION='3.3.0';
 document.getElementById('verchip').textContent='v'+APP_VERSION;
 (function(){
   const w=document.querySelector('.wrap');const v=document.createElement('p');v.className='appver';v.textContent='Martona United · versión '+APP_VERSION;w.appendChild(v);
@@ -2586,7 +2586,8 @@ $('inst-copy').onclick=async()=>{try{await navigator.clipboard.writeText('https:
 async function vapidKey(){const {data,error}=await sb.functions.invoke('enviar-aviso',{body:{accion:'clave'}});if(error||!data?.publicKey)throw new Error('falta configurar la función enviar-aviso en Supabase');return data.publicKey}
 let AVISOS=[];
 // MODO PRUEBA: solo estos jugadores (en su celular, con 'Este soy yo' elegido) ven los avisos. Para abrirlo a todos: const probador=()=>true;
-const PROBADORES=['p12'];const probador=()=>PROBADORES.includes(myId);
+// notificaciones abiertas a todo el plantel (antes: modo prueba solo para Garo)
+const PROBADORES=['p12'];const probador=()=>true;
 const avLeido=()=>{try{return +localStorage.getItem(KEY+'-aviso')||0}catch(_){return 0}};
 async function loadAvisos(){if(!sb)return;const {data,error}=await sb.from('avisos').select('*').order('creado',{ascending:false}).limit(5);if(error)return;AVISOS=data||[];renderAvisos()}
 function renderAvisos(){const box=$('avisos');if(!box)return;const recientes=AVISOS.filter(a=>Date.now()-Date.parse(a.creado)<14*864e5);
