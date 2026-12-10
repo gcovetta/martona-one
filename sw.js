@@ -1,6 +1,6 @@
 // Service worker de Martona United.
 // Cambiá VERSION en cada publicación: así la app instalada avisa que hay una versión nueva.
-const VERSION = '3.1.5';
+const VERSION = '3.1.6';
 const CACHE = 'martona-' + VERSION;
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icons/apple-touch-icon.png', './icons/icon-192.png', './icons/icon-512.png'];
 
@@ -15,7 +15,10 @@ self.addEventListener('activate', e => {
   })());
 });
 
-self.addEventListener('message', e => { if (e.data === 'SKIP_WAITING') self.skipWaiting(); });
+self.addEventListener('message', e => {
+  if (e.data === 'SKIP_WAITING') self.skipWaiting();
+  if (e.data === 'VERSION' && e.ports && e.ports[0]) e.ports[0].postMessage(VERSION);
+});
 
 self.addEventListener('fetch', e => {
   const req = e.request;
