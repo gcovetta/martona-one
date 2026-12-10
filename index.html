@@ -2533,7 +2533,7 @@ function renderAvisos(){const box=$('avisos');if(!box)return;const recientes=AVI
   const leido=avLeido();
   $('avisos-list').innerHTML=recientes.map(a=>`<div class="avi${a.id>leido?' nuevo':''}"><b>${esc(a.titulo)}</b>${a.texto?`<p>${esc(a.texto)}</p>`:''}<small>${new Date(a.creado).toLocaleString('es-AR',{weekday:'short',day:'numeric',month:'numeric',hour:'2-digit',minute:'2-digit'})}</small></div>`).join('');
   const nuevos=recientes.filter(a=>a.id>leido).length;$('avisos-n').textContent=nuevos?`${nuevos} nuevo${nuevos>1?'s':''}`:'';
-  renderPushCta();box.hidden=!recientes.length&&$('push-cta').hidden;
+  renderPushCta();box.hidden=!isAdmin()||(!recientes.length&&$('push-cta').hidden); // MODO PRUEBA: solo admin
   if(recientes.length&&!$('v-partidos').hidden)setTimeout(()=>{try{localStorage.setItem(KEY+'-aviso',String(recientes[0].id))}catch(_){}},4000);
 }
 const pushOk=()=>'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;
