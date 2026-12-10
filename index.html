@@ -386,6 +386,7 @@ input:disabled{cursor:not-allowed}
 .sponsors{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 @media (min-width:560px){.sponsors{grid-template-columns:repeat(4,minmax(0,1fr))}}
 .sponsor{height:88px;box-sizing:border-box;border-radius:12px;background:var(--surface2);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;padding:12px;overflow:hidden}
+.splink{position:relative;display:flex;align-items:center;justify-content:center;width:100%;height:100%;-webkit-tap-highlight-color:transparent}.splink:active{transform:scale(.97)}.sp-go{position:absolute;top:-6px;right:-6px;font:700 .75rem/1 var(--body);color:var(--muted);opacity:.8}
 .sponsor img{display:block;max-width:100%;max-height:62px;width:auto;height:auto;object-fit:contain}
 .sponsor img[src$="np.webp"]{max-height:36px}
 @media (max-width:559px){.sponsor:last-child{grid-column:1/-1}}
@@ -712,7 +713,7 @@ if(document.readyState==='complete')done();else addEventListener('load',done);se
         <h2>Sponsors</h2>
         <ul class="sponsors">
           <li class="sponsor"><img src="sponsors/theone.webp" alt="The One" loading="lazy"></li>
-          <li class="sponsor"><img src="sponsors/sp.webp" alt="Studio P" loading="lazy"></li>
+          <li class="sponsor"><a class="splink" href="https://studiop-it.com" target="_blank" rel="noopener" aria-label="Visitar Studio P (abre su web)"><img src="sponsors/sp.webp" alt="Studio P" loading="lazy"><span class="sp-go" aria-hidden="true">↗</span></a></li>
           <li class="sponsor"><img src="sponsors/nuevorumbo.webp" alt="Nuevo Rumbo" loading="lazy"></li>
           <li class="sponsor"><img src="sponsors/miacargo.webp" alt="MiaCargo" loading="lazy"></li>
           <li class="sponsor"><img src="sponsors/drmaya.webp" alt="Centro Veterinario Dr. Maya" loading="lazy"></li>
@@ -1933,7 +1934,7 @@ document.addEventListener('mouseover',e=>{const f=e.target.closest('.face');if(f
 document.addEventListener('focusin',e=>{const f=e.target.closest('.face');if(f)showTip(f);else hideTip()});
 document.addEventListener('scroll',hideTip,true);
 /* ---------- app instalable y versiones ---------- */
-const APP_VERSION='2.7.9';
+const APP_VERSION='2.8.0';
 document.getElementById('verchip').textContent='v'+APP_VERSION;
 (function(){
   const w=document.querySelector('.wrap');const v=document.createElement('p');v.className='appver';v.textContent='Martona United · versión '+APP_VERSION;w.appendChild(v);
