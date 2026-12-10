@@ -2027,7 +2027,7 @@ document.addEventListener('mouseover',e=>{const f=e.target.closest('.face');if(f
 document.addEventListener('focusin',e=>{const f=e.target.closest('.face');if(f)showTip(f);else hideTip()});
 document.addEventListener('scroll',hideTip,true);
 /* ---------- app instalable y versiones ---------- */
-const APP_VERSION='3.3.1';
+const APP_VERSION='3.3.2';
 document.getElementById('verchip').textContent='v'+APP_VERSION;
 (function(){
   const w=document.querySelector('.wrap');const v=document.createElement('p');v.className='appver';v.textContent='Martona United · versión '+APP_VERSION;w.appendChild(v);
@@ -2586,8 +2586,8 @@ $('inst-copy').onclick=async()=>{try{await navigator.clipboard.writeText('https:
 async function vapidKey(){const {data,error}=await sb.functions.invoke('enviar-aviso',{body:{accion:'clave'}});if(error||!data?.publicKey)throw new Error('falta configurar la función enviar-aviso en Supabase');return data.publicKey}
 let AVISOS=[];
 // MODO PRUEBA: solo estos jugadores (en su celular, con 'Este soy yo' elegido) ven los avisos. Para abrirlo a todos: const probador=()=>true;
-// MODO PRUEBA: avisos y notificaciones solo para Garo hasta que él diga de abrirlos
-const PROBADORES=['p12'];const probador=()=>PROBADORES.includes(myId);
+// avisos y notificaciones abiertos a todo el plantel (10/12/2026)
+const PROBADORES=['p12'];const probador=()=>true;
 const avLeido=()=>{try{return +localStorage.getItem(KEY+'-aviso')||0}catch(_){return 0}};
 async function loadAvisos(){if(!sb)return;const {data,error}=await sb.from('avisos').select('*').order('creado',{ascending:false}).limit(5);if(error)return;AVISOS=data||[];renderAvisos()}
 function renderAvisos(){const box=$('avisos');if(!box)return;const recientes=AVISOS.filter(a=>Date.now()-Date.parse(a.creado)<14*864e5);
