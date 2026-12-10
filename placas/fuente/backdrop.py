@@ -1,0 +1,17 @@
+exec(open('opts.py').read().split('HDR=(')[0])
+# plantilla vacía: backdrop completo con sponsors (pesos por aporte), sin camisetas
+im=bg();d=ImageDraw.Draw(im);G=(242,194,48);C=(246,238,220)
+cr=L['crest'].copy();cr.thumbnail((104,104));im.paste(cr,(230,24),cr);d.text((350,52),"MARTONA UNITED",font=f(SER,44),fill=C)
+d.line([(90,78),(210,78)],fill=G,width=5);d.line([(800,78),(990,78)],fill=G,width=5)
+wall2(im,170,9)
+im.save('plantilla-backdrop.jpg',quality=92)
+# ejemplo: próximo partido
+im2=im.copy();fade(im2,700,820);d=ImageDraw.Draw(im2)
+ov=Image.new('RGBA',(W,H),(0,0,0,0));od=ImageDraw.Draw(ov);od.rounded_rectangle((90,760,990,1210),30,fill=(10,46,30,240),outline=G,width=4);im2.paste(ov,(0,0),ov)
+fb,tw=fit(d,"PRÓXIMO PARTIDO",SER,52,700);bw=tw+80;bx=(W-bw)//2;d.polygon([(bx+20,730),(bx+bw,730),(bx+bw-20,800),(bx,800)],fill=G);ctext(d,736,"PRÓXIMO PARTIDO",fb,(16,52,32))
+cr2=L['crest'].copy();cr2.thumbnail((230,230));im2.paste(cr2,(150,860),cr2)
+ctext(d,915,"VS",f(SER,90),C)
+d.ellipse((700,860,930,1090),fill=(246,243,236));ctext(d,930,"RIVAL",f(SER,44),(40,60,50),cx=815)
+ctext(d,1110,"Sábado 14/3 · 10:00 · Country Santa Rita",f(ITA,36),C)
+ctext(d,1160,"(logo del rival, día, hora y cancha desde Estadísticas)",f(ITA,24),(188,211,194))
+footer(im2,"¡Vamos Martona!");im2.save('ejemplo-proximo-partido.jpg',quality=90)
