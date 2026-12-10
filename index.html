@@ -120,6 +120,12 @@ input,select{font:500 1rem var(--body);color:var(--ink);background:var(--surface
 .spst-i img{max-width:100%;max-height:38px;width:auto;height:auto;object-fit:contain;display:block}
 .spst-i img[src*="sp.webp"]{border-radius:7px}
 @media (prefers-reduced-motion:reduce){.spst-mv{animation:none}.spst-win{overflow-x:auto}}
+.hurtchips{display:flex;flex-wrap:wrap;gap:6px}
+.hurtchip{display:inline-flex!important;align-items:center;gap:6px;width:auto!important;min-height:32px;padding:4px 10px 4px 8px!important;border-radius:99px!important;background:var(--surface2);border:1px solid var(--line);font:600 .82rem var(--body);color:inherit;cursor:pointer}
+.hurtchip small{color:var(--neg);font-weight:700;font-size:.72rem}
+.hurtchip .hx{position:relative;width:12px;height:12px;flex:none}.hurtchip .hx::before,.hurtchip .hx::after{content:"";position:absolute;background:#d33;border-radius:1px;left:50%;top:50%;transform:translate(-50%,-50%)}.hurtchip .hx::before{width:12px;height:4px}.hurtchip .hx::after{width:4px;height:12px}
+#injnews{padding:10px 12px!important;margin-top:10px}#injnews .toolbar{margin-bottom:6px}#injnews h2{font-size:1rem}
+.placa{padding:10px!important}.placa-img{display:block;width:100%;padding:0;border:0;background:none;cursor:zoom-in;border-radius:12px;overflow:hidden}.placa-img img{width:100%;height:auto;display:block}
 .chip{font-size:.8rem;border:1px solid var(--line);border-radius:99px;padding:3px 9px;background:var(--surface2);font-variant-numeric:tabular-nums}
 .chip b{font-family:var(--display);font-size:.95rem}
 
@@ -720,6 +726,10 @@ if(document.readyState==='complete')done();else addEventListener('load',done);se
         <div class="toolbar"><h2>Lesionados</h2><span class="sub2" id="injnews-n"></span></div>
         <div id="injnews-list"></div>
       </div>
+      </div>
+      <div class="panel placa">
+        <button type="button" class="placa-img" data-img="placas/united-es-familia.webp" aria-label="Ver la placa United es Familia en grande"><img src="placas/united-es-familia-sm.webp" alt="United es Familia: las 25 camisetas de los chicos del plantel, con los sponsors" loading="lazy" width="540" height="675"></button>
+        <div class="btns" style="margin-top:10px;justify-content:center"><a class="btn small" href="placas/united-es-familia.webp" download="United-es-Familia.webp" id="placa-dl">Descargar para compartir</a></div>
       </div>
       <div class="panel">
         <h2>Partidos</h2>
@@ -1855,7 +1865,7 @@ function renderBdNews(){
   // lesionados: los que tienen semanas cargadas, primero los que vuelven antes
   const inj=S.players.filter(p=>p.inj).map(p=>({p,w:weeksLeft(p)})).sort((a,b)=>(a.w??99)-(b.w??99));
   $('injnews-n').textContent=inj.length?`${inj.length} fuera`:'';
-  $('injnews-list').innerHTML=inj.length?inj.map(({p,w})=>`<button type="button" class="bdrow hurtrow" data-id="${p.id}">${avatar(p,'')}<span class="bdn">${esc(dn(p))}</span><span class="bdd">${w===null?'sin fecha':w===0?'por volver':`vuelve en ${w} sem.`}</span></button>`).join(''):'<p class="empty">No hay lesionados. ¡Todos disponibles!</p>';
+  $('injnews-list').innerHTML=inj.length?`<div class="hurtchips">${inj.map(({p,w})=>`<button type="button" class="bdrow hurtchip" data-id="${p.id}"><span class="hx" aria-hidden="true"></span>${esc(p.nick||p.name.split(' ')[0]+' '+(p.name.split(' ')[1]||'').slice(0,1)+'.')}<small>${w===null?'s/f':w===0?'ya vuelve':`${w} sem`}</small></button>`).join('')}</div>`:'<p class="empty" style="margin:0">Todos disponibles.</p>';
 }
 function renderBday(){renderBdNews();
   const list=S.players.filter(p=>p.bday).map(p=>({p,d:daysTo(p.bday)})).filter(x=>x.d<=7).sort((a,b)=>a.d-b.d);
@@ -1965,7 +1975,7 @@ document.addEventListener('mouseover',e=>{const f=e.target.closest('.face');if(f
 document.addEventListener('focusin',e=>{const f=e.target.closest('.face');if(f)showTip(f);else hideTip()});
 document.addEventListener('scroll',hideTip,true);
 /* ---------- app instalable y versiones ---------- */
-const APP_VERSION='2.9.4';
+const APP_VERSION='2.9.5';
 document.getElementById('verchip').textContent='v'+APP_VERSION;
 (function(){
   const w=document.querySelector('.wrap');const v=document.createElement('p');v.className='appver';v.textContent='Martona United · versión '+APP_VERSION;w.appendChild(v);
