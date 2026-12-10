@@ -105,6 +105,9 @@ input,select{font:500 1rem var(--body);color:var(--ink);background:var(--surface
 .pill.ok{background:var(--ok)}.pill.alt{background:var(--alt);color:#231a00}.pill.bad{background:var(--bad)}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
 .nodni{display:flex;flex-direction:column;gap:6px}.ndrow{display:flex;align-items:center;gap:10px;background:var(--surface2);border:1px solid var(--line);border-radius:12px;padding:6px 10px;color:inherit;font:600 .92rem var(--body);text-align:left;cursor:pointer;min-height:44px}.ndrow>span:last-child{display:flex;flex-direction:column;min-width:0}.ndrow small{font:500 .8rem var(--body);color:var(--muted)}.ndrow .av{width:32px;height:32px;font-size:.7rem;flex:none}.ndrow .av .num,.ndrow .av .foot,.ndrow .av .inj{display:none}
+.uso-big{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.uso-big>div{background:var(--surface2);border:1px solid var(--line);border-radius:12px;padding:10px;text-align:center}.uso-big b{display:block;font:800 1.8rem/1 var(--display)}.uso-big span{font-size:.75rem;color:var(--muted)}
+.uso-list{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-direction:column;gap:4px}.uso-list li{display:grid;grid-template-columns:1fr auto;gap:2px 8px;padding:6px 0;border-bottom:1px solid var(--line);font-size:.88rem}.uso-list small{grid-column:1/-1;color:var(--muted)}.uso-tag{font-size:.72rem;font-weight:700;border-radius:99px;padding:2px 8px;background:var(--surface2);border:1px solid var(--line)}.uso-tag.app{color:#2f8a4f}
+#uso-panel .ph{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px}#uso-panel .ph h2{margin:0}#uso-panel select{width:auto}
 .chip{font-size:.8rem;border:1px solid var(--line);border-radius:99px;padding:3px 9px;background:var(--surface2);font-variant-numeric:tabular-nums}
 .chip b{font-family:var(--display);font-size:.95rem}
 
@@ -1087,6 +1090,10 @@ if(document.readyState==='complete')done();else addEventListener('load',done);se
 
   <section id="v-general" class="view" hidden>
     <div style="display:flex;flex-direction:column;gap:16px">
+      <div class="panel" id="uso-panel" hidden>
+        <div class="ph"><h2>Uso de la app</h2><select id="uso-dias" aria-label="Período"><option value="7">Últimos 7 días</option><option value="30">Últimos 30 días</option><option value="3650">Desde el inicio</option></select></div>
+        <div id="uso-out"><p class="empty">Cargando…</p></div>
+      </div>
       <div class="panel" id="aut-panel">
         <h2>Autorización de visitante</h2>
         <p class="sub2" style="margin:0">Arma la lista del plantel con nombre, apellido y DNI para mandarle al barrio o club donde jugamos de visitante.</p>
@@ -1926,7 +1933,7 @@ document.addEventListener('mouseover',e=>{const f=e.target.closest('.face');if(f
 document.addEventListener('focusin',e=>{const f=e.target.closest('.face');if(f)showTip(f);else hideTip()});
 document.addEventListener('scroll',hideTip,true);
 /* ---------- app instalable y versiones ---------- */
-const APP_VERSION='2.7.8';
+const APP_VERSION='2.7.9';
 document.getElementById('verchip').textContent='v'+APP_VERSION;
 (function(){
   const w=document.querySelector('.wrap');const v=document.createElement('p');v.className='appver';v.textContent='Martona United · versión '+APP_VERSION;w.appendChild(v);
@@ -2422,7 +2429,30 @@ $('v-torneo').addEventListener('click',e=>{const b=e.target.closest('button');if
   else if(d.tbdel){TN.tabla.splice(+d.tbdel,1);renderTorneo()}});
 
 /* ---------- general: autorización de visitante con nombre, apellido y DNI ---------- */
-function renderGeneral(){
+// ---- uso de la app (solo admin) ----
+const MODO=()=>(matchMedia('(display-mode: standalone)').matches||navigator.standalone)?'app':'web';
+const PLAT=()=>{const u=navigator.userAgent;return /iPhone|iPad|iPod/.test(u)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1)?'iPhone':/Android/.test(u)?'Android':'Compu'};
+function devId(){try{let d=localStorage.getItem(KEY+'-dev');if(!d){d=(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2));localStorage.setItem(KEY+'-dev',d)}return d}catch(_){return ''}}
+async function regVisita(){if(!sb)return;const d=devId();if(!d)return;try{await sb.rpc('registrar_visita',{p_disp:d,p_jugador:myId||'',p_modo:MODO(),p_plat:PLAT(),p_ver:APP_VERSION})}catch(_){}}
+let USO=null;
+async function loadUso(){if(!sb||!isAdmin())return;const {data,error}=await sb.rpc('ver_visitas',{p_pin:apin()});USO=error?{err:error.message}:data||[];renderUso()}
+function renderUso(){const box=$('uso-panel');if(!box)return;try{USO}catch(_){return}box.hidden=!isAdmin();if(!isAdmin())return;
+  if(!USO){$('uso-out').innerHTML='<p class="empty">Cargando…</p>';loadUso();return}
+  if(USO.err){$('uso-out').innerHTML=`<p class="empty">${/visitas|function/i.test(USO.err)?'Falta correr <b>supabase/visitas.sql</b> en Supabase para empezar a contar.':esc(USO.err)}</p>`;return}
+  const dias=+$('uso-dias').value,desde=Date.now()-dias*864e5,R=USO.filter(v=>Date.parse(v.ultima)>=desde);
+  const app=R.filter(v=>v.modo==='app').length,web=R.length-app,pl=k=>R.filter(v=>v.plataforma===k).length;
+  const quien=new Set(R.filter(v=>v.jugador_id).map(v=>v.jugador_id));
+  const sinApp=S.players.filter(p=>!USO.some(v=>v.jugador_id===p.id&&v.modo==='app'));
+  const cuando=t=>{const m=Math.round((Date.now()-Date.parse(t))/6e4);return m<60?`hace ${m} min`:m<1440?`hace ${Math.round(m/60)} h`:`hace ${Math.round(m/1440)} d`};
+  const fila=v=>{const p=v.jugador_id&&byId(v.jugador_id);return `<li><span>${p?esc(dn(p)):'<i>Sin perfil elegido</i>'}</span><span class="uso-tag ${v.modo}">${v.modo==='app'?'App':'Web'} · ${esc(v.plataforma||'')}</span><small>${cuando(v.ultima)}</small></li>`};
+  $('uso-out').innerHTML=R.length?`<div class="uso-big"><div><b>${R.length}</b><span>dispositivos</span></div><div><b>${app}</b><span>app instalada</span></div><div><b>${web}</b><span>navegador</span></div></div>
+  <p class="sub2" style="margin:8px 0">${quien.size} jugadores identificados · ${pl('iPhone')} iPhone · ${pl('Android')} Android · ${pl('Compu')} compu</p>
+  <details class="fold"><summary>Ver quién y cuándo</summary><ul class="uso-list">${R.map(fila).join('')}</ul></details>
+  ${sinApp.length?`<details class="fold"><summary>Todavía sin la app instalada (${sinApp.length})</summary><p class="sub2">${sinApp.map(p=>esc(dn(p))).join(', ')}</p></details>`:''}`
+  :'<p class="empty">Todavía no hay aperturas registradas en este período.</p>';
+}
+$('uso-dias').onchange=renderUso;
+function renderGeneral(){renderUso();
   const adm=isAdmin();$('aut-lock').hidden=adm;$('aut-form').hidden=!adm;if(!adm)$('aut-out').hidden=true;
   const sel=$('aut-riv');if(document.activeElement===sel)return;const cur=sel.value;
   const R=(typeof TN!=='undefined'?TN.rivales:[]).slice().sort((a,b)=>a.nombre.localeCompare(b.nombre,'es'));
@@ -2463,7 +2493,7 @@ function renderAdmin(){
   if(g('adm-out'))g('adm-out').onclick=()=>{try{localStorage.removeItem(KEY+'-admin');localStorage.removeItem(KEY+'-apin')}catch(_){};CONT={};mReset();renderAdmin()};
   if(g('adm-form'))g('adm-form').onsubmit=async ev=>{ev.preventDefault();
     const ok=(await sha('martona-admin:'+g('adm-pin').value.trim()))===ADMIN_HASH;
-    if(ok){try{localStorage.setItem(KEY+'-admin','1');localStorage.setItem(KEY+'-apin',g('adm-pin').value.trim())}catch(_){};loadContacts();pullTS();adminOpen=false;adminErr=''}else adminErr='PIN incorrecto.';
+    if(ok){try{localStorage.setItem(KEY+'-admin','1');localStorage.setItem(KEY+'-apin',g('adm-pin').value.trim())}catch(_){};loadContacts();pullTS();USO=null;adminOpen=false;adminErr=''}else adminErr='PIN incorrecto.';
     renderAdmin()};
 }
 
@@ -2521,5 +2551,5 @@ $('nodni-copy').onclick=async()=>{const L=incompletos();
   try{await navigator.clipboard.writeText(t);$('nodni-msg').textContent='Copiado ✓'}catch(_){$('nodni-msg').textContent='No se pudo copiar'}setTimeout(()=>$('nodni-msg').textContent='',2500)};
 function render(){hideTip();renderMe();renderNoDni();if(typeof renderDniBox==='function')renderDniBox();renderPartidos();renderQ();renderCamisetas();renderTally();renderTemas();if(typeof renderTeso==='function')renderTeso();if(!$('v-general').hidden&&typeof renderGeneral==='function')renderGeneral();if(typeof renderTorneo==='function'&&!$('v-torneo').hidden&&!(document.activeElement&&document.activeElement.closest&&document.activeElement.closest('#v-torneo')))renderTorneo();const C=counts();renderCancha(C);renderTabla(C);renderPlantel()}
 let t0='partidos';try{t0=sessionStorage.getItem(KEY+'-tab')||'partidos'}catch(e){}
-prev();tReset();mReset();loadContacts();if(!['cancha','partidos','plantel','temas','camisetas','tesoreria','torneo','general','instalar'].includes(t0))t0='partidos';showTab(t0);pull();pullT2();pullM();pullTS();pullTN();loadCEst();listen();
+prev();tReset();mReset();loadContacts();if(!['cancha','partidos','plantel','temas','camisetas','tesoreria','torneo','general','instalar'].includes(t0))t0='partidos';showTab(t0);pull();pullT2();pullM();pullTS();pullTN();loadCEst();listen();setTimeout(regVisita,1500);
 </script>
