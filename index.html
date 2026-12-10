@@ -616,6 +616,7 @@ input:disabled{cursor:not-allowed}
 @keyframes spUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 @keyframes spLd{to{width:100%}}
 @media (prefers-reduced-motion:reduce){#splash>*,#splash .sp-bar i{animation:none}#splash .sp-bar i{width:100%}}
+.hclist{list-style:none;margin:0;padding:0}.hclist li{padding:8px 0;border-top:1px solid rgba(127,127,127,.18);font-size:14px;line-height:1.4}.hclist li:first-child{border-top:0}
 </style>
 
 <div id="splash" aria-hidden="true">
@@ -1149,6 +1150,11 @@ if(document.readyState==='complete')done();else addEventListener('load',done);se
       <div class="panel" id="uso-panel" hidden>
         <div class="ph"><h2>Uso de la app</h2><select id="uso-dias" aria-label="Período"><option value="7">Últimos 7 días</option><option value="30">Últimos 30 días</option><option value="3650">Desde el inicio</option></select></div>
         <div id="uso-out"><p class="empty">Cargando…</p></div>
+      </div>
+      <div class="panel" id="hc-panel" hidden>
+        <div class="ph"><h2>Historial de contactos</h2><button type="button" class="btn small" id="hc-reload">Actualizar</button></div>
+        <p class="sub2" style="margin:0 0 8px">Cada cambio de DNI, mail o teléfono: cuándo, qué cambió y quién estaba elegido en la app al guardarlo. Solo lo ven los admin.</p>
+        <div id="hc-out"><p class="empty">Cargando…</p></div>
       </div>
       <div class="panel" id="aut-panel">
         <h2>Autorización de visitante</h2>
@@ -2000,7 +2006,7 @@ document.addEventListener('mouseover',e=>{const f=e.target.closest('.face');if(f
 document.addEventListener('focusin',e=>{const f=e.target.closest('.face');if(f)showTip(f);else hideTip()});
 document.addEventListener('scroll',hideTip,true);
 /* ---------- app instalable y versiones ---------- */
-const APP_VERSION='3.2.1';
+const APP_VERSION='3.2.2';
 document.getElementById('verchip').textContent='v'+APP_VERSION;
 (function(){
   const w=document.querySelector('.wrap');const v=document.createElement('p');v.className='appver';v.textContent='Martona United · versión '+APP_VERSION;w.appendChild(v);
@@ -2608,7 +2614,18 @@ $('aviso-form').onsubmit=e=>{e.preventDefault();enviarAviso(false)};$('aviso-tes
 async function loadSubs(){if(!sb||!isAdmin())return;const {data,error}=await sb.rpc('ver_subs',{p_pin:apin()});if(error){$('subs-n').textContent='';$('subs-list').textContent=/ver_subs|function/i.test(error.message)?'Falta correr supabase/avisos.sql.':error.message;return}
   const ids=new Set((data||[]).map(r=>r.jugador_id).filter(Boolean));$('subs-n').textContent=`(${(data||[]).length})`;
   const no=S.players.filter(p=>!ids.has(p.id));$('subs-list').innerHTML=`<b>Activados:</b> ${S.players.filter(p=>ids.has(p.id)).map(p=>esc(dn(p))).join(', ')||'nadie todavía'}${(data||[]).some(r=>!r.jugador_id)?' + otros sin perfil':''}<br><b>Sin activar:</b> ${no.map(p=>esc(dn(p))).join(', ')}`}
-function renderGeneral(){renderUso();if($('aviso-admin')){$('aviso-admin').hidden=!(isAdmin()&&probador());if(isAdmin()&&probador())loadSubs()}
+let HC=null;
+const hcVal=(c,v)=>!v?'(vacío)':c==='dni'?'••'+String(v).slice(-3):c==='telefono'?'••'+String(v).replace(/\D/g,'').slice(-4):String(v).replace(/^(.{2}).*(@.*)$/,'$1•••$2');
+async function loadHC(){if(!sb||!isAdmin()||!apin())return;const {data,error}=await sb.rpc('ver_historial_contactos',{p_pin:apin()});HC=error?{err:error.message}:data||[];renderHC()}
+function renderHC(){const box=$('hc-panel');if(!box)return;box.hidden=!isAdmin();if(!isAdmin())return;
+  if(!HC){$('hc-out').innerHTML='<p class="empty">Cargando…</p>';loadHC();return}
+  if(HC.err){$('hc-out').innerHTML='<p class="empty">'+(/ver_historial_contactos|function/i.test(HC.err)?'Falta correr <b>supabase/contactos_historial.sql</b> en Supabase.':esc(HC.err))+'</p>';return}
+  if(!HC.length){$('hc-out').innerHTML='<p class="empty">Todavía no hay cambios registrados.</p>';return}
+  const NM={dni:'DNI',email:'Mail',telefono:'Teléfono'},nm=id=>{const p=id&&byId(id);return p?(p.nick||p.name):''};
+  $('hc-out').innerHTML='<ul class="hclist">'+HC.slice(0,40).map(h=>{const d=new Date(h.cuando);const q=nm(h.quien);const quien=!h.quien?'nadie elegido':h.quien===h.jugador_id?'el mismo jugador':q||h.quien;
+    return `<li><b>${esc(nm(h.jugador_id)||h.jugador_id)}</b> · ${NM[h.campo]||h.campo}: ${esc(hcVal(h.campo,h.antes))} → ${esc(hcVal(h.campo,h.despues))}<br><span class="sub2">${d.toLocaleDateString('es-AR',{day:'2-digit',month:'2-digit'})} ${d.toLocaleTimeString('es-AR',{hour:'2-digit',minute:'2-digit'})} · lo cambió: ${esc(quien)} · ${esc(h.plataforma||'')} ${h.dispositivo?'#'+esc(String(h.dispositivo).slice(0,4)):''}</span></li>`}).join('')+'</ul>'}
+document.addEventListener('click',e=>{if(e.target.id==='hc-reload'){HC=null;renderHC()}});
+function renderGeneral(){renderUso();renderHC();if($('aviso-admin')){$('aviso-admin').hidden=!(isAdmin()&&probador());if(isAdmin()&&probador())loadSubs()}
   const adm=isAdmin();$('aut-lock').hidden=adm;$('aut-form').hidden=!adm;if(!adm)$('aut-out').hidden=true;
   const sel=$('aut-riv');if(document.activeElement===sel)return;const cur=sel.value;
   const R=(typeof TN!=='undefined'?TN.rivales:[]).slice().sort((a,b)=>a.nombre.localeCompare(b.nombre,'es'));
@@ -2668,7 +2685,10 @@ async function saveContact(id,email,tel,dni,wait){
   if(isAdmin()){const o=CONT[id]||{};CONT[id]={email:email||o.email||'',tel:tel||o.tel||'',dni:dni||o.dni||''}}
   if(!sb)return;
   if(wait)await wait;
-  let {error}=await sb.rpc('guardar_contacto',{p_id:id,p_email:email||null,p_tel:tel||null,p_dni:dni||null});
+  let quien='';try{quien=myId||''}catch(_){}
+  let {error}=await sb.rpc('guardar_contacto',{p_id:id,p_email:email||null,p_tel:tel||null,p_dni:dni||null,p_quien:quien||null,p_disp:devId(),p_plat:PLAT()});
+  // si todavía no se corrió contactos_historial.sql, guarda igual sin registrar quién
+  if(error&&/function|parameter|guardar_contacto/i.test(error.message))({error}=await sb.rpc('guardar_contacto',{p_id:id,p_email:email||null,p_tel:tel||null,p_dni:dni||null}));
   // si todavía no se corrió dni.sql, guarda al menos email y teléfono
   if(error&&dni){const r2=await sb.rpc('guardar_contacto',{p_id:id,p_email:email||null,p_tel:tel||null});if(!r2.error){setSync('off','El DNI no se guardó: falta correr supabase/dni.sql en Supabase.');return}error=r2.error}
   if(error){setSync('off','No se pudo guardar el contacto: '+error.message);alert('Ojo: no se pudo guardar el '+(dni?'DNI':'contacto')+'. Probá de nuevo con internet.\n('+error.message+')');return}
