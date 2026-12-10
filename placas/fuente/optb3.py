@@ -6,12 +6,18 @@ for ri,row in enumerate(rowsB):
     n=len(row);step=(W-60)/n
     for i,(nm,nu,k) in enumerate(row):
         sh=sized(nm,nu,k,hs[ri]);cx=30+step*(i+.5);put(im,sh,cx-sh.width/2,ys[ri])
-gx=18;top=ys[2]+hs[2]+62
-d=ImageDraw.Draw(im);ctext(d,top-4,"NOS BANCAN",f(ITA,24),(188,211,194));top+=30
-w1,w2,h1=440,300,84;x0=(W-(w1+gx+w2))//2
-tile(im,x0,top,w1,h1,'theone');tile(im,x0+w1+gx,top,w2,h1,'drmaya')
-y=top+h1+10;h2=58;w3=148;x0=(W-(5*w3+4*gx))//2
-for i,k in enumerate(['fp','nr','sp','mia','np']): tile(im,x0+i*(w3+gx),y,w3,h2,k)
-y2=y+h2
+def flo(im,key,cx,cy,mw,mh):
+    lg=Image.open(key).convert('RGBA');lg.thumbnail((mw,mh),Image.LANCZOS)
+    sh=Image.new('RGBA',lg.size,(0,0,0,0));sh.putalpha(lg.split()[3].point(lambda v:int(v*.5)));sh=sh.filter(ImageFilter.GaussianBlur(5))
+    x=int(cx-lg.width/2);y=int(cy-lg.height/2);im.paste(sh,(x+3,y+6),sh);im.paste(lg,(x,y),lg)
+def wall1(im,top):
+    flo(im,'theone-crema.png',W/2-150,top+60,560,84);flo(im,'drmaya-pleno.png',W/2+330,top+60,200,130)
+    y=top+175
+    for k,cx,mw,mh in [('fp-badge.png',150,170,64),('nr-badge.png',340,150,84),('sp-c.png',515,58,58),('mia-badge.png',705,180,64),('np-negro.png',905,70,70)]:
+        flo(im,k,cx,y,mw,mh)
+    return y+45
+top=ys[2]+hs[2]+30
+d=ImageDraw.Draw(im);ctext(d,top,"NOS BANCAN",f(ITA,24),(188,211,194))
+y2=wall1(im,top+20)
 print('fin sponsors',y2,'footer',H-112)
 footer(im,"¡United es familia!");im.save('united-es-familia-B2.jpg',quality=90)
