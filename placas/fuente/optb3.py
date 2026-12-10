@@ -11,11 +11,12 @@ def flo(im,key,cx,cy,mw,mh):
     sh=Image.new('RGBA',lg.size,(0,0,0,0));sh.putalpha(lg.split()[3].point(lambda v:int(v*.5)));sh=sh.filter(ImageFilter.GaussianBlur(5))
     x=int(cx-lg.width/2);y=int(cy-lg.height/2);im.paste(sh,(x+3,y+6),sh);im.paste(lg,(x,y),lg)
 def wall1(im,top):
-    flo(im,'theone-crema.png',W/2-150,top+60,560,84);flo(im,'drmaya-pleno.png',W/2+330,top+60,200,130)
-    y=top+175
-    for k,cx,mw,mh in [('fp-badge.png',150,170,64),('nr-badge.png',340,150,84),('sp-c.png',515,58,58),('mia-badge.png',705,180,64),('np-negro.png',905,70,70)]:
-        flo(im,k,cx,y,mw,mh)
-    return y+45
+    # tamaños según aporte: The One $1.300.000, Dr. Maya $1.100.000, resto $350.000 c/u (todos iguales)
+    flo(im,'theone-crema.png',W/2-140,top+62,540,84);flo(im,'drmaya-pleno.png',W/2+320,top+62,220,140)
+    y=top+178
+    for i,k in enumerate(['b-fp.png','b-nr.png','b-sp.png','b-mia.png','b-np.png']):
+        flo(im,k,W/2+(i-2)*188,y,168,72)
+    return y+40
 top=ys[2]+hs[2]+30
 d=ImageDraw.Draw(im);ctext(d,top,"NOS BANCAN",f(ITA,24),(188,211,194))
 y2=wall1(im,top+20)
