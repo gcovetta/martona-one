@@ -1159,6 +1159,12 @@ if(document.readyState==='complete')done();else addEventListener('load',done);se
         <div class="ph"><h2>Uso de la app</h2><select id="uso-dias" aria-label="Período"><option value="7">Últimos 7 días</option><option value="30">Últimos 30 días</option><option value="3650">Desde el inicio</option></select></div>
         <div id="uso-out"><p class="empty">Cargando…</p></div>
       </div>
+      <div class="panel" id="exp-panel" hidden>
+        <div class="ph"><h2>Exportar datos del plantel</h2></div>
+        <p class="sub2" style="margin:0 0 10px">Baja un Excel con todos los jugadores (DNI, teléfono, mail, nacimiento, puesto, camiseta, talle) y una hoja con las camisetas de los hijos. Solo admin: tiene datos personales, no lo compartas en el grupo.</p>
+        <button type="button" class="btn primary" id="exp-xlsx">Descargar Excel</button>
+        <p class="sub2" id="exp-msg" aria-live="polite" style="margin:8px 0 0"></p>
+      </div>
       <div class="panel" id="hc-panel" hidden>
         <div class="ph"><h2>Historial de contactos</h2><button type="button" class="btn small" id="hc-reload">Actualizar</button></div>
         <p class="sub2" style="margin:0 0 8px">Cada cambio de DNI, mail o teléfono: cuándo, qué cambió y quién estaba elegido en la app al guardarlo. Solo lo ven los admin.</p>
@@ -2027,7 +2033,7 @@ document.addEventListener('mouseover',e=>{const f=e.target.closest('.face');if(f
 document.addEventListener('focusin',e=>{const f=e.target.closest('.face');if(f)showTip(f);else hideTip()});
 document.addEventListener('scroll',hideTip,true);
 /* ---------- app instalable y versiones ---------- */
-const APP_VERSION='3.3.3';
+const APP_VERSION='3.3.4';
 document.getElementById('verchip').textContent='v'+APP_VERSION;
 (function(){
   const w=document.querySelector('.wrap');const v=document.createElement('p');v.className='appver';v.textContent='Martona United · versión '+APP_VERSION;w.appendChild(v);
@@ -2646,7 +2652,31 @@ function renderHC(){const box=$('hc-panel');if(!box)return;box.hidden=!isAdmin()
   $('hc-out').innerHTML='<ul class="hclist">'+HC.slice(0,40).map(h=>{const d=new Date(h.cuando);const q=nm(h.quien);const quien=!h.quien?'nadie elegido':h.quien===h.jugador_id?'el mismo jugador':q||h.quien;
     return `<li><b>${esc(nm(h.jugador_id)||h.jugador_id)}</b> · ${NM[h.campo]||h.campo}: ${esc(hcVal(h.campo,h.antes))} → ${esc(hcVal(h.campo,h.despues))}<br><span class="sub2">${d.toLocaleDateString('es-AR',{day:'2-digit',month:'2-digit'})} ${d.toLocaleTimeString('es-AR',{hour:'2-digit',minute:'2-digit'})} · lo cambió: ${esc(quien)} · ${esc(h.plataforma||'')} ${h.dispositivo?'#'+esc(String(h.dispositivo).slice(0,4)):''}</span></li>`}).join('')+'</ul>'}
 document.addEventListener('click',e=>{if(e.target.id==='hc-reload'){HC=null;renderHC()}});
-function renderGeneral(){renderUso();renderHC();if($('aviso-admin')){$('aviso-admin').hidden=!(isAdmin()&&probador());if(isAdmin()&&probador())loadSubs()}
+// exportación a Excel (solo admin): carga SheetJS recién cuando se usa
+function cargarXLSX(){return window.XLSX?Promise.resolve():new Promise((ok,ko)=>{const sc=document.createElement('script');sc.src='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';sc.onload=ok;sc.onerror=()=>ko(new Error('No se pudo cargar el generador de Excel (¿sin internet?)'));document.head.appendChild(sc)})}
+async function exportarExcel(){const msg=$('exp-msg'),btn=$('exp-xlsx');if(!isAdmin()){msg.textContent='Solo para admin.';return}
+  btn.disabled=true;msg.textContent='Armando el Excel…';
+  try{await cargarXLSX();try{await loadContacts()}catch(_){}
+    const anio=new Date().getFullYear();
+    const pos=k=>k?(POS[k]?POS[k].n:k==='DT'?'Director técnico':k):'';
+    const fecha=p=>{if(!p.bday)return'';const [m,d]=String(p.bday).split('-');return d&&m?`${d}/${m}${p.byear?'/'+p.byear:''}`:''};
+    const L=S.players.slice().sort((a,b)=>a.name.localeCompare(b.name,'es'));
+    const J=L.map(p=>{const c=CONT[p.id]||{};return{'Nombre y apellido':p.name,'Apodo':p.nick||'','Rol':p.ideal==='DT'?'Cuerpo técnico':p.guest?'Invitado':'Socio','UF':p.uf||'',
+      'DNI':c.dni||'','Teléfono':c.tel||'','Mail':c.email||'','Fecha de nacimiento':fecha(p),'Año':p.byear?+p.byear:'',['Edad en '+anio]:p.byear?anio-(+p.byear):'',
+      'Puesto':pos(p.ideal),'Alternativa 1':pos(p.alt1),'Alternativa 2':pos(p.alt2),'Pie hábil':FOOT[p.foot]||'','Número':p.num?+p.num||p.num:'','Nombre en la camiseta':p.dorso||'','Talle':p.talle||'',
+      'Lesionado':p.inj?'Sí':'','Hijos (prendas)':kidsOf(p).length||''}});
+    const H=[];L.forEach(p=>kidsOf(p).forEach(k=>H.push({'Jugador':p.name,'Apodo':p.nick||'','Nombre en la camiseta':k.dorso||'','Número':k.num!==''&&k.num!=null?+k.num||k.num:'','Modelo':MODELO_HIJO[k.modelo]||k.modelo||'','Qué lleva':TIPO_HIJO[k.tipo||'camiseta']||k.tipo||'','Talle':k.talle||'','Precio':PRECIO_HIJO[k.tipo||'camiseta']||''})));
+    const wb=XLSX.utils.book_new();
+    const add=(rows,name,w)=>{const ws=XLSX.utils.json_to_sheet(rows);ws['!cols']=w.map(x=>({wch:x}));if(rows.length)ws['!autofilter']={ref:ws['!ref']};XLSX.utils.book_append_sheet(wb,ws,name)};
+    add(J,'Jugadores',[24,12,13,6,12,15,28,14,6,6,22,22,22,10,8,18,7,10,9]);
+    add(H,'Hijos',[24,12,18,8,18,30,7,10]);
+    const d=new Date(),f=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+    XLSX.writeFile(wb,`martona-united-plantel-${f}.xlsx`);
+    const sinDni=J.filter(r=>!r.DNI).length;msg.textContent=`Listo: ${J.length} jugadores y ${H.length} prendas de hijos.`+(Object.keys(CONT).length?'':' Ojo: no se pudieron leer los contactos (DNI/teléfono/mail); volvé a entrar con el PIN.')+(sinDni&&Object.keys(CONT).length?` ${sinDni} sin DNI cargado.`:'')}
+  catch(e){msg.textContent='No se pudo: '+e.message}
+  btn.disabled=false}
+document.addEventListener('click',e=>{if(e.target.id==='exp-xlsx')exportarExcel()});
+function renderGeneral(){renderUso();renderHC();if($('exp-panel'))$('exp-panel').hidden=!isAdmin();if($('aviso-admin')){$('aviso-admin').hidden=!(isAdmin()&&probador());if(isAdmin()&&probador())loadSubs()}
   const adm=isAdmin();$('aut-lock').hidden=adm;$('aut-form').hidden=!adm;if(!adm)$('aut-out').hidden=true;
   const sel=$('aut-riv');if(document.activeElement===sel)return;const cur=sel.value;
   const R=(typeof TN!=='undefined'?TN.rivales:[]).slice().sort((a,b)=>a.nombre.localeCompare(b.nombre,'es'));
