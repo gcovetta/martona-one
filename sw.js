@@ -1,6 +1,6 @@
 // Service worker de Martona United.
 // Cambiá VERSION en cada publicación: así la app instalada avisa que hay una versión nueva.
-const VERSION = '3.1.3';
+const VERSION = '3.1.4';
 const CACHE = 'martona-' + VERSION;
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icons/apple-touch-icon.png', './icons/icon-192.png', './icons/icon-512.png'];
 
@@ -10,7 +10,7 @@ self.addEventListener('install', e => {
 
 self.addEventListener('activate', e => {
   e.waitUntil((async () => {
-    for (const k of await caches.keys()) if (k !== CACHE) await caches.delete(k);
+    for (const k of await caches.keys()) if (k !== CACHE && k !== 'martona-aviso') await caches.delete(k);
     await self.clients.claim();
   })());
 });
@@ -62,6 +62,8 @@ self.addEventListener('notificationclick', e => {
   const u = new URL(nd.url || './', self.registration.scope);
   if (nd.image) u.searchParams.set('img', nd.image);
   e.waitUntil((async () => {
+    // dejamos la imagen pendiente en caché: la app la busca al volver a primer plano (iPhone no siempre entrega el mensaje)
+    if (nd.image) { try { const c = await caches.open('martona-aviso'); await c.put('./aviso-pendiente', new Response(JSON.stringify({ image: nd.image, title: nd.title || '', t: Date.now() }), { headers: { 'Content-Type': 'application/json' } })); } catch (_) {} }
     const all = await clients.matchAll({ type: 'window', includeUncontrolled: true });
     for (const c of all) if (c.url.startsWith(self.registration.scope)) {
       await c.focus();
