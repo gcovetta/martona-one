@@ -1051,11 +1051,11 @@ if(document.readyState==='complete')done();else addEventListener('load',done);se
           <label for="tc-lc">Cuotas de ADUES<input id="tc-lc" type="number" min="1" max="24" inputmode="numeric"></label>
           <label for="tc-com">Comisión (% de ADUES)<input id="tc-com" type="number" min="0" max="100" inputmode="numeric"></label>
           <label for="tc-dt">DT por mes<input id="tc-dt" type="number" min="0" inputmode="numeric"></label>
-          <label for="tc-ver">Torneo de Verano ADUES por mes<input id="tc-ver" type="number" min="0" inputmode="numeric" placeholder="A confirmar"></label>
+          <label for="tc-ver" hidden>Torneo de Verano ADUES por mes<input id="tc-ver" type="number" min="0" inputmode="numeric" placeholder="A confirmar"></label>
           <label class="chk" for="tc-dtt" style="align-self:center"><input id="tc-dtt" type="checkbox"> DT a confirmar</label>
           <label for="tc-alias" class="full">Alias para transferir<input id="tc-alias" maxlength="40" autocapitalize="off" placeholder="Ej: martona.united"></label>
           <label for="tc-ini">Arranca el torneo (ADUES y comisión)<input id="tc-ini" type="date"></label>
-          <label for="tc-vd">Arranca el Torneo de Verano<input id="tc-vd" type="month"></label>
+          <label for="tc-vd" hidden>Arranca el Torneo de Verano<input id="tc-vd" type="month"></label>
           <label for="tc-dd">El DT cobra desde<input id="tc-dd" type="month"></label>
           <div class="btns full"><button class="btn primary" type="submit">Guardar</button><span class="sub2" id="tc-ok" aria-live="polite"></span></div>
         </form>
@@ -2000,7 +2000,7 @@ document.addEventListener('mouseover',e=>{const f=e.target.closest('.face');if(f
 document.addEventListener('focusin',e=>{const f=e.target.closest('.face');if(f)showTip(f);else hideTip()});
 document.addEventListener('scroll',hideTip,true);
 /* ---------- app instalable y versiones ---------- */
-const APP_VERSION='3.1.9';
+const APP_VERSION='3.2.0';
 document.getElementById('verchip').textContent='v'+APP_VERSION;
 (function(){
   const w=document.querySelector('.wrap');const v=document.createElement('p');v.className='appver';v.textContent='Martona United · versión '+APP_VERSION;w.appendChild(v);
@@ -2138,7 +2138,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-mid]');if(
 $('cam-fcopy').onclick=()=>{const t=faltantesTxt(),b=$('cam-fcopy');(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>{b.textContent='Copiada';$('cam-fmsg').textContent='Ya la podés pegar en WhatsApp.';setTimeout(()=>b.textContent='Copiar lista de faltantes',2500)},()=>{$('cam-fmsg').textContent=t})};
 /* ---------- tesorería (en prueba, solo admin) ---------- */
 const TSKEY=KEY+'-teso';
-const TS_CATS={gasto:['Liga','Verano','DT','Comisión','Árbitros','Pelotas','Pecheras','Bebidas','Heladera','Otros'],ingreso:['Aporte','Otros']};
+const TS_CATS={gasto:['Liga','DT','Comisión','Árbitros','Pelotas','Pecheras','Bebidas','Heladera','Otros'],ingreso:['Aporte','Otros']};
 // fondo sponsors: separado de la caja de cuotas
 const SPONS=['The One','Studio P','Nuevo Rumbo','MiaCargo','Dr. Maya','Factumplast','NP','Otro'];
 const SP_CATS={ingreso:SPONS,gasto:['Camisetas','Pantorrilleras','Otros']};
@@ -2146,7 +2146,7 @@ const fondoOf=x=>x.fondo||'caja';
 const cajaMovs=()=>TS.movs.filter(x=>fondoOf(x)==='caja');
 // gastos fijos: inscripción ADUES en 10 cuotas, DT (a confirmar) y comisión de fútbol = 20% de lo que se paga a ADUES
 const TS_DEF={v:3,cuotas:[{desde:'2000-01',monto:50000}],liga:410000,ligaCuotas:10,dt:450000,dtTbd:false,comPct:20,verano:0,alias:'',inicio:''};
-const FIJAS=['Liga','Verano','DT','Comisión'];
+const FIJAS=['Liga','DT','Comisión']; // el Torneo de Verano no se juega
 // la cuota tiene historial: cada cambio rige desde un mes; los pagos ya registrados guardan su monto
 const tsFix=c=>{const o=c&&c.v>=2?{...TS_DEF,...c}:{...TS_DEF,alias:c?.alias||'',inicio:c?.inicio||''};if(!Array.isArray(o.cuotas)||!o.cuotas.length||o.v<3)o.cuotas=[{desde:'2000-01',monto:50000}];o.v=3;delete o.cuota;if(!o.mig450){if(o.dt===350000){o.dt=450000;o.dtTbd=false}o.mig450=true}o.cuotas=[...o.cuotas].sort((a,b)=>a.desde.localeCompare(b.desde));return o};
 const cuotaDe=m=>{let v=TS.cfg.cuotas[0].monto;for(const q of TS.cfg.cuotas)if(q.desde<=m)v=q.monto;return v};
@@ -2238,7 +2238,7 @@ function renderTeso(){
   $('ts-list').innerHTML=soc.length?grp('Todavía no pagaron','g-debe',all.filter(o=>!o.x),'¡Pagaron todos!')+grp('Pagaron · falta confirmar','g-rev',all.filter(o=>o.x?.estado==='revisar'),'No hay comprobantes para revisar.')+grp('Confirmados','g-ok',all.filter(o=>o.x?.estado==='ok'),'Todavía no hay pagos confirmados.'):'<p class="empty">No hay jugadores cargados en el plantel.</p>';
   // atajos de gastos fijos
   const ligaN=cajaMovs().filter(x=>x.tipo==='gasto'&&x.cat==='Liga'&&x.fecha.slice(0,7)<=m).length,ligaYa=mv.some(x=>x.tipo==='gasto'&&x.cat==='Liga');
-  $('ts-quick').innerHTML=[['Liga',C.liga,ligaYa?`ADUES ${ligaN}/${C.ligaCuotas}`:ligaN>=C.ligaCuotas?'ADUES pagada':`ADUES cuota ${ligaN+1}/${C.ligaCuotas}`,ligaN>=C.ligaCuotas&&!ligaYa],['Verano',C.verano||0,'Torneo de Verano',false],['DT',C.dt,C.dtTbd?'DT (a confirmar)':'DT',false],['Comisión',comision(C),`Comisión ${C.comPct}%`,false]].filter(([c,v])=>v>0&&fixOn(c,m)).map(([c,v,lbl,off])=>{const ya=mv.some(x=>x.tipo==='gasto'&&x.cat===c);return `<button type="button" class="chip" data-tsfix="${c}"${ya||off?' disabled':''}>${ya?'✓ ':off?'':'+ '}${lbl} ${plata(v)}</button>`}).join('');
+  $('ts-quick').innerHTML=[['Liga',C.liga,ligaYa?`ADUES ${ligaN}/${C.ligaCuotas}`:ligaN>=C.ligaCuotas?'ADUES pagada':`ADUES cuota ${ligaN+1}/${C.ligaCuotas}`,ligaN>=C.ligaCuotas&&!ligaYa],['DT',C.dt,C.dtTbd?'DT (a confirmar)':'DT',false],['Comisión',comision(C),`Comisión ${C.comPct}%`,false]].filter(([c,v])=>v>0&&fixOn(c,m)).map(([c,v,lbl,off])=>{const ya=mv.some(x=>x.tipo==='gasto'&&x.cat===c);return `<button type="button" class="chip" data-tsfix="${c}"${ya||off?' disabled':''}>${ya?'✓ ':off?'':'+ '}${lbl} ${plata(v)}</button>`}).join('');
   if(!typing){fillCats('ts');
     const fe=$('ts-fecha');if(!tsEdit.ts)if(!fe.value||fe.value.slice(0,7)!==m){const t=new Date();fe.value=ym(t)===m?`${m}-${String(t.getDate()).padStart(2,'0')}`:`${m}-01`}}
   $('ts-movs').innerHTML=mv.map(x=>`<div class="tsrow"><div class="who"><span><b>${['Liga','Comisión','Verano'].includes(x.cat)&&x.conc?esc(x.conc):esc(x.cat)+(x.conc?' · '+esc(x.conc):'')}</b><span class="sub2">${fdate(x.fecha)}${x.tipo==='ingreso'?' · ingreso':''}</span></span></div><span class="amt ${x.tipo==='gasto'?'out':'in'}">${x.tipo==='gasto'?'−':'+'}${plata(x.monto)}</span><div class="acts">${x.foto?`<button type="button" class="btn small" data-tsverm="${x.id}">Ver comprobante</button>`:''}<button type="button" class="btn small" data-tsedm="${x.id}">Editar</button><button type="button" class="btn small danger" data-tsdelm="${x.id}">Borrar</button></div></div>`).join('')||'<p class="empty">Todavía no hay gastos cargados este mes.</p>';
