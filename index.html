@@ -108,6 +108,7 @@ input,select{font:500 1rem var(--body);color:var(--ink);background:var(--surface
 .uso-big{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.uso-big>div{background:var(--surface2);border:1px solid var(--line);border-radius:12px;padding:10px;text-align:center}.uso-big b{display:block;font:800 1.8rem/1 var(--display)}.uso-big span{font-size:.75rem;color:var(--muted)}
 .uso-list{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-direction:column;gap:4px}.uso-list li{display:grid;grid-template-columns:1fr auto;gap:2px 8px;padding:6px 0;border-bottom:1px solid var(--line);font-size:.88rem}.uso-list small{grid-column:1/-1;color:var(--muted)}.uso-tag{font-size:.72rem;font-weight:700;border-radius:99px;padding:2px 8px;background:var(--surface2);border:1px solid var(--line)}.uso-tag.app{color:#2f8a4f}
 #uso-panel .ph{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px}#uso-panel .ph h2{margin:0}#uso-panel select{width:auto}
+.inst-h{font:800 italic .95rem var(--display);text-transform:uppercase;letter-spacing:.04em;margin:12px 0 4px;color:var(--gold,#f2c230)}
 .chip{font-size:.8rem;border:1px solid var(--line);border-radius:99px;padding:3px 9px;background:var(--surface2);font-variant-numeric:tabular-nums}
 .chip b{font-family:var(--display);font-size:.95rem}
 
@@ -1132,19 +1133,30 @@ if(document.readyState==='complete')done();else addEventListener('load',done);se
       </div>
       <div class="panel inst" id="inst-ios">
         <h2>iPhone</h2>
+        <p class="sub2" style="margin:0 0 8px">Se instala desde <b>Safari</b> o desde <b>Chrome</b>. Desde <b>Brave</b>, Firefox u otros todavía no se puede: copiá el link y abrilo en Safari o Chrome.</p>
+        <h3 class="inst-h">Con Safari</h3>
         <ol class="steps">
-          <li>Abrí el link en <b>Safari</b>. Desde Chrome, Brave u otro navegador el iPhone no deja instalarla.</li>
-          <li>Tocá <b>Compartir</b> <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7"/><path d="M16 6l-4-4-4 4"/><path d="M12 2v13"/></svg>, el cuadrado con la flecha para arriba, en la barra de abajo.</li>
+          <li>Abrí <b>gcovetta.github.io/martona-one</b> en <b>Safari</b>.</li>
+          <li>Tocá <b>Compartir</b> <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7"/><path d="M16 6l-4-4-4 4"/><path d="M12 2v13"/></svg>, el cuadrado con la flecha para arriba, en la barra de abajo (en algunos iPhone está dentro de los <b>tres puntitos ···</b>).</li>
           <li>Bajá y elegí <b>Agregar a inicio</b>. Si no aparece, tocá <b>Editar acciones</b> y sumala.</li>
           <li>Tocá <b>Agregar</b>. Listo: buscá el ícono <b>Martona</b> en la pantalla de inicio.</li>
         </ol>
+        <h3 class="inst-h">Con Chrome</h3>
+        <ol class="steps">
+          <li>Abrí <b>gcovetta.github.io/martona-one</b> en <b>Chrome</b>.</li>
+          <li>Tocá <b>Compartir</b> <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7"/><path d="M16 6l-4-4-4 4"/><path d="M12 2v13"/></svg>, a la derecha de la barra de dirección, arriba.</li>
+          <li>Bajá y elegí <b>Agregar a pantalla de inicio</b>.</li>
+          <li>Tocá <b>Agregar</b>. Si no aparece la opción, actualizá Chrome desde el App Store (hace falta iOS 16.4 o más nuevo).</li>
+        </ol>
+        <p class="sub2" style="margin:8px 0 0">¿No encontrás Safari? No se puede borrar, solo se esconde: deslizá hacia abajo en la pantalla de inicio y buscá <b>Safari</b>.</p>
+        <div class="btns" style="margin-top:10px"><button type="button" class="btn small" id="inst-copy">Copiar link</button><span class="sub2" id="inst-msg" aria-live="polite"></span></div>
       </div>
       <div class="panel inst" id="inst-android">
         <h2>Android</h2>
         <ol class="steps">
-          <li>Abrí el link en <b>Chrome</b>.</li>
+          <li>Abrí el link en <b>Chrome</b> o <b>Brave</b>.</li>
           <li>Si aparece el botón <b>Instalar ahora</b> más arriba, tocalo y confirmá.</li>
-          <li>Si no, tocá los <b>tres puntitos</b> arriba a la derecha y elegí <b>Instalar app</b> (o <b>Agregar a pantalla principal</b>).</li>
+          <li>Si no, tocá los <b>tres puntitos ⋮</b> (arriba a la derecha, o abajo en Brave) y elegí <b>Instalar app</b> (o <b>Agregar a pantalla principal</b>).</li>
           <li>Confirmá con <b>Instalar</b>. El ícono <b>Martona</b> queda en el inicio y en el cajón de apps.</li>
         </ol>
       </div>
@@ -1934,7 +1946,7 @@ document.addEventListener('mouseover',e=>{const f=e.target.closest('.face');if(f
 document.addEventListener('focusin',e=>{const f=e.target.closest('.face');if(f)showTip(f);else hideTip()});
 document.addEventListener('scroll',hideTip,true);
 /* ---------- app instalable y versiones ---------- */
-const APP_VERSION='2.8.1';
+const APP_VERSION='2.8.2';
 document.getElementById('verchip').textContent='v'+APP_VERSION;
 (function(){
   const w=document.querySelector('.wrap');const v=document.createElement('p');v.className='appver';v.textContent='Martona United · versión '+APP_VERSION;w.appendChild(v);
@@ -2453,6 +2465,7 @@ function renderUso(){const box=$('uso-panel');if(!box)return;try{USO}catch(_){re
   :'<p class="empty">Todavía no hay aperturas registradas en este período.</p>';
 }
 $('uso-dias').onchange=renderUso;
+$('inst-copy').onclick=async()=>{try{await navigator.clipboard.writeText('https://gcovetta.github.io/martona-one/');$('inst-msg').textContent='Copiado ✓ · pegalo en Safari o Chrome'}catch(_){$('inst-msg').textContent='gcovetta.github.io/martona-one'}setTimeout(()=>$('inst-msg').textContent='',4000)};
 function renderGeneral(){renderUso();
   const adm=isAdmin();$('aut-lock').hidden=adm;$('aut-form').hidden=!adm;if(!adm)$('aut-out').hidden=true;
   const sel=$('aut-riv');if(document.activeElement===sel)return;const cur=sel.value;
