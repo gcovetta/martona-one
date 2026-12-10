@@ -2,7 +2,7 @@ import math
 exec(open('fam.py').read().split('im=bg();header(im,"UNITED')[0])
 def wall2(im,top,rows,dim=0):
     # pared tipo conferencia: The One ocupa 2 columnas, más apariciones de Dr. Maya
-    pat=[[('theone',2),('drmaya',1),('crest',1)],[('fp',1),('nr',1),('theone',2)],[('drmaya',1),('theone',2),('sp',1)],[('mia',1),('crest',1),('drmaya',1),('np',1)],[('theone',2),('fp',1),('drmaya',1)],[('nr',1),('sp',1),('theone',2)]]
+    pat=[[('theone',2),('drmaya',1),('nr',1)],[('fp',1),('mia',1),('theone',2)],[('drmaya',1),('theone',2),('sp',1)],[('mia',1),('np',1),('drmaya',1),('fp',1)],[('theone',2),('nr',1),('drmaya',1)],[('sp',1),('np',1),('theone',2)]]
     w,h=228,92;gx=(W-4*w)//5
     for r in range(rows):
         c=0
