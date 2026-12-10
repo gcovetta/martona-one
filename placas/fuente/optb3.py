@@ -1,7 +1,7 @@
 exec(open('opts.py').read().split('HDR=(')[0])
-HDR=("UNITED ES FAMILIA","27 CAMISETAS DE LOS CHICOS","Las camisetas de los hijos del plantel · Temporada 2027")
+HDR=("UNITED ES FAMILIA","30 CAMISETAS DE LOS CHICOS","Las camisetas de los hijos del plantel · Temporada 2027")
 im=bg();header(im,None,HDR[1],HDR[2],off=120)
-rowsB=[kids[0:9],kids[9:18],kids[18:27]];hs=[180,192,204];y=340;ys=[y,y+186,y+186+198]
+rowsB=[kids[0:10],kids[10:20],kids[20:30]];hs=[180,192,204];y=340;ys=[y,y+186,y+186+198]
 for ri,row in enumerate(rowsB):
     n=len(row);step=(W-60)/n
     for i,(nm,nu,k) in enumerate(row):

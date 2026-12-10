@@ -3,9 +3,9 @@ exec(open('mk.py').read().split('im=bg();header')[0].replace("from people import
 R='/home/claude/martona-one/kits/nobg/'
 CND='/usr/share/fonts/truetype/dejavu/DejaVuSansCondensed-Bold.ttf'
 KIT={'titular':(337,390,170,63,28,156,100,(15,90,50)),'suplente':(337,406,170,63,28,156,100,(239,227,194)),'arquero':(400,630,200,110,34,240,136,(251,248,255))}
-kids=[('JUANI',4,'titular'),('AGUS',2,'titular'),('DANTE',5,'titular'),('MARGARITA',8,'titular'),('BENJA',67,'titular'),('AGUS',8,'titular'),('JOACO',7,'titular'),('ROSA',10,'titular'),('MATE',11,'titular'),
-('VESTI',11,'titular'),('JAVI',11,'titular'),('SANTI',11,'titular'),('SANTI',13,'titular'),('FEDE',11,'titular'),('FACU',23,'titular'),('PATO',29,'titular'),('VITO',10,'titular'),('JOA',31,'titular'),
-('AGUSTI',8,'suplente'),('JULIAN',10,'suplente'),('FACU',11,'suplente'),('JOACO',7,'suplente'),('LUCHI',23,'suplente'),('RENU',5,'suplente'),('VITO',10,'suplente'),('TURCO',29,'suplente'),('NICO',23,'arquero')]
+kids=[('JUANI',4,'titular'),('AGUS',2,'titular'),('DANTE',5,'titular'),('MARGARITA',8,'titular'),('BENJA',67,'titular'),('AGUS',8,'titular'),('JOACO',7,'titular'),('',10,'titular'),('MATE',11,'titular'),('VESTI',11,'titular'),
+('JAVI',11,'titular'),('SANTI',11,'titular'),('SANTI',13,'titular'),('FEDE',11,'titular'),('FACU',23,'titular'),('PATO',29,'titular'),('VITO',10,'titular'),('JOA',31,'titular'),('TATO',7,'titular'),('CAMILO',10,'titular'),
+('AGUSTI',8,'suplente'),('JULIAN',10,'suplente'),('FACU',11,'suplente'),('JOACO',7,'suplente'),('LUCHI',23,'suplente'),('RENU',5,'suplente'),('CLARI',27,'suplente'),('VITO',10,'suplente'),('TURCO',29,'suplente'),('NICO',23,'arquero')]
 def shirt(nm,nu,k):
     w,h,cx,ny,nfs,uy,ufs,col=KIT[k];im=Image.open(R+f'back-{k}.webp').convert('RGBA').resize((w,h));d=ImageDraw.Draw(im)
     fs=nfs if len(nm)<=9 else max(14,int(nfs*9/len(nm)));fn=ImageFont.truetype(CND,fs)
