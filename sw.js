@@ -1,6 +1,6 @@
 // Service worker de Martona United.
 // Cambiá VERSION en cada publicación: así la app instalada avisa que hay una versión nueva.
-const VERSION = '3.1.7';
+const VERSION = '3.1.8';
 const CACHE = 'martona-' + VERSION;
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icons/apple-touch-icon.png', './icons/icon-192.png', './icons/icon-512.png'];
 
@@ -51,15 +51,18 @@ self.addEventListener('fetch', e => {
 });
 
 // ---- notificaciones (avisos importantes) ----
+async function swLog(m) { try { const c = await caches.open('martona-aviso'); const r = await c.match('./log'); const a = r ? await r.json() : [];
+  a.push(new Date().toTimeString().slice(0, 8) + ' SW ' + m); await c.put('./log', new Response(JSON.stringify(a.slice(-25)))); } catch (_) {} }
 self.addEventListener('push', e => {
   let d = {};
   try { d = e.data ? e.data.json() : {}; } catch (_) { d = { title: 'Martona United', body: e.data && e.data.text() }; }
-  const guardar = async () => { try {
+  const guardar = async () => { await swLog('push recibido ' + (d.image ? 'con imagen' : 'sin imagen')); try {
     const c = await caches.open('martona-aviso'), j = { image: d.image || '', title: d.title || '', t: Date.now(), sw: VERSION };
     await c.put('./ultimo-push', new Response(JSON.stringify(j)));
     if (d.image) await c.put('./aviso-pendiente', new Response(JSON.stringify(j)));
     if (d.image) for (const w of await clients.matchAll({ type: 'window', includeUncontrolled: true })) if (w.visibilityState === 'visible') w.postMessage({ tipo: 'aviso-img', image: d.image, title: d.title || '' });
-  } catch (_) {} };
+    await swLog('push guardado');
+  } catch (err) { await swLog('error al guardar: ' + (err && err.message)); } };
   e.waitUntil(guardar().then(() => self.registration.showNotification(d.title || 'Martona United', {
     body: d.body || '', tag: d.tag || 'aviso', renotify: true,
     icon: './icons/icon-192.png?v=3', badge: './icons/icon-192.png?v=3', data: { url: d.url || './', image: d.image || '', title: d.title || '' }, ...(d.image ? { image: d.image } : {})
@@ -71,14 +74,17 @@ self.addEventListener('notificationclick', e => {
   const u = new URL(nd.url || './', self.registration.scope);
   if (nd.image) u.searchParams.set('img', nd.image);
   e.waitUntil((async () => {
+    await swLog('toque en notificación ' + (nd.image ? 'con imagen' : 'sin imagen'));
     // dejamos la imagen pendiente en caché: la app la busca al volver a primer plano (iPhone no siempre entrega el mensaje)
     if (nd.image) { try { const c = await caches.open('martona-aviso'); await c.put('./aviso-pendiente', new Response(JSON.stringify({ image: nd.image, title: nd.title || '', t: Date.now() }), { headers: { 'Content-Type': 'application/json' } })); } catch (_) {} }
     const all = await clients.matchAll({ type: 'window', includeUncontrolled: true });
+    await swLog('ventanas abiertas: ' + all.length);
     for (const c of all) if (c.url.startsWith(self.registration.scope)) {
-      await c.focus();
+      try { await c.focus(); await swLog('enfocada y mensaje enviado'); } catch (err) { await swLog('focus falló: ' + (err && err.message)); }
       if (nd.image) c.postMessage({ tipo: 'aviso-img', image: nd.image, title: nd.title || '' });
       return;
     }
+    await swLog('abro ventana nueva');
     await clients.openWindow(u.href);
   })());
 });
