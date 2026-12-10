@@ -126,6 +126,12 @@ input,select{font:500 1rem var(--body);color:var(--ink);background:var(--surface
 .hurtchip .hx{position:relative;width:12px;height:12px;flex:none}.hurtchip .hx::before,.hurtchip .hx::after{content:"";position:absolute;background:#d33;border-radius:1px;left:50%;top:50%;transform:translate(-50%,-50%)}.hurtchip .hx::before{width:12px;height:4px}.hurtchip .hx::after{width:4px;height:12px}
 #injnews{padding:10px 12px!important;margin-top:10px}#injnews .toolbar{margin-bottom:6px}#injnews h2{font-size:1rem}
 .placa{padding:10px!important}.placa-img{display:block;width:100%;padding:0;border:0;background:none;cursor:zoom-in;border-radius:12px;overflow:hidden}.placa-img img{width:100%;height:auto;display:block}
+.avisos{border:2px solid var(--gold,#f2c230)!important}
+.avi{padding:8px 0;border-bottom:1px solid var(--line)}.avi:last-child{border-bottom:0}
+.avi b{display:block;font:800 1.02rem var(--body)}.avi p{margin:3px 0 0;white-space:pre-line}.avi small{color:var(--muted);font-size:.75rem}
+.avi.nuevo b::before{content:"NUEVO";font:800 .62rem var(--body);letter-spacing:.08em;background:var(--gold,#f2c230);color:#1d2b1f;border-radius:6px;padding:2px 6px;margin-right:6px;vertical-align:2px}
+.push-cta{margin-top:10px;padding:10px 12px;border-radius:12px;background:var(--surface2);border:1px dashed var(--line);display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:.88rem}
+.push-cta .btn{margin-left:auto}
 .chip{font-size:.8rem;border:1px solid var(--line);border-radius:99px;padding:3px 9px;background:var(--surface2);font-variant-numeric:tabular-nums}
 .chip b{font-family:var(--display);font-size:.95rem}
 
@@ -718,6 +724,11 @@ if(document.readyState==='complete')done();else addEventListener('load',done);se
   <!-- PARTIDOS -->
   <section id="v-partidos" class="view" hidden>
     <div style="display:flex;flex-direction:column;gap:16px">
+      <div class="panel avisos" id="avisos" hidden>
+        <div class="toolbar"><h2>Avisos</h2><span class="sub2" id="avisos-n"></span></div>
+        <div id="avisos-list"></div>
+        <div class="push-cta" id="push-cta" hidden></div>
+      </div>
       <div class="panel bdnews" id="bdnews">
         <div class="toolbar"><h2>Cumpleaños</h2><span class="sub2" id="bdnews-m"></span></div>
         <div id="bdnews-list"></div>
@@ -1121,6 +1132,17 @@ if(document.readyState==='complete')done();else addEventListener('load',done);se
 
   <section id="v-general" class="view" hidden>
     <div style="display:flex;flex-direction:column;gap:16px">
+      <div class="panel" id="aviso-admin" hidden>
+        <h2>Mandar aviso importante</h2>
+        <p class="sub2" style="margin:2px 0 10px">Le llega como notificación a todos los que la activaron y queda arriba de todo en Inicio.</p>
+        <form id="aviso-form" class="tsform" autocomplete="off">
+          <label class="full" for="aviso-t">Título<input id="aviso-t" maxlength="80" required placeholder="Ej: Mañana se entrena a las 19"></label>
+          <label class="full" for="aviso-x">Mensaje<textarea id="aviso-x" maxlength="400" rows="3" placeholder="Ej: Cancha 2. Traer camiseta blanca y verde."></textarea></label>
+          <div class="btns full"><button class="btn primary" type="submit" id="aviso-send">Enviar a todos</button><button class="btn small" type="button" id="aviso-test">Probármelo a mí</button></div>
+        </form>
+        <p class="sub2" id="aviso-msg" aria-live="polite" style="margin:8px 0 0"></p>
+        <details class="fold" style="margin-top:8px"><summary>Quiénes tienen los avisos activados <span id="subs-n"></span></summary><div id="subs-list" class="sub2" style="margin-top:6px"></div></details>
+      </div>
       <div class="panel" id="uso-panel" hidden>
         <div class="ph"><h2>Uso de la app</h2><select id="uso-dias" aria-label="Período"><option value="7">Últimos 7 días</option><option value="30">Últimos 30 días</option><option value="3650">Desde el inicio</option></select></div>
         <div id="uso-out"><p class="empty">Cargando…</p></div>
@@ -1975,7 +1997,7 @@ document.addEventListener('mouseover',e=>{const f=e.target.closest('.face');if(f
 document.addEventListener('focusin',e=>{const f=e.target.closest('.face');if(f)showTip(f);else hideTip()});
 document.addEventListener('scroll',hideTip,true);
 /* ---------- app instalable y versiones ---------- */
-const APP_VERSION='3.0.2';
+const APP_VERSION='3.1.0';
 document.getElementById('verchip').textContent='v'+APP_VERSION;
 (function(){
   const w=document.querySelector('.wrap');const v=document.createElement('p');v.className='appver';v.textContent='Martona United · versión '+APP_VERSION;w.appendChild(v);
@@ -2501,7 +2523,57 @@ $('inst-copy').onclick=async()=>{try{await navigator.clipboard.writeText('https:
     const im=`<img src="${img.getAttribute('src')}" alt="${esc(img.alt)}" loading="lazy">`;
     return a?`<a class="${cls}" href="${a.href}" target="_blank" rel="noopener" aria-label="${esc(a.getAttribute('aria-label')||img.alt)}">${im}</a>`:`<span class="${cls}">${im}</span>`});
   mv.innerHTML=items.join('')+items.join('').replace(/<(a|span) class=/g,'<$1 aria-hidden="true" tabindex="-1" class=');})();
-function renderGeneral(){renderUso();
+// ---- avisos importantes + notificaciones push ----
+// la clave pública se pide a la función enviar-aviso (sale de los secretos de Supabase)
+async function vapidKey(){const {data,error}=await sb.functions.invoke('enviar-aviso',{body:{accion:'clave'}});if(error||!data?.publicKey)throw new Error('falta configurar la función enviar-aviso en Supabase');return data.publicKey}
+let AVISOS=[];
+const avLeido=()=>{try{return +localStorage.getItem(KEY+'-aviso')||0}catch(_){return 0}};
+async function loadAvisos(){if(!sb)return;const {data,error}=await sb.from('avisos').select('*').order('creado',{ascending:false}).limit(5);if(error)return;AVISOS=data||[];renderAvisos()}
+function renderAvisos(){const box=$('avisos');if(!box)return;const recientes=AVISOS.filter(a=>Date.now()-Date.parse(a.creado)<14*864e5);
+  const leido=avLeido();
+  $('avisos-list').innerHTML=recientes.map(a=>`<div class="avi${a.id>leido?' nuevo':''}"><b>${esc(a.titulo)}</b>${a.texto?`<p>${esc(a.texto)}</p>`:''}<small>${new Date(a.creado).toLocaleString('es-AR',{weekday:'short',day:'numeric',month:'numeric',hour:'2-digit',minute:'2-digit'})}</small></div>`).join('');
+  const nuevos=recientes.filter(a=>a.id>leido).length;$('avisos-n').textContent=nuevos?`${nuevos} nuevo${nuevos>1?'s':''}`:'';
+  renderPushCta();box.hidden=!recientes.length&&$('push-cta').hidden;
+  if(recientes.length&&!$('v-partidos').hidden)setTimeout(()=>{try{localStorage.setItem(KEY+'-aviso',String(recientes[0].id))}catch(_){}},4000);
+}
+const pushOk=()=>'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;
+async function pushSub(){if(!pushOk())return null;const reg=await navigator.serviceWorker.ready;return reg.pushManager.getSubscription()}
+let PUSH_ON=false;
+async function renderPushCta(){const c=$('push-cta');if(!c)return;
+  if(!isAdmin()){c.hidden=true;return} // MODO PRUEBA: por ahora solo los admin activan las notificaciones
+  const ios=/iPhone|iPad|iPod/.test(navigator.userAgent),inst=MODO()==='app';
+  if(!pushOk()){c.hidden=!ios;c.innerHTML=ios&&!inst?'📲 Para recibir los avisos en el celular, instalá la app (solapa <b>Instalar</b>) y abrila desde el ícono.':'';if(!c.hidden)$('avisos').hidden=false;return}
+  const sub=await pushSub().catch(()=>null);PUSH_ON=!!sub&&Notification.permission==='granted';
+  if(PUSH_ON){c.hidden=true;return}
+  if(Notification.permission==='denied'){c.hidden=false;c.innerHTML='🔕 Tenés los avisos bloqueados. Activalos en los ajustes del celular para esta app.';$('avisos').hidden=false;return}
+  c.hidden=false;c.innerHTML='<span>🔔 Activá las notificaciones para que te lleguen los avisos importantes del equipo.</span><button type="button" class="btn small primary" id="push-on">Activar</button>';$('avisos').hidden=false;
+  $('push-on').onclick=activarPush;
+}
+const b64u=s=>{const p='='.repeat((4-s.length%4)%4),b=atob((s+p).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from(b,c=>c.charCodeAt(0))};
+async function activarPush(){try{
+  const perm=await Notification.requestPermission();if(perm!=='granted'){renderPushCta();return}
+  const reg=await navigator.serviceWorker.ready;let sub=await reg.pushManager.getSubscription();
+  if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(await vapidKey())});
+  await guardarSub(sub);PUSH_ON=true;renderPushCta();alert('¡Listo! Te van a llegar los avisos importantes del equipo.');
+}catch(e){alert('No se pudo activar: '+(e.message||e))}}
+async function guardarSub(sub){if(!sb||!sub)return;const j=sub.toJSON();await sb.rpc('guardar_sub',{p_endpoint:j.endpoint,p_p256dh:j.keys.p256dh,p_auth:j.keys.auth,p_jugador:myId||'',p_plat:PLAT()})}
+// si ya estaba activado, refresca el dueño (por si eligió su perfil después)
+pushSub().then(s=>{if(s&&Notification.permission==='granted')guardarSub(s)}).catch(()=>{});
+// admin: enviar aviso
+async function enviarAviso(prueba){const t=$('aviso-t').value.trim(),x=$('aviso-x').value.trim();if(!t){$('aviso-msg').textContent='Falta el título.';return}
+  if(!prueba&&!confirmSend(t))return;
+  let endpoint='';if(prueba){const s=await pushSub().catch(()=>null);if(!s){$('aviso-msg').textContent='Primero activá las notificaciones en este celular (en Inicio).';return}endpoint=s.endpoint}
+  $('aviso-msg').textContent='Enviando…';
+  const {data,error}=await sb.functions.invoke('enviar-aviso',{body:{pin:apin(),titulo:t,texto:x,prueba,endpoint}});
+  if(error||data?.error){$('aviso-msg').textContent='No se pudo enviar: '+(data?.error||error.message)+(error&&/Failed to send|not found|404/i.test(error.message)?' (falta crear la función enviar-aviso en Supabase)':'');return}
+  $('aviso-msg').textContent=prueba?`Prueba enviada (${data.ok}/${data.total}).`:`✓ Aviso publicado y enviado a ${data.ok} celular${data.ok===1?'':'es'}${data.fail?` (${data.fail} no se pudieron)`:''}.`;
+  if(!prueba){$('aviso-form').reset();loadAvisos()}}
+let _cfArm=0;function confirmSend(t){if(Date.now()-_cfArm<5000){_cfArm=0;return true}_cfArm=Date.now();$('aviso-msg').textContent='Tocá "Enviar a todos" otra vez para confirmar.';return false}
+$('aviso-form').onsubmit=e=>{e.preventDefault();enviarAviso(false)};$('aviso-test').onclick=()=>enviarAviso(true);
+async function loadSubs(){if(!sb||!isAdmin())return;const {data,error}=await sb.rpc('ver_subs',{p_pin:apin()});if(error){$('subs-n').textContent='';$('subs-list').textContent=/ver_subs|function/i.test(error.message)?'Falta correr supabase/avisos.sql.':error.message;return}
+  const ids=new Set((data||[]).map(r=>r.jugador_id).filter(Boolean));$('subs-n').textContent=`(${(data||[]).length})`;
+  const no=S.players.filter(p=>!ids.has(p.id));$('subs-list').innerHTML=`<b>Activados:</b> ${S.players.filter(p=>ids.has(p.id)).map(p=>esc(dn(p))).join(', ')||'nadie todavía'}${(data||[]).some(r=>!r.jugador_id)?' + otros sin perfil':''}<br><b>Sin activar:</b> ${no.map(p=>esc(dn(p))).join(', ')}`}
+function renderGeneral(){renderUso();if($('aviso-admin')){$('aviso-admin').hidden=!isAdmin();if(isAdmin())loadSubs()}
   const adm=isAdmin();$('aut-lock').hidden=adm;$('aut-form').hidden=!adm;if(!adm)$('aut-out').hidden=true;
   const sel=$('aut-riv');if(document.activeElement===sel)return;const cur=sel.value;
   const R=(typeof TN!=='undefined'?TN.rivales:[]).slice().sort((a,b)=>a.nombre.localeCompare(b.nombre,'es'));
@@ -2600,5 +2672,5 @@ $('nodni-copy').onclick=async()=>{const L=incompletos();
   try{await navigator.clipboard.writeText(t);$('nodni-msg').textContent='Copiado ✓'}catch(_){$('nodni-msg').textContent='No se pudo copiar'}setTimeout(()=>$('nodni-msg').textContent='',2500)};
 function render(){hideTip();renderMe();renderNoDni();if(typeof renderDniBox==='function')renderDniBox();renderPartidos();renderQ();renderCamisetas();renderTally();renderTemas();if(typeof renderTeso==='function')renderTeso();if(!$('v-general').hidden&&typeof renderGeneral==='function')renderGeneral();if(typeof renderTorneo==='function'&&!$('v-torneo').hidden&&!(document.activeElement&&document.activeElement.closest&&document.activeElement.closest('#v-torneo')))renderTorneo();const C=counts();renderCancha(C);renderTabla(C);renderPlantel()}
 let t0='partidos';try{t0=sessionStorage.getItem(KEY+'-tab')||'partidos'}catch(e){}
-prev();tReset();mReset();loadContacts();if(!['cancha','partidos','plantel','temas','camisetas','tesoreria','torneo','general','instalar'].includes(t0))t0='partidos';showTab(t0);pull();pullT2();pullM();pullTS();pullTN();loadCEst();listen();setTimeout(regVisita,1500);
+prev();tReset();mReset();loadContacts();if(!['cancha','partidos','plantel','temas','camisetas','tesoreria','torneo','general','instalar'].includes(t0))t0='partidos';showTab(t0);pull();pullT2();pullM();pullTS();pullTN();loadCEst();loadAvisos();listen();setTimeout(regVisita,1500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)loadAvisos()});
 </script>
