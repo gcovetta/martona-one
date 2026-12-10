@@ -1,7 +1,9 @@
 exec(open('opts.py').read().split('HDR=(')[0])
 def wall1(im,top):
     gx=18;w=170
-    tile(im,(W-560)//2,top,560,84,'theone');y=top+84+12;h=78
+    lg=Image.open('theone-crema.png');lg.thumbnail((600,90),Image.LANCZOS)
+    sh=Image.new('RGBA',lg.size,(0,0,0,0));sh.putalpha(lg.split()[3].point(lambda v:int(v*.5)));sh=sh.filter(ImageFilter.GaussianBlur(5));im.paste(sh,((W-lg.width)//2+3,top+5+6),sh)
+    im.paste(lg,((W-lg.width)//2,top+5),lg);y=top+lg.height+26;h=78
     x0=(W-(2*w+gx+w+gx+w))//2;tile(im,x0,y,2*w+gx,h,'drmaya');tile(im,x0+2*w+2*gx,y,w,h,'fp');tile(im,x0+3*w+3*gx,y,w,h,'nr')
     y+=h+12;h2=62;w3=150;x0=int((W-(3*w3+2*gx))/2)
     for i,k in enumerate(['sp','mia','np']): tile(im,x0+i*(w3+gx),y,w3,h2,k)
