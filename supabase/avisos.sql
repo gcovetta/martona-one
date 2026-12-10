@@ -8,6 +8,7 @@ create table if not exists public.avisos (
   texto   text,
   creado  timestamptz not null default now()
 );
+alter table public.avisos add column if not exists imagen text;
 alter table public.avisos enable row level security;
 drop policy if exists "avisos lectura" on public.avisos;
 create policy "avisos lectura" on public.avisos for select to anon, authenticated using (true);

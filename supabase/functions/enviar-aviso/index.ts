@@ -21,10 +21,11 @@ async function sha256(t: string) {
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
   try {
-    const { pin, titulo, texto, prueba, endpoint, accion } = await req.json();
+    const { pin, titulo, texto, prueba, endpoint, accion, imagen } = await req.json();
     if (accion === "clave") return json({ publicKey: Deno.env.get("VAPID_PUBLIC") || null });
     if ((await sha256("martona-admin:" + (pin || ""))) !== ADMIN_HASH) return json({ error: "PIN incorrecto" }, 401);
     const t = String(titulo || "").trim().slice(0, 80), x = String(texto || "").trim().slice(0, 400);
+    const img = /^https:\/\/\S+$/.test(String(imagen || "")) ? String(imagen).slice(0, 500) : null;
     if (!t) return json({ error: "Falta el título" }, 400);
 
     const sb = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
@@ -32,7 +33,7 @@ Deno.serve(async (req) => {
 
     let aviso = null;
     if (!prueba) {
-      const { data, error } = await sb.from("avisos").insert({ titulo: t, texto: x }).select().single();
+      const { data, error } = await sb.from("avisos").insert({ titulo: t, texto: x, imagen: img }).select().single();
       if (error) throw error;
       aviso = data;
     }
@@ -41,7 +42,7 @@ Deno.serve(async (req) => {
     const { data: subs, error: e2 } = await q;
     if (e2) throw e2;
 
-    const payload = JSON.stringify({ title: t, body: x, tag: aviso ? "aviso-" + aviso.id : "prueba", url: "./?aviso=" + (aviso?.id ?? "") });
+    const payload = JSON.stringify({ title: t, body: x, image: img || undefined, tag: aviso ? "aviso-" + aviso.id : "prueba", url: "./?aviso=" + (aviso?.id ?? "") });
     let ok = 0, fail = 0;
     await Promise.all((subs || []).map(async (s) => {
       try {

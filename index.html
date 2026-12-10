@@ -128,7 +128,8 @@ input,select{font:500 1rem var(--body);color:var(--ink);background:var(--surface
 .placa{padding:10px!important}.placa-img{display:block;width:100%;padding:0;border:0;background:none;cursor:zoom-in;border-radius:12px;overflow:hidden}.placa-img img{width:100%;height:auto;display:block}
 .avisos{border:2px solid var(--gold,#f2c230)!important}
 .avi{padding:8px 0;border-bottom:1px solid var(--line)}.avi:last-child{border-bottom:0}
-.avi b{display:block;font:800 1.02rem var(--body)}.avi p{margin:3px 0 0;white-space:pre-line}.avi small{color:var(--muted);font-size:.75rem}
+.avi b{display:block;font:800 1.02rem var(--body)}.avi p{margin:3px 0 0;white-space:pre-line}.avi-img{display:block;width:100%;padding:0;border:0;background:none;margin:8px 0 4px;border-radius:10px;overflow:hidden;cursor:zoom-in}.avi-img img{width:100%;display:block}
+.avi small{color:var(--muted);font-size:.75rem}
 .avi.nuevo b::before{content:"NUEVO";font:800 .62rem var(--body);letter-spacing:.08em;background:var(--gold,#f2c230);color:#1d2b1f;border-radius:6px;padding:2px 6px;margin-right:6px;vertical-align:2px}
 .push-cta{margin-top:10px;padding:10px 12px;border-radius:12px;background:var(--surface2);border:1px dashed var(--line);display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:.88rem}
 .push-cta .btn{margin-left:auto}
@@ -1138,6 +1139,8 @@ if(document.readyState==='complete')done();else addEventListener('load',done);se
         <form id="aviso-form" class="tsform" autocomplete="off">
           <label class="full" for="aviso-t">Título<input id="aviso-t" maxlength="80" required placeholder="Ej: Mañana se entrena a las 19"></label>
           <label class="full" for="aviso-x">Mensaje<textarea id="aviso-x" maxlength="400" rows="3" placeholder="Ej: Cancha 2. Traer camiseta blanca y verde."></textarea></label>
+          <label class="full" for="aviso-img">Imagen (opcional)<select id="aviso-img"><option value="">Sin imagen</option><option value="placas/ejemplo-proximo-partido.jpg">Placa: próximo partido</option><option value="placas/united-es-familia.webp">Placa: United es familia</option><option value="otra">Otra (link a una imagen)…</option></select></label>
+          <label class="full" for="aviso-url" id="aviso-url-l" hidden>Link de la imagen<input id="aviso-url" type="url" placeholder="https://…/imagen.jpg"></label>
           <div class="btns full"><button class="btn primary" type="submit" id="aviso-send">Enviar a todos</button><button class="btn small" type="button" id="aviso-test">Probármelo a mí</button></div>
         </form>
         <p class="sub2" id="aviso-msg" aria-live="polite" style="margin:8px 0 0"></p>
@@ -1997,7 +2000,7 @@ document.addEventListener('mouseover',e=>{const f=e.target.closest('.face');if(f
 document.addEventListener('focusin',e=>{const f=e.target.closest('.face');if(f)showTip(f);else hideTip()});
 document.addEventListener('scroll',hideTip,true);
 /* ---------- app instalable y versiones ---------- */
-const APP_VERSION='3.1.1';
+const APP_VERSION='3.1.2';
 document.getElementById('verchip').textContent='v'+APP_VERSION;
 (function(){
   const w=document.querySelector('.wrap');const v=document.createElement('p');v.className='appver';v.textContent='Martona United · versión '+APP_VERSION;w.appendChild(v);
@@ -2533,7 +2536,7 @@ const avLeido=()=>{try{return +localStorage.getItem(KEY+'-aviso')||0}catch(_){re
 async function loadAvisos(){if(!sb)return;const {data,error}=await sb.from('avisos').select('*').order('creado',{ascending:false}).limit(5);if(error)return;AVISOS=data||[];renderAvisos()}
 function renderAvisos(){const box=$('avisos');if(!box)return;const recientes=AVISOS.filter(a=>Date.now()-Date.parse(a.creado)<14*864e5);
   const leido=avLeido();
-  $('avisos-list').innerHTML=recientes.map(a=>`<div class="avi${a.id>leido?' nuevo':''}"><b>${esc(a.titulo)}</b>${a.texto?`<p>${esc(a.texto)}</p>`:''}<small>${new Date(a.creado).toLocaleString('es-AR',{weekday:'short',day:'numeric',month:'numeric',hour:'2-digit',minute:'2-digit'})}</small></div>`).join('');
+  $('avisos-list').innerHTML=recientes.map(a=>`<div class="avi${a.id>leido?' nuevo':''}"><b>${esc(a.titulo)}</b>${a.texto?`<p>${esc(a.texto)}</p>`:''}${a.imagen&&/^https:\/\//.test(a.imagen)?`<button type="button" class="avi-img" data-img="${esc(a.imagen)}" aria-label="Ver imagen en grande"><img src="${esc(a.imagen)}" alt="" loading="lazy"></button>`:''}<small>${new Date(a.creado).toLocaleString('es-AR',{weekday:'short',day:'numeric',month:'numeric',hour:'2-digit',minute:'2-digit'})}</small></div>`).join('');
   const nuevos=recientes.filter(a=>a.id>leido).length;$('avisos-n').textContent=nuevos?`${nuevos} nuevo${nuevos>1?'s':''}`:'';
   renderPushCta();box.hidden=!probador()||(!recientes.length&&$('push-cta').hidden); // MODO PRUEBA: solo Garo
   if(recientes.length&&!$('v-partidos').hidden)setTimeout(()=>{try{localStorage.setItem(KEY+'-aviso',String(recientes[0].id))}catch(_){}},4000);
@@ -2566,11 +2569,13 @@ async function enviarAviso(prueba){const t=$('aviso-t').value.trim(),x=$('aviso-
   if(!prueba&&!confirmSend(t))return;
   let endpoint='';if(prueba){const s=await pushSub().catch(()=>null);if(!s){$('aviso-msg').textContent='Primero activá las notificaciones en este celular (en Inicio).';return}endpoint=s.endpoint}
   $('aviso-msg').textContent='Enviando…';
-  const {data,error}=await sb.functions.invoke('enviar-aviso',{body:{pin:apin(),titulo:t,texto:x,prueba,endpoint}});
+  const iv=$('aviso-img').value,imagen=iv==='otra'?$('aviso-url').value.trim():iv?new URL(iv,location.href).href:'';
+  const {data,error}=await sb.functions.invoke('enviar-aviso',{body:{pin:apin(),titulo:t,texto:x,prueba,endpoint,imagen}});
   if(error||data?.error){$('aviso-msg').textContent='No se pudo enviar: '+(data?.error||error.message)+(error&&/Failed to send|not found|404/i.test(error.message)?' (falta crear la función enviar-aviso en Supabase)':'');return}
   $('aviso-msg').textContent=prueba?`Prueba enviada (${data.ok}/${data.total}).`:`✓ Aviso publicado y enviado a ${data.ok} celular${data.ok===1?'':'es'}${data.fail?` (${data.fail} no se pudieron)`:''}.`;
   if(!prueba){$('aviso-form').reset();loadAvisos()}}
 let _cfArm=0;function confirmSend(t){if(Date.now()-_cfArm<5000){_cfArm=0;return true}_cfArm=Date.now();$('aviso-msg').textContent='Tocá "Enviar a todos" otra vez para confirmar.';return false}
+$('aviso-img').onchange=()=>{$('aviso-url-l').hidden=$('aviso-img').value!=='otra'};
 $('aviso-form').onsubmit=e=>{e.preventDefault();enviarAviso(false)};$('aviso-test').onclick=()=>enviarAviso(true);
 async function loadSubs(){if(!sb||!isAdmin())return;const {data,error}=await sb.rpc('ver_subs',{p_pin:apin()});if(error){$('subs-n').textContent='';$('subs-list').textContent=/ver_subs|function/i.test(error.message)?'Falta correr supabase/avisos.sql.':error.message;return}
   const ids=new Set((data||[]).map(r=>r.jugador_id).filter(Boolean));$('subs-n').textContent=`(${(data||[]).length})`;
