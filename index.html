@@ -1143,7 +1143,7 @@ if(document.readyState==='complete')done();else addEventListener('load',done);se
           <label class="full" for="aviso-url" id="aviso-url-l" hidden>Link de la imagen<input id="aviso-url" type="url" placeholder="https://…/imagen.jpg"></label>
           <div class="btns full"><button class="btn primary" type="submit" id="aviso-send">Enviar a todos</button><button class="btn small" type="button" id="aviso-test">Probármelo a mí</button></div>
         </form>
-        <p class="sub2" id="aviso-msg" aria-live="polite" style="margin:8px 0 0"></p>
+        <p class="sub2" id="aviso-msg" aria-live="polite" style="margin:8px 0 0"></p><p class="sub2" id="aviso-diag" style="margin:6px 0 0;opacity:.75;font-size:12px"></p>
         <details class="fold" style="margin-top:8px"><summary>Quiénes tienen los avisos activados <span id="subs-n"></span></summary><div id="subs-list" class="sub2" style="margin-top:6px"></div></details>
       </div>
       <div class="panel" id="uso-panel" hidden>
@@ -2000,7 +2000,7 @@ document.addEventListener('mouseover',e=>{const f=e.target.closest('.face');if(f
 document.addEventListener('focusin',e=>{const f=e.target.closest('.face');if(f)showTip(f);else hideTip()});
 document.addEventListener('scroll',hideTip,true);
 /* ---------- app instalable y versiones ---------- */
-const APP_VERSION='3.1.4';
+const APP_VERSION='3.1.5';
 document.getElementById('verchip').textContent='v'+APP_VERSION;
 (function(){
   const w=document.querySelector('.wrap');const v=document.createElement('p');v.className='appver';v.textContent='Martona United · versión '+APP_VERSION;w.appendChild(v);
@@ -2086,6 +2086,10 @@ function verImgAviso(src,alt){if(!/^https:\/\/\S+$/.test(String(src||'')))return
 async function avisoPendiente(){try{if(!('caches' in window))return;const c=await caches.open('martona-aviso'),r=await c.match('./aviso-pendiente');if(!r)return;const d=await r.json();await c.delete('./aviso-pendiente');
   if(Date.now()-(d.t||0)<10*60*1000){const sp=document.getElementById('splash');if(sp)sp.remove();verImgAviso(d.image,d.title)}}catch(_){}}
 if('serviceWorker' in navigator){navigator.serviceWorker.addEventListener('message',e=>{const d=e.data||{};if(d.tipo==='aviso-img'){const sp=document.getElementById('splash');if(sp)sp.remove();verImgAviso(d.image,d.title);try{caches.open('martona-aviso').then(c=>c.delete('./aviso-pendiente'))}catch(_){}}});try{navigator.serviceWorker.startMessages()}catch(_){}}
+async function avisoDiag(){try{const el=document.getElementById('aviso-diag');if(!el||!('caches' in window))return;const r=await (await caches.open('martona-aviso')).match('./ultimo-push');
+  if(!r){el.textContent='Diagnóstico: este celular todavía no registró ninguna notificación (v'+APP_VERSION+').';return}const d=await r.json();
+  el.textContent=`Diagnóstico: última notificación ${new Date(d.t).toLocaleTimeString('es-AR',{hour:'2-digit',minute:'2-digit'})} · ${d.image?'llegó con imagen':'llegó SIN imagen'} · sw ${d.sw||'?'}`}catch(_){}}
+avisoDiag();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')setTimeout(avisoDiag,400)});
 avisoPendiente();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')setTimeout(avisoPendiente,250)});window.addEventListener('focus',()=>setTimeout(avisoPendiente,250));window.addEventListener('pageshow',()=>setTimeout(avisoPendiente,250));
 document.addEventListener('click',e=>{const b=e.target.closest('[data-photo]');if(!b)return;const m=M.find(x=>x.id===b.dataset.photo);if(!m)return;lb.querySelector('img').src=m.photo;lb.querySelector('img').alt=`Foto del partido contra ${m.rival}`;lb.hidden=false});
 const rivalLogo=m=>m.logo?`<img class="mlogo" src="${m.logo}" alt="">`:`<span class="mlogo ini" style="background:hsl(${hue(m.rival)} 35% 32%)">${/a confirmar/i.test(m.rival)?'?':esc(initials(m.rival))}</span>`;
