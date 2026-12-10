@@ -1997,7 +1997,7 @@ document.addEventListener('mouseover',e=>{const f=e.target.closest('.face');if(f
 document.addEventListener('focusin',e=>{const f=e.target.closest('.face');if(f)showTip(f);else hideTip()});
 document.addEventListener('scroll',hideTip,true);
 /* ---------- app instalable y versiones ---------- */
-const APP_VERSION='3.1.0';
+const APP_VERSION='3.1.1';
 document.getElementById('verchip').textContent='v'+APP_VERSION;
 (function(){
   const w=document.querySelector('.wrap');const v=document.createElement('p');v.className='appver';v.textContent='Martona United · versión '+APP_VERSION;w.appendChild(v);
@@ -2527,20 +2527,22 @@ $('inst-copy').onclick=async()=>{try{await navigator.clipboard.writeText('https:
 // la clave pública se pide a la función enviar-aviso (sale de los secretos de Supabase)
 async function vapidKey(){const {data,error}=await sb.functions.invoke('enviar-aviso',{body:{accion:'clave'}});if(error||!data?.publicKey)throw new Error('falta configurar la función enviar-aviso en Supabase');return data.publicKey}
 let AVISOS=[];
+// MODO PRUEBA: solo estos jugadores (en su celular, con 'Este soy yo' elegido) ven los avisos. Para abrirlo a todos: const probador=()=>true;
+const PROBADORES=['p12'];const probador=()=>PROBADORES.includes(myId);
 const avLeido=()=>{try{return +localStorage.getItem(KEY+'-aviso')||0}catch(_){return 0}};
 async function loadAvisos(){if(!sb)return;const {data,error}=await sb.from('avisos').select('*').order('creado',{ascending:false}).limit(5);if(error)return;AVISOS=data||[];renderAvisos()}
 function renderAvisos(){const box=$('avisos');if(!box)return;const recientes=AVISOS.filter(a=>Date.now()-Date.parse(a.creado)<14*864e5);
   const leido=avLeido();
   $('avisos-list').innerHTML=recientes.map(a=>`<div class="avi${a.id>leido?' nuevo':''}"><b>${esc(a.titulo)}</b>${a.texto?`<p>${esc(a.texto)}</p>`:''}<small>${new Date(a.creado).toLocaleString('es-AR',{weekday:'short',day:'numeric',month:'numeric',hour:'2-digit',minute:'2-digit'})}</small></div>`).join('');
   const nuevos=recientes.filter(a=>a.id>leido).length;$('avisos-n').textContent=nuevos?`${nuevos} nuevo${nuevos>1?'s':''}`:'';
-  renderPushCta();box.hidden=!isAdmin()||(!recientes.length&&$('push-cta').hidden); // MODO PRUEBA: solo admin
+  renderPushCta();box.hidden=!probador()||(!recientes.length&&$('push-cta').hidden); // MODO PRUEBA: solo Garo
   if(recientes.length&&!$('v-partidos').hidden)setTimeout(()=>{try{localStorage.setItem(KEY+'-aviso',String(recientes[0].id))}catch(_){}},4000);
 }
 const pushOk=()=>'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;
 async function pushSub(){if(!pushOk())return null;const reg=await navigator.serviceWorker.ready;return reg.pushManager.getSubscription()}
 let PUSH_ON=false;
 async function renderPushCta(){const c=$('push-cta');if(!c)return;
-  if(!isAdmin()){c.hidden=true;return} // MODO PRUEBA: por ahora solo los admin activan las notificaciones
+  if(!probador()){c.hidden=true;return} // MODO PRUEBA: solo el celular de Garo activa las notificaciones
   const ios=/iPhone|iPad|iPod/.test(navigator.userAgent),inst=MODO()==='app';
   if(!pushOk()){c.hidden=!ios;c.innerHTML=ios&&!inst?'📲 Para recibir los avisos en el celular, instalá la app (solapa <b>Instalar</b>) y abrila desde el ícono.':'';if(!c.hidden)$('avisos').hidden=false;return}
   const sub=await pushSub().catch(()=>null);PUSH_ON=!!sub&&Notification.permission==='granted';
@@ -2573,7 +2575,7 @@ $('aviso-form').onsubmit=e=>{e.preventDefault();enviarAviso(false)};$('aviso-tes
 async function loadSubs(){if(!sb||!isAdmin())return;const {data,error}=await sb.rpc('ver_subs',{p_pin:apin()});if(error){$('subs-n').textContent='';$('subs-list').textContent=/ver_subs|function/i.test(error.message)?'Falta correr supabase/avisos.sql.':error.message;return}
   const ids=new Set((data||[]).map(r=>r.jugador_id).filter(Boolean));$('subs-n').textContent=`(${(data||[]).length})`;
   const no=S.players.filter(p=>!ids.has(p.id));$('subs-list').innerHTML=`<b>Activados:</b> ${S.players.filter(p=>ids.has(p.id)).map(p=>esc(dn(p))).join(', ')||'nadie todavía'}${(data||[]).some(r=>!r.jugador_id)?' + otros sin perfil':''}<br><b>Sin activar:</b> ${no.map(p=>esc(dn(p))).join(', ')}`}
-function renderGeneral(){renderUso();if($('aviso-admin')){$('aviso-admin').hidden=!isAdmin();if(isAdmin())loadSubs()}
+function renderGeneral(){renderUso();if($('aviso-admin')){$('aviso-admin').hidden=!(isAdmin()&&probador());if(isAdmin()&&probador())loadSubs()}
   const adm=isAdmin();$('aut-lock').hidden=adm;$('aut-form').hidden=!adm;if(!adm)$('aut-out').hidden=true;
   const sel=$('aut-riv');if(document.activeElement===sel)return;const cur=sel.value;
   const R=(typeof TN!=='undefined'?TN.rivales:[]).slice().sort((a,b)=>a.nombre.localeCompare(b.nombre,'es'));
