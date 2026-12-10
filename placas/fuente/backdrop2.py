@@ -4,15 +4,16 @@ def flo(im,key,cx,cy,mw,mh):
     sh=Image.new('RGBA',lg.size,(0,0,0,0));sh.putalpha(lg.split()[3].point(lambda v:int(v*.5)));sh=sh.filter(ImageFilter.GaussianBlur(5))
     x=int(cx-lg.width/2);y=int(cy-lg.height/2);im.paste(sh,(x+3,y+6),sh);im.paste(lg,(x,y),lg)
 def wall1(im,top):
-    flo(im,'theone-crema.png',W/2,top+45,600,90)
-    y=top+160;flo(im,'drmaya-pleno.png',W/2-250,y,220,104);flo(im,'fp-badge.png',W/2+40,y,200,80);flo(im,'nr-crema.png',W/2+300,y,190,84)
-    y+=105;flo(im,'sp-c.png',W/2-230,y,64,64);flo(im,'mia-claro.png',W/2,y,200,50);flo(im,'np-crema.png',W/2+230,y,72,72)
-    return y+40
+    flo(im,'theone-crema.png',W/2-150,top+60,560,84);flo(im,'drmaya-pleno.png',W/2+330,top+60,200,130)
+    y=top+175
+    for k,cx,mw,mh in [('fp-badge.png',150,170,64),('nr-crema.png',345,150,70),('sp-c.png',515,58,58),('mia-claro.png',705,170,42),('np-crema.png',905,62,62)]:
+        flo(im,k,cx,y,mw,mh)
+    return y+45
 im=bg();d=ImageDraw.Draw(im);G=(242,194,48);C=(246,238,220)
 cr=L['crest'].copy();cr.thumbnail((104,104));im.paste(cr,(230,24),cr);d.text((350,52),"MARTONA UNITED",font=f(SER,44),fill=C)
 d.line([(90,78),(210,78)],fill=G,width=5);d.line([(800,78),(990,78)],fill=G,width=5)
 yb=wall1(im,165);im.save('plantilla-backdrop.jpg',quality=92)
-im2=im.copy();d=ImageDraw.Draw(im2);top=yb+112
+im2=im.copy();d=ImageDraw.Draw(im2);top=yb+150
 ov=Image.new('RGBA',(W,H),(0,0,0,0));ImageDraw.Draw(ov).rounded_rectangle((70,top,1010,top+640),30,fill=(10,46,30,245),outline=G,width=4);im2.paste(ov,(0,0),ov)
 fb,tw=fit(d,"PRÓXIMO PARTIDO",SER,52,700);bw=tw+80;bx=(W-bw)//2;d.polygon([(bx+20,top-34),(bx+bw,top-34),(bx+bw-20,top+36),(bx,top+36)],fill=G);ctext(d,top-28,"PRÓXIMO PARTIDO",fb,(16,52,32))
 cy=top+262
