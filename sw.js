@@ -1,6 +1,6 @@
 // Service worker de Martona United.
 // Cambiá VERSION en cada publicación: así la app instalada avisa que hay una versión nueva.
-const VERSION = '3.1.6';
+const VERSION = '3.1.7';
 const CACHE = 'martona-' + VERSION;
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icons/apple-touch-icon.png', './icons/icon-192.png', './icons/icon-512.png'];
 
@@ -58,6 +58,7 @@ self.addEventListener('push', e => {
     const c = await caches.open('martona-aviso'), j = { image: d.image || '', title: d.title || '', t: Date.now(), sw: VERSION };
     await c.put('./ultimo-push', new Response(JSON.stringify(j)));
     if (d.image) await c.put('./aviso-pendiente', new Response(JSON.stringify(j)));
+    if (d.image) for (const w of await clients.matchAll({ type: 'window', includeUncontrolled: true })) if (w.visibilityState === 'visible') w.postMessage({ tipo: 'aviso-img', image: d.image, title: d.title || '' });
   } catch (_) {} };
   e.waitUntil(guardar().then(() => self.registration.showNotification(d.title || 'Martona United', {
     body: d.body || '', tag: d.tag || 'aviso', renotify: true,

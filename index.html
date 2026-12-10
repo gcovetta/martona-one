@@ -2000,7 +2000,7 @@ document.addEventListener('mouseover',e=>{const f=e.target.closest('.face');if(f
 document.addEventListener('focusin',e=>{const f=e.target.closest('.face');if(f)showTip(f);else hideTip()});
 document.addEventListener('scroll',hideTip,true);
 /* ---------- app instalable y versiones ---------- */
-const APP_VERSION='3.1.6';
+const APP_VERSION='3.1.7';
 document.getElementById('verchip').textContent='v'+APP_VERSION;
 (function(){
   const w=document.querySelector('.wrap');const v=document.createElement('p');v.className='appver';v.textContent='Martona United · versión '+APP_VERSION;w.appendChild(v);
@@ -2098,6 +2098,7 @@ async function avisoDiag(){try{const el=document.getElementById('aviso-diag');if
   if(!r){el.textContent='Diagnóstico: este celular todavía no registró ninguna notificación (app v'+APP_VERSION+est+').';return}const d=await r.json();
   el.textContent=`Diagnóstico: última notificación ${new Date(d.t).toLocaleTimeString('es-AR',{hour:'2-digit',minute:'2-digit'})} · ${d.image?'llegó con imagen':'llegó SIN imagen'} · sw ${d.sw||'?'}${est}`}catch(_){}}
 avisoDiag();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')setTimeout(avisoDiag,400)});
+setInterval(()=>{if(document.visibilityState==='visible')avisoPendiente()},3000);
 avisoPendiente();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')setTimeout(avisoPendiente,250)});window.addEventListener('focus',()=>setTimeout(avisoPendiente,250));window.addEventListener('pageshow',()=>setTimeout(avisoPendiente,250));
 document.addEventListener('click',e=>{const b=e.target.closest('[data-photo]');if(!b)return;const m=M.find(x=>x.id===b.dataset.photo);if(!m)return;lb.querySelector('img').src=m.photo;lb.querySelector('img').alt=`Foto del partido contra ${m.rival}`;lb.hidden=false});
 const rivalLogo=m=>m.logo?`<img class="mlogo" src="${m.logo}" alt="">`:`<span class="mlogo ini" style="background:hsl(${hue(m.rival)} 35% 32%)">${/a confirmar/i.test(m.rival)?'?':esc(initials(m.rival))}</span>`;
