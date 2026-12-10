@@ -398,6 +398,11 @@ input:disabled{cursor:not-allowed}
 .sponsors{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 @media (min-width:560px){.sponsors{grid-template-columns:repeat(4,minmax(0,1fr))}}
 .sponsor{height:88px;box-sizing:border-box;border-radius:12px;background:var(--surface2);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;padding:12px;overflow:hidden}
+.sponsors .sponsor:last-child{grid-column:1/-1!important;width:calc(50% - 5px);justify-self:center}
+@media (min-width:720px){.sponsors .sponsor:last-child{width:calc(25% - 8px)}}
+.sponsor.sp-t1{grid-column:1/-1;height:120px}.sponsor.sp-t1 img{max-height:84px!important;max-width:80%}.sponsor.sp-t2{grid-column:1/-1;height:104px}.sponsor.sp-t2 img{max-height:80px!important}
+@media (min-width:720px){.sponsor.sp-t2{grid-column:span 2}}
+.spst-i.sp-t1,.spst-i.sp-t2{width:168px}.spst-i.sp-t1 img{max-height:42px}.spst-i.sp-t2 img{max-height:46px}
 .splink{position:relative;display:flex;align-items:center;justify-content:center;width:100%;height:100%;-webkit-tap-highlight-color:transparent}.splink:active{transform:scale(.97)}.sp-go{position:absolute;top:-6px;right:-6px;font:700 .75rem/1 var(--body);color:var(--muted);opacity:.8}
 .sponsor img{display:block;max-width:100%;max-height:62px;width:auto;height:auto;object-fit:contain}
 .sponsor img[src*="np"]{max-height:66px}
@@ -727,12 +732,12 @@ if(document.readyState==='complete')done();else addEventListener('load',done);se
       <div class="panel">
         <h2>Sponsors</h2>
         <ul class="sponsors">
-          <li class="sponsor"><img src="sponsors/theone.webp?v=2" alt="The One" loading="lazy"></li>
-          <li class="sponsor"><a class="splink" href="https://studiop-it.com" target="_blank" rel="noopener" aria-label="Visitar Studio P (abre su web)"><img src="sponsors/sp.webp?v=2" alt="Studio P" loading="lazy"><span class="sp-go" aria-hidden="true">↗</span></a></li>
-          <li class="sponsor sp-light"><a class="splink" href="https://nuevorumbopropiedades.ar/" target="_blank" rel="noopener" aria-label="Visitar Nuevo Rumbo Propiedades (abre su web)"><img src="sponsors/nuevorumbo.webp?v=2" alt="Nuevo Rumbo" loading="lazy"><span class="sp-go" aria-hidden="true">↗</span></a></li>
-          <li class="sponsor sp-light"><a class="splink" href="https://miacargo.com.ar/" target="_blank" rel="noopener" aria-label="Visitar MiaCargo (abre su web)"><img src="sponsors/miacargo.webp?v=2" alt="MiaCargo" loading="lazy"><span class="sp-go" aria-hidden="true">↗</span></a></li>
-          <li class="sponsor"><a class="splink" href="https://www.instagram.com/veterinariamaya/" target="_blank" rel="noopener" aria-label="Ver el Instagram de Centro Veterinario Dr. Maya"><img src="sponsors/drmaya.webp?v=2" alt="Centro Veterinario Dr. Maya" loading="lazy"><span class="sp-go" aria-hidden="true">↗</span></a></li>
+          <li class="sponsor sp-t1"><img src="sponsors/theone.webp?v=2" alt="The One" loading="lazy"></li>
+          <li class="sponsor sp-t2"><a class="splink" href="https://www.instagram.com/veterinariamaya/" target="_blank" rel="noopener" aria-label="Ver el Instagram de Centro Veterinario Dr. Maya"><img src="sponsors/drmaya.webp?v=2" alt="Centro Veterinario Dr. Maya" loading="lazy"><span class="sp-go" aria-hidden="true">↗</span></a></li>
           <li class="sponsor sp-light"><a class="splink" href="https://factumplast.com.ar/" target="_blank" rel="noopener" aria-label="Visitar Factumplast (abre su web)"><img src="sponsors/factumplast.webp?v=2" alt="Factumplast" loading="lazy"><span class="sp-go" aria-hidden="true">↗</span></a></li>
+          <li class="sponsor sp-light"><a class="splink" href="https://nuevorumbopropiedades.ar/" target="_blank" rel="noopener" aria-label="Visitar Nuevo Rumbo Propiedades (abre su web)"><img src="sponsors/nuevorumbo.webp?v=2" alt="Nuevo Rumbo" loading="lazy"><span class="sp-go" aria-hidden="true">↗</span></a></li>
+          <li class="sponsor"><a class="splink" href="https://studiop-it.com" target="_blank" rel="noopener" aria-label="Visitar Studio P (abre su web)"><img src="sponsors/sp.webp?v=2" alt="Studio P" loading="lazy"><span class="sp-go" aria-hidden="true">↗</span></a></li>
+          <li class="sponsor sp-light"><a class="splink" href="https://miacargo.com.ar/" target="_blank" rel="noopener" aria-label="Visitar MiaCargo (abre su web)"><img src="sponsors/miacargo.webp?v=2" alt="MiaCargo" loading="lazy"><span class="sp-go" aria-hidden="true">↗</span></a></li>
           <li class="sponsor"><a class="splink" href="https://www.instagram.com/np10.indumentaria/" target="_blank" rel="noopener" aria-label="Ver el Instagram de NP10 Indumentaria"><img src="sponsors/np.webp?v=3" alt="NP" loading="lazy"><span class="sp-go" aria-hidden="true">↗</span></a></li>
         </ul>
         <p class="sub2" style="margin:0">Gracias a los que bancan a Martona United.</p>
@@ -1960,7 +1965,7 @@ document.addEventListener('mouseover',e=>{const f=e.target.closest('.face');if(f
 document.addEventListener('focusin',e=>{const f=e.target.closest('.face');if(f)showTip(f);else hideTip()});
 document.addEventListener('scroll',hideTip,true);
 /* ---------- app instalable y versiones ---------- */
-const APP_VERSION='2.9.3';
+const APP_VERSION='2.9.4';
 document.getElementById('verchip').textContent='v'+APP_VERSION;
 (function(){
   const w=document.querySelector('.wrap');const v=document.createElement('p');v.className='appver';v.textContent='Martona United · versión '+APP_VERSION;w.appendChild(v);
@@ -2482,7 +2487,7 @@ $('uso-dias').onchange=renderUso;
 $('inst-copy').onclick=async()=>{try{await navigator.clipboard.writeText('https://gcovetta.github.io/martona-one/');$('inst-msg').textContent='Copiado ✓ · pegalo en Safari o Chrome'}catch(_){$('inst-msg').textContent='gcovetta.github.io/martona-one'}setTimeout(()=>$('inst-msg').textContent='',4000)};
 // franja de sponsors en Inicio: copia los logos de la grilla y los hace pasar en loop
 (function(){const mv=$('spstrip-mv');if(!mv)return;
-  const items=[...document.querySelectorAll('.sponsors .sponsor')].map(li=>{const img=li.querySelector('img'),a=li.querySelector('a'),cls='spst-i'+(li.classList.contains('sp-light')?' sp-light':'');
+  const items=[...document.querySelectorAll('.sponsors .sponsor')].map(li=>{const img=li.querySelector('img'),a=li.querySelector('a'),cls='spst-i'+(li.classList.contains('sp-light')?' sp-light':'')+(li.classList.contains('sp-t1')?' sp-t1':'')+(li.classList.contains('sp-t2')?' sp-t2':'');
     const im=`<img src="${img.getAttribute('src')}" alt="${esc(img.alt)}" loading="lazy">`;
     return a?`<a class="${cls}" href="${a.href}" target="_blank" rel="noopener" aria-label="${esc(a.getAttribute('aria-label')||img.alt)}">${im}</a>`:`<span class="${cls}">${im}</span>`});
   mv.innerHTML=items.join('')+items.join('').replace(/<(a|span) class=/g,'<$1 aria-hidden="true" tabindex="-1" class=');})();
