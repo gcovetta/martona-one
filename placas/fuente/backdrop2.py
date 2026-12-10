@@ -7,8 +7,8 @@ def wall1(im,top):
     # tamaños según aporte: The One $1.300.000, Dr. Maya $1.100.000, resto $350.000 c/u (todos iguales)
     flo(im,'theone-crema.png',W/2-140,top+62,540,84);flo(im,'drmaya-pleno.png',W/2+320,top+62,220,140)
     y=top+178
-    for i,k in enumerate(['b-fp.png','b-nr.png','b-sp.png','b-mia.png','b-np.png']):
-        flo(im,k,W/2+(i-2)*188,y,168,72)
+    for i,(k,mw,mh) in enumerate([('b-fp.png',168,72),('b-nr.png',168,72),('sp-c.png',76,76),('b-mia.png',168,72),('np-negro.png',80,80)]):
+        flo(im,k,W/2+(i-2)*188,y,mw,mh)
     return y+40
 im=bg();d=ImageDraw.Draw(im);G=(242,194,48);C=(246,238,220)
 cr=L['crest'].copy();cr.thumbnail((104,104));im.paste(cr,(230,24),cr);d.text((350,52),"MARTONA UNITED",font=f(SER,44),fill=C)
