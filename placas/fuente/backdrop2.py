@@ -5,7 +5,7 @@ def flo(im,key,cx,cy,mw,mh):
     x=int(cx-lg.width/2);y=int(cy-lg.height/2);im.paste(sh,(x+3,y+6),sh);im.paste(lg,(x,y),lg)
 def wall1(im,top):
     flo(im,'theone-crema.png',W/2,top+45,600,90)
-    y=top+160;flo(im,'drmaya-crema.png',W/2-250,y,220,100);flo(im,'fp-crema.png',W/2+40,y,210,62);flo(im,'nr-crema.png',W/2+300,y,190,84)
+    y=top+160;flo(im,'drmaya-crema.png',W/2-250,y,220,100);flo(im,'fp-color.png',W/2+40,y,220,68);flo(im,'nr-crema.png',W/2+300,y,190,84)
     y+=105;flo(im,'sp-c.png',W/2-230,y,64,64);flo(im,'mia-color.png',W/2,y,200,50);flo(im,'np-crema.png',W/2+230,y,72,72)
     return y+40
 im=bg();d=ImageDraw.Draw(im);G=(242,194,48);C=(246,238,220)
