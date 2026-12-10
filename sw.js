@@ -1,6 +1,6 @@
 // Service worker de Martona United.
 // Cambiá VERSION en cada publicación: así la app instalada avisa que hay una versión nueva.
-const VERSION = '3.1.2';
+const VERSION = '3.1.3';
 const CACHE = 'martona-' + VERSION;
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icons/apple-touch-icon.png', './icons/icon-192.png', './icons/icon-512.png'];
 
@@ -53,15 +53,21 @@ self.addEventListener('push', e => {
   try { d = e.data ? e.data.json() : {}; } catch (_) { d = { title: 'Martona United', body: e.data && e.data.text() }; }
   e.waitUntil(self.registration.showNotification(d.title || 'Martona United', {
     body: d.body || '', tag: d.tag || 'aviso', renotify: true,
-    icon: './icons/icon-192.png?v=3', badge: './icons/icon-192.png?v=3', data: { url: d.url || './' }, ...(d.image ? { image: d.image } : {})
+    icon: './icons/icon-192.png?v=3', badge: './icons/icon-192.png?v=3', data: { url: d.url || './', image: d.image || '', title: d.title || '' }, ...(d.image ? { image: d.image } : {})
   }));
 });
 self.addEventListener('notificationclick', e => {
   e.notification.close();
-  const url = new URL((e.notification.data && e.notification.data.url) || './', self.registration.scope).href;
+  const nd = e.notification.data || {};
+  const u = new URL(nd.url || './', self.registration.scope);
+  if (nd.image) u.searchParams.set('img', nd.image);
   e.waitUntil((async () => {
     const all = await clients.matchAll({ type: 'window', includeUncontrolled: true });
-    for (const c of all) if (c.url.startsWith(self.registration.scope)) { await c.focus(); return; }
-    await clients.openWindow(url);
+    for (const c of all) if (c.url.startsWith(self.registration.scope)) {
+      await c.focus();
+      if (nd.image) c.postMessage({ tipo: 'aviso-img', image: nd.image, title: nd.title || '' });
+      return;
+    }
+    await clients.openWindow(u.href);
   })());
 });
