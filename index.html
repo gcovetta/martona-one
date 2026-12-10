@@ -109,6 +109,17 @@ input,select{font:500 1rem var(--body);color:var(--ink);background:var(--surface
 .uso-list{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-direction:column;gap:4px}.uso-list li{display:grid;grid-template-columns:1fr auto;gap:2px 8px;padding:6px 0;border-bottom:1px solid var(--line);font-size:.88rem}.uso-list small{grid-column:1/-1;color:var(--muted)}.uso-tag{font-size:.72rem;font-weight:700;border-radius:99px;padding:2px 8px;background:var(--surface2);border:1px solid var(--line)}.uso-tag.app{color:#2f8a4f}
 #uso-panel .ph{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px}#uso-panel .ph h2{margin:0}#uso-panel select{width:auto}
 .inst-h{font:800 italic .95rem var(--display);text-transform:uppercase;letter-spacing:.04em;margin:12px 0 4px;color:var(--gold,#f2c230)}
+.spstrip{margin:12px -4px 4px;padding:8px 0 10px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.spst-t{display:block;font:700 .68rem var(--body);letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin:0 6px 7px}
+.spst-win{overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)}
+.spst-mv{display:flex;gap:8px;width:max-content;animation:spMv 28s linear infinite}
+.spstrip:active .spst-mv,.spstrip:hover .spst-mv{animation-play-state:paused}
+@keyframes spMv{to{transform:translateX(-50%)}}
+.spst-i{flex:none;height:52px;width:116px;border-radius:10px;background:#173a26;border:1px solid #0f2a1b;display:flex;align-items:center;justify-content:center;padding:7px 10px;box-sizing:border-box}
+.spst-i.sp-light{background:#f3ead6;border-color:#e2d6b8}
+.spst-i img{max-width:100%;max-height:38px;width:auto;height:auto;object-fit:contain;display:block}
+.spst-i img[src*="sp.webp"]{border-radius:7px}
+@media (prefers-reduced-motion:reduce){.spst-mv{animation:none}.spst-win{overflow-x:auto}}
 .chip{font-size:.8rem;border:1px solid var(--line);border-radius:99px;padding:3px 9px;background:var(--surface2);font-variant-numeric:tabular-nums}
 .chip b{font-family:var(--display);font-size:.95rem}
 
@@ -699,6 +710,7 @@ if(document.readyState==='complete')done();else addEventListener('load',done);se
       <div class="panel bdnews" id="bdnews">
         <div class="toolbar"><h2>Cumpleaños</h2><span class="sub2" id="bdnews-m"></span></div>
         <div id="bdnews-list"></div>
+      <div class="spstrip" id="spstrip" aria-label="Sponsors de Martona United"><span class="spst-t">Nos bancan</span><div class="spst-win"><div class="spst-mv" id="spstrip-mv"></div></div></div>
       <div class="panel bdnews" id="injnews">
         <div class="toolbar"><h2>Lesionados</h2><span class="sub2" id="injnews-n"></span></div>
         <div id="injnews-list"></div>
@@ -1948,7 +1960,7 @@ document.addEventListener('mouseover',e=>{const f=e.target.closest('.face');if(f
 document.addEventListener('focusin',e=>{const f=e.target.closest('.face');if(f)showTip(f);else hideTip()});
 document.addEventListener('scroll',hideTip,true);
 /* ---------- app instalable y versiones ---------- */
-const APP_VERSION='2.9.2';
+const APP_VERSION='2.9.3';
 document.getElementById('verchip').textContent='v'+APP_VERSION;
 (function(){
   const w=document.querySelector('.wrap');const v=document.createElement('p');v.className='appver';v.textContent='Martona United · versión '+APP_VERSION;w.appendChild(v);
@@ -2468,6 +2480,12 @@ function renderUso(){const box=$('uso-panel');if(!box)return;try{USO}catch(_){re
 }
 $('uso-dias').onchange=renderUso;
 $('inst-copy').onclick=async()=>{try{await navigator.clipboard.writeText('https://gcovetta.github.io/martona-one/');$('inst-msg').textContent='Copiado ✓ · pegalo en Safari o Chrome'}catch(_){$('inst-msg').textContent='gcovetta.github.io/martona-one'}setTimeout(()=>$('inst-msg').textContent='',4000)};
+// franja de sponsors en Inicio: copia los logos de la grilla y los hace pasar en loop
+(function(){const mv=$('spstrip-mv');if(!mv)return;
+  const items=[...document.querySelectorAll('.sponsors .sponsor')].map(li=>{const img=li.querySelector('img'),a=li.querySelector('a'),cls='spst-i'+(li.classList.contains('sp-light')?' sp-light':'');
+    const im=`<img src="${img.getAttribute('src')}" alt="${esc(img.alt)}" loading="lazy">`;
+    return a?`<a class="${cls}" href="${a.href}" target="_blank" rel="noopener" aria-label="${esc(a.getAttribute('aria-label')||img.alt)}">${im}</a>`:`<span class="${cls}">${im}</span>`});
+  mv.innerHTML=items.join('')+items.join('').replace(/<(a|span) class=/g,'<$1 aria-hidden="true" tabindex="-1" class=');})();
 function renderGeneral(){renderUso();
   const adm=isAdmin();$('aut-lock').hidden=adm;$('aut-form').hidden=!adm;if(!adm)$('aut-out').hidden=true;
   const sel=$('aut-riv');if(document.activeElement===sel)return;const cur=sel.value;
