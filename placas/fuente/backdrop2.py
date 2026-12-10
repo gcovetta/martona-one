@@ -6,7 +6,7 @@ def flo(im,key,cx,cy,mw,mh):
 def wall1(im,top):
     flo(im,'theone-crema.png',W/2,top+45,600,90)
     y=top+160;flo(im,'drmaya-crema.png',W/2-250,y,220,100);flo(im,'fp-crema.png',W/2+40,y,210,62);flo(im,'nr-crema.png',W/2+300,y,190,84)
-    y+=105;flo(im,'sp-c.png',W/2-230,y,64,64);flo(im,'mia-crema.png',W/2,y,190,46);flo(im,'np-crema.png',W/2+230,y,72,72)
+    y+=105;flo(im,'sp-c.png',W/2-230,y,64,64);flo(im,'mia-color.png',W/2,y,200,50);flo(im,'np-crema.png',W/2+230,y,72,72)
     return y+40
 im=bg();d=ImageDraw.Draw(im);G=(242,194,48);C=(246,238,220)
 cr=L['crest'].copy();cr.thumbnail((104,104));im.paste(cr,(230,24),cr);d.text((350,52),"MARTONA UNITED",font=f(SER,44),fill=C)
