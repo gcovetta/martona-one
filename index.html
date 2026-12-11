@@ -2603,7 +2603,7 @@ let AVISOS=[];
 // avisos y notificaciones abiertos a todo el plantel (10/12/2026)
 const PROBADORES=['p12'];const probador=()=>true;
 const avLeido=()=>{try{return +localStorage.getItem(KEY+'-aviso')||0}catch(_){return 0}};
-async function loadAvisos(){if(!sb)return;const {data,error}=await sb.from('avisos').select('*').order('creado',{ascending:false}).limit(5);if(error)return;AVISOS=[...AVISOS_FIJOS,...(data||[]).filter(x=>!AVISOS_OCULTOS.includes(x.id))];renderAvisos()}
+async function loadAvisos(){if(!sb)return;const {data,error}=await sb.from('avisos').select('*').order('creado',{ascending:false}).limit(5);if(error)return;AVISOS=[...AVISOS_FIJOS,...(data||[]).filter(x=>!AVISOS_OCULTOS.includes(x.id))].sort((x,y)=>Date.parse(y.creado)-Date.parse(x.creado));renderAvisos()}
 var AVISOS_OCULTOS=[1,2]; // 1: St. Thomas · 2: rival sorpresa (se reemplazaron)
 // avisos que se muestran en Inicio sin mandar notificación
 var AVISOS_FIJOS=[{id:2.5,titulo:'⚽ Próximo partido: vs Los Talas Bordo',texto:'Sábado 12 · 16:00 hs · Cancha 7 · Estar en cancha 15:30 hs',imagen:'https://gcovetta.github.io/martona-one/placas/proximo-talas.jpg',creado:'2026-12-11T18:25:00Z'}]; // 1: próximo partido vs St. Thomas (se reemplazó por rival sorpresa)
