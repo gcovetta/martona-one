@@ -618,6 +618,7 @@ input:disabled{cursor:not-allowed}
 @media (prefers-reduced-motion:reduce){#splash>*,#splash .sp-bar i{animation:none}#splash .sp-bar i{width:100%}}
 .hclist{list-style:none;margin:0;padding:0}.hclist li{padding:8px 0;border-top:1px solid rgba(127,127,127,.18);font-size:14px;line-height:1.4}.hclist li:first-child{border-top:0}
 .alias{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:4px 0 10px;padding:10px 12px;border-radius:12px;background:rgba(242,194,48,.12);border:1px solid rgba(242,194,48,.35)}.alias span{font-size:13px;opacity:.8}.alias b{font-size:18px;letter-spacing:.3px;user-select:all}.alias .btn{margin-left:auto}.hpag th,.hpag td{padding-left:5px;padding-right:5px}.hpag td{font-size:13px}.hpag th{font-size:10px}.hpag td.n{white-space:nowrap}.hpag th.n{white-space:normal}.hpag tfoot td{border-top:2px solid rgba(127,127,127,.35);padding-top:8px}
+.exacts{display:inline-flex;gap:4px;align-items:center;margin-left:6px;flex-shrink:0}.exsub{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px;opacity:.9;margin-top:4px}
 </style>
 
 <div id="splash" aria-hidden="true">
@@ -2033,7 +2034,7 @@ document.addEventListener('mouseover',e=>{const f=e.target.closest('.face');if(f
 document.addEventListener('focusin',e=>{const f=e.target.closest('.face');if(f)showTip(f);else hideTip()});
 document.addEventListener('scroll',hideTip,true);
 /* ---------- app instalable y versiones ---------- */
-const APP_VERSION='3.3.7';
+const APP_VERSION='3.3.8';
 document.getElementById('verchip').textContent='v'+APP_VERSION;
 (function(){
   const w=document.querySelector('.wrap');const v=document.createElement('p');v.className='appver';v.textContent='Martona United · versión '+APP_VERSION;w.appendChild(v);
@@ -2308,6 +2309,7 @@ function fillCats(pre){const L=(pre==='sp'?SP_CATS:TS_CATS)[$(pre+'-tipo').value
   if(pre==='sp')cs.closest('label').firstChild.textContent=$('sp-tipo').value==='ingreso'?'Sponsor':'Categoría'}
 function resetMovForm(pre){['conc','monto','mfoto'].forEach(k=>$(pre+'-'+k).value='');$(pre+'-sub').textContent='Agregar';$(pre+'-cancel').hidden=true;$(pre+'-merr').hidden=true;$(pre+'-mform').classList.remove('editing');if(pre==='sp')$('sp-fecha').value=''}
 function editMov(id){const x=TS.movs.find(y=>y.id===id);if(!x)return;const pre=fondoOf(x)==='sponsors'?'sp':'ts';tsEdit[pre]=id;
+  {let el=$(pre+'-mform');while(el){if(el.tagName==='DETAILS')el.open=true;el=el.parentElement}}
   $(pre+'-tipo').value=x.tipo;fillCats(pre);const cs=$(pre+'-cat');if(![...cs.options].some(o=>o.value===x.cat))cs.insertAdjacentHTML('beforeend',`<option>${esc(x.cat)}</option>`);cs.value=x.cat;
   $(pre+'-conc').value=x.conc||'';$(pre+'-monto').value=x.monto;$(pre+'-fecha').value=x.fecha;$(pre+'-mfoto').value='';
   $(pre+'-sub').textContent='Guardar cambios';$(pre+'-cancel').hidden=false;$(pre+'-mform').classList.add('editing');$(pre+'-mform').scrollIntoView({behavior:'smooth',block:'center'})}
@@ -2401,11 +2403,12 @@ $('teso-app').addEventListener('click',e=>{const t=e.target.closest('button');if
     else if(d.expay==='fix'){const c=d.id,g={id:tsId('g'),fecha:ym(new Date())===tsMes?today:`${tsMes}-01`,tipo:'gasto',cat:c,conc:c==='Liga'?`ADUES cuota ${cajaMovs().filter(y=>y.cat==='Liga'&&y.tipo==='gasto').length+1}/${TS.cfg.ligaCuotas}`:c==='Comisión'?`Comisión ${TS.cfg.comPct}% ADUES`:c==='Verano'?'Torneo de Verano ADUES':'',monto:fixMonto(c),foto:''};TS.movs.push(g);tsPushV(g)}}
   else if(d.pdok){const x=(TS.cfg.pend||[]).find(y=>y.id===d.pdok);if(x){const t=new Date(),g={id:tsId('g'),fecha:`${ym(t)}-${String(t.getDate()).padStart(2,'0')}`,tipo:'gasto',cat:x.cat,conc:x.item,monto:x.monto,foto:'',fondo:x.fondo};TS.movs.push(g);tsPushV(g);TS.cfg.pend=TS.cfg.pend.filter(y=>y.id!==x.id);tsPushC()}}
   else if(d.pdgo){const x=(TS.cfg.pend||[]).find(y=>y.id===d.pdgo);if(x){if(!x.monto){const det=$('pd-form').closest('details');det.open=true;$('pd-i').value=x.item;$('pd-f').value=x.fondo;$('pd-f').onchange();$('pd-c').value=x.cat;$('pd-idea').checked=false;TS.cfg.pend=TS.cfg.pend.filter(y=>y.id!==x.id);tsPushC();renderTeso();$('pd-m').focus();return}x.idea=false;tsPushC()}}
-  else if(d.pddel){TS.cfg.pend=(TS.cfg.pend||[]).filter(y=>y.id!==d.pddel);tsPushC()}
+  else if(d.pdedit){const x=(TS.cfg.pend||[]).find(y=>y.id===d.pdedit);if(!x)return;const it=prompt('Descripción del gasto:',x.item);if(it===null)return;const mo=prompt('Monto (solo números):',x.monto||'');if(mo===null)return;const n=parseInt(String(mo).replace(/\D/g,''),10);x.item=it.trim()||x.item;if(n>=0)x.monto=n;tsPushC()}
+  else if(d.pddel){const x0=(TS.cfg.pend||[]).find(y=>y.id===d.pddel);if(x0&&!confirm(`¿Borrar "${x0.item}"${x0.monto?' de '+plata(x0.monto):''} de los gastos a pagar?`))return;TS.cfg.pend=(TS.cfg.pend||[]).filter(y=>y.id!==d.pddel);tsPushC()}
   else if(d.pdel){TS.cfg.spPresu.splice(+d.pdel,1);tsPushC()}
   else if(d.qdel){TS.cfg.cuotas.splice(+d.qdel,1);tsPushC()}
   else if(d.tsedm){editMov(d.tsedm);return}
-  else if(d.tsdelm){['ts','sp'].forEach(k=>{if(tsEdit[k]===d.tsdelm){tsEdit[k]=null;resetMovForm(k)}});TS.movs=TS.movs.filter(y=>y.id!==d.tsdelm);tsDelV(d.tsdelm)}
+  else if(d.tsdelm){const x0=TS.movs.find(y=>y.id===d.tsdelm);if(x0&&!confirm(`¿Borrar ${x0.tipo==='gasto'?'el gasto':'el ingreso'} "${x0.conc||x0.cat}" de ${plata(x0.monto)} (${fdate(x0.fecha)})?`))return;['ts','sp'].forEach(k=>{if(tsEdit[k]===d.tsdelm){tsEdit[k]=null;resetMovForm(k)}});TS.movs=TS.movs.filter(y=>y.id!==d.tsdelm);tsDelV(d.tsdelm)}
   else if(d.tsfix){const v={Liga:TS.cfg.liga,Verano:TS.cfg.verano||0,DT:TS.cfg.dt,'Comisión':comision(TS.cfg)}[d.tsfix];const t0=new Date();const x={id:tsId('g'),fecha:ym(t0)===tsMes?`${tsMes}-${String(t0.getDate()).padStart(2,'0')}`:`${tsMes}-01`,tipo:'gasto',cat:d.tsfix,conc:d.tsfix==='Liga'?`ADUES cuota ${cajaMovs().filter(y=>y.cat==='Liga'&&y.tipo==='gasto').length+1}/${TS.cfg.ligaCuotas}`:d.tsfix==='Comisión'?`Comisión ${TS.cfg.comPct}% ADUES`:d.tsfix==='Verano'?'Torneo de Verano ADUES':'',monto:v,foto:''};TS.movs.push(x);tsPushV(x)}
   else if(d.tsrange){tsRange=d.tsrange}
   else if(d.tsorig){tsOrig=d.tsorig}
@@ -2458,7 +2461,7 @@ function renderExec(m,soc,okM){
   const aPagar=pagar.reduce((a,x)=>a+x.v,0),cierre=caja+falta-aPagar;
   const pag0=[...cMv,...sMv].filter(x=>x.tipo==='gasto'),pagT=pag0.reduce((a,x)=>a+x.monto,0),pg={};
   // agrupa pagos con el mismo concepto (por ej. un adelanto hecho en dos transferencias)
-  pag0.forEach(x=>{const k=fondoOf(x)+'|'+x.cat+'|'+(x.conc||'');if(pg[k]){pg[k].monto+=x.monto;if(x.fecha>pg[k].fecha)pg[k].fecha=x.fecha}else pg[k]={...x}});
+  pag0.forEach(x=>{const k=fondoOf(x)+'|'+x.cat+'|'+(x.conc||'');if(pg[k]){pg[k].monto+=x.monto;pg[k].subs.push(x);if(x.fecha>pg[k].fecha)pg[k].fecha=x.fecha}else pg[k]={...x,subs:[x]}});
   const pag=Object.values(pg).sort((a,b)=>b.monto-a.monto);
   const PAU=FIJAS.filter(c=>!fixOn(c,m)),pauT=PAU.reduce((a,c)=>a+fixMonto(c),0);
   // cascada
@@ -2481,10 +2484,12 @@ function renderExec(m,soc,okM){
     ${proy?ln('Sponsors pendientes',`Para llegar a ${plata(proy)}`,plata(faltaS),faltaS?'gold':'mut'):''}
     ${ln(`Cuotas de ${mesN}`,faltaC?`Faltan ${soc.length-nOk} jugador${soc.length-nOk===1?'':'es'}`:'Todos al día',plata(faltaC),faltaC?'gold':'mut')}</div>
   <div class="panel exsec"><div class="exhd"><h2>A pagar · confirmados</h2><b class="exv neg">${plata(aPagar)}</b></div><small class="exhelp">Tocá ✓ cuando se pague: pasa a "Pagado".</small>
-    ${pagar.map(x=>`<div class="exl"><div><b>${esc(x.n)}</b><small>${esc(x.s)} · ${org(x.o)}</small></div><span class="exv neg">${plata(x.v)}</span><button type="button" class="ib ok exok" data-expay="${x.k}" data-id="${x.id||''}" aria-label="Ya se pagó: ${esc(x.n)}" title="Ya se pagó">✓</button></div>`).join('')||'<p class="empty">Nada pendiente de pago.</p>'}</div>
+    ${pagar.map(x=>`<div class="exl"><div><b>${esc(x.n)}</b><small>${esc(x.s)} · ${org(x.o)}</small></div><span class="exv neg">${plata(x.v)}</span><span class="exacts">${x.k==='pd'?`<button type="button" class="ib" data-pdedit="${x.id}" aria-label="Editar ${esc(x.n)}" title="Editar">✎</button><button type="button" class="ib no" data-pddel="${x.id}" aria-label="Borrar ${esc(x.n)}" title="Borrar">✕</button>`:''}<button type="button" class="ib ok exok" data-expay="${x.k}" data-id="${x.id||''}" aria-label="Ya se pagó: ${esc(x.n)}" title="Ya se pagó">✓</button></span></div>`).join('')||'<p class="empty">Nada pendiente de pago.</p>'}</div>
   ${IDEAS.length?`<div class="panel exsec exidea"><div class="exhd"><h2>Ideas · sin decidir</h2><b class="exv mut">${plata(IDEAS.reduce((a,x)=>a+x.monto,0))}</b></div><small class="exhelp">No suman en las cuentas hasta que se decida comprarlas.</small>${IDEAS.map(x=>`<div class="exl"><div><b>${esc(x.item)}</b><small>${esc(x.cat)} · ${org(x.fondo==='sponsors'?'Sponsors':'Cuotas')}</small></div><span class="exv mut">${x.monto?plata(x.monto):'a definir'}</span><button type="button" class="btn small" data-pdgo="${x.id}">Confirmar</button></div>`).join('')}</div>`:''}
   <div class="panel exsec"><div class="exhd"><h2>Pagado</h2><b class="exv">${plata(pagT)}</b></div>
-    ${pag.map(x=>ln(['Liga','Comisión','Verano'].includes(x.cat)&&x.conc?esc(x.conc):(x.conc&&x.cat==='Camisetas'?esc(x.conc):esc(x.cat)+(x.conc?' · '+esc(x.conc):'')),`${fdate(x.fecha)} · ${org(fondoOf(x)==='sponsors'?'Sponsors':'Cuotas')}`,plata(x.monto))).join('')||'<p class="empty">Todavía no se pagó nada este mes.</p>'}</div>
+    ${pag.map(x=>{const nm=['Liga','Comisión','Verano'].includes(x.cat)&&x.conc?esc(x.conc):(x.conc&&x.cat==='Camisetas'?esc(x.conc):esc(x.cat)+(x.conc?' · '+esc(x.conc):''));const bt=y=>`<button type="button" class="ib" data-tsedm="${y.id}" aria-label="Editar ${nm}" title="Editar">✎</button><button type="button" class="ib no" data-tsdelm="${y.id}" aria-label="Borrar ${nm}" title="Borrar">✕</button>`;
+      return x.subs.length>1?`<div class="exl"><div><b>${nm}</b><small>${org(fondoOf(x)==='sponsors'?'Sponsors':'Cuotas')} · en ${x.subs.length} pagos</small>${x.subs.map(y=>`<div class="exsub"><span>${fdate(y.fecha)} · ${plata(y.monto)}</span><span class="exacts">${bt(y)}</span></div>`).join('')}</div><span class="exv">${plata(x.monto)}</span></div>`
+      :`<div class="exl"><div><b>${nm}</b><small>${fdate(x.fecha)} · ${org(fondoOf(x)==='sponsors'?'Sponsors':'Cuotas')}</small></div><span class="exv">${plata(x.monto)}</span><span class="exacts">${bt(x)}</span></div>`}).join('')||'<p class="empty">Todavía no se pagó nada este mes.</p>'}</div>
   ${PAU.length?`<div class="panel exsec expausa"><div class="exhd"><h2>En pausa · arranca con el torneo</h2><b class="exv">${plata(pauT)}${!C.verano&&PAU.includes('Verano')?' + verano':''}/mes</b></div><small>${PAU.map(c=>FIX_NOM[c]+(c==='Verano'&&!C.verano?': monto a confirmar':' '+plata(fixMonto(c)))).join(' · ')}. No suman hasta que arranquen.</small></div>`:''}`;
 }
 
