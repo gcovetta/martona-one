@@ -1787,7 +1787,7 @@ const MODELO_HIJO={titular:'Titular (blanca)',suplente:'Suplente (verde)',arquer
 const MODELO_CORTO={titular:'blanca',suplente:'verde',arquero:'arquero'};
 const TIPO_HIJO={camiseta:'Camiseta',conjunto:'Conjunto (camiseta + pantalón)',short:'Solo short'};
 const TIPO_CORTO={camiseta:'camiseta',conjunto:'conjunto',short:'short'};
-const plata=n=>(n<0?'−$':'$')+Math.abs(n).toLocaleString('es-AR');
+const plata=n=>'$'+n.toLocaleString('es-AR');
 const kidPrecio=k=>PRECIO_HIJO[k.tipo||'camiseta'];
 const hijoPrecio=p=>kidsOf(p).reduce((a,k)=>a+kidPrecio(k),0);
 const kidTxt=k=>`${k.talle?'talle '+esc(k.talle):'sin talle'} · ${TIPO_CORTO[k.tipo||'camiseta']}${k.modelo?' '+MODELO_CORTO[k.modelo]:''}${k.num!==''&&k.num!=null?' · N° '+esc(k.num):''}${k.dorso?' '+esc(k.dorso):''}`;
@@ -2033,7 +2033,7 @@ document.addEventListener('mouseover',e=>{const f=e.target.closest('.face');if(f
 document.addEventListener('focusin',e=>{const f=e.target.closest('.face');if(f)showTip(f);else hideTip()});
 document.addEventListener('scroll',hideTip,true);
 /* ---------- app instalable y versiones ---------- */
-const APP_VERSION='3.3.6';
+const APP_VERSION='3.3.7';
 document.getElementById('verchip').textContent='v'+APP_VERSION;
 (function(){
   const w=document.querySelector('.wrap');const v=document.createElement('p');v.className='appver';v.textContent='Martona United · versión '+APP_VERSION;w.appendChild(v);
@@ -2221,8 +2221,8 @@ async function pullTS(){if(!sb||!isAdmin())return;
   const [c,p,v]=await Promise.all([sb.from('teso_config').select('*').eq('id','main').maybeSingle(),sb.from('teso_pagos').select('*'),sb.from('teso_movs').select('*')]);
   if(c.error||p.error||v.error){tsErr='Faltan las tablas de tesorería en Supabase: por ahora lo que cargues queda solo en este teléfono.';renderTeso();return}
   tsErr='';if(c.data&&c.data.data)TS.cfg=tsFix(c.data.data);
-  // 11/12: al saldo de las camisetas se le restan $150.000 que se descontaron de la cuota del mes (se aplica una sola vez)
-  if(c.data&&c.data.data&&!TS.cfg.migDesc150){if(!(TS.cfg.spPresu||[]).some(x=>x.id==='desc150'))TS.cfg.spPresu=[...(TS.cfg.spPresu||[]),{id:'desc150',item:'Descuento: se descontó de la cuota del mes',monto:-150000}];TS.cfg.migDesc150=true;tsPushC()}// lo que no se pudo subir sigue en el teléfono: no se pierde al leer la base y se reintenta
+  // 11/12: se deshizo el descuento de $150.000 al saldo de camisetas: si quedó cargado, se saca
+  if(c.data&&c.data.data&&(TS.cfg.spPresu||[]).some(x=>x.id==='desc150')){TS.cfg.spPresu=TS.cfg.spPresu.filter(x=>x.id!=='desc150');tsPushC()}// lo que no se pudo subir sigue en el teléfono: no se pierde al leer la base y se reintenta
   const pend=TS.pend||{p:[],v:[]},rp=p.data.map(pFrom),rv=v.data.map(vFrom),lp=TS.pagos.filter(x=>pend.p.includes(x.id)&&!rp.some(y=>y.id===x.id)),lv=TS.movs.filter(x=>pend.v.includes(x.id)&&!rv.some(y=>y.id===x.id));
   TS.pagos=[...rp,...lp];TS.movs=[...rv,...lv];TS.pend={p:[],v:[]};lp.forEach(tsPushP);lv.forEach(tsPushV);
   tsSave();renderTeso()}
@@ -2438,7 +2438,7 @@ $('tc-qform').onsubmit=e=>{e.preventDefault();const mo=parseInt($('tc-qm').value
   const bad=!(mo>0)?'Poné el monto de la nueva cuota.':!/^\d{4}-\d{2}$/.test(de)?'Elegí desde qué mes.':'';$('tc-qerr').hidden=!bad;$('tc-qerr').textContent=bad;if(bad)return;
   TS.cfg.cuotas=[...TS.cfg.cuotas.filter(q=>q.desde!==de),{desde:de,monto:mo}].sort((a,b)=>a.desde.localeCompare(b.desde));tsPushC();$('tc-qm').value='';document.activeElement.blur();renderTeso()};
 $('ts-cfg').onsubmit=e=>{e.preventDefault();const n=id=>Math.max(0,parseInt($(id).value,10)||0);
-  TS.cfg={v:3,mig50:true,mig450:true,migDesc150:!!TS.cfg.migDesc150,spComp:TS.cfg.spComp||{},spPresu:TS.cfg.spPresu||[],pend:TS.cfg.pend||[],spProy:TS.cfg.spProy||0,cuotas:TS.cfg.cuotas,recInv:TS.cfg.recInv||0,liga:n('tc-liga'),ligaCuotas:Math.max(1,n('tc-lc')),verano:n('tc-ver'),dt:n('tc-dt'),dtTbd:$('tc-dtt').checked,comPct:Math.min(100,n('tc-com')),alias:$('tc-alias').value.trim(),inicio:$('tc-ini').value,veranoDesde:$('tc-vd').value,dtDesde:$('tc-dd').value||'2026-12'};
+  TS.cfg={v:3,mig50:true,mig450:true,spComp:TS.cfg.spComp||{},spPresu:TS.cfg.spPresu||[],pend:TS.cfg.pend||[],spProy:TS.cfg.spProy||0,cuotas:TS.cfg.cuotas,recInv:TS.cfg.recInv||0,liga:n('tc-liga'),ligaCuotas:Math.max(1,n('tc-lc')),verano:n('tc-ver'),dt:n('tc-dt'),dtTbd:$('tc-dtt').checked,comPct:Math.min(100,n('tc-com')),alias:$('tc-alias').value.trim(),inicio:$('tc-ini').value,veranoDesde:$('tc-vd').value,dtDesde:$('tc-dd').value||'2026-12'};
   tsPushC();document.activeElement.blur();$('tc-ok').textContent='Guardado';setTimeout(()=>$('tc-ok').textContent='',2500);renderTeso()};
 
 // tablero ejecutivo: qué hay, qué entró, qué falta entrar, qué hay que pagar y qué se pagó
