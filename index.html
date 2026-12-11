@@ -2034,7 +2034,7 @@ document.addEventListener('mouseover',e=>{const f=e.target.closest('.face');if(f
 document.addEventListener('focusin',e=>{const f=e.target.closest('.face');if(f)showTip(f);else hideTip()});
 document.addEventListener('scroll',hideTip,true);
 /* ---------- app instalable y versiones ---------- */
-const APP_VERSION='3.3.9';
+const APP_VERSION='3.4.0';
 document.getElementById('verchip').textContent='v'+APP_VERSION;
 (function(){
   const w=document.querySelector('.wrap');const v=document.createElement('p');v.className='appver';v.textContent='Martona United · versión '+APP_VERSION;w.appendChild(v);
@@ -2452,7 +2452,9 @@ function renderExec(m,soc,okM){
   const cuotas=okM.reduce((a,x)=>a+x.monto,0),extra=cMv.filter(x=>x.tipo==='ingreso'),spIn=sMv.filter(x=>x.tipo==='ingreso');
   const spAcum=TS.movs.filter(x=>fondoOf(x)==='sponsors'&&x.tipo==='ingreso'&&x.fecha.slice(0,7)<=m).reduce((a,x)=>a+x.monto,0),proy=C.spProy||0;
   const entro=cuotas+extra.reduce((a,x)=>a+x.monto,0)+spIn.reduce((a,x)=>a+x.monto,0);
-  const esper=soc.reduce((a,p)=>a+cuotaP(p.id,m),0),faltaC=Math.max(0,esper-cuotas),nOk=okM.length,faltaS=Math.max(0,proy-spAcum),falta=faltaC+faltaS;
+  const esper=soc.reduce((a,p)=>a+cuotaP(p.id,m),0),faltaC=Math.max(0,esper-cuotas),nOk=okM.length,spC=TS.cfg.spComp||{},spPor=Object.keys(spC).map(n=>{const puso=TS.movs.filter(x=>fondoOf(x)==='sponsors'&&x.tipo==='ingreso'&&x.cat===n&&x.fecha.slice(0,7)<=m).reduce((a,x)=>a+x.monto,0);return{n,comp:spC[n],puso,f:Math.max(0,spC[n]-puso)}}).filter(x=>x.f>0).sort((a,b)=>b.f-a.f),
+    // si hay compromisos cargados por sponsor, lo pendiente sale de ahí (Dr. Maya, MiaCargo…); si no, del total proyectado
+    faltaS=Object.keys(spC).length?spPor.reduce((a,x)=>a+x.f,0):Math.max(0,proy-spAcum),falta=faltaC+faltaS;
   const PDall=TS.cfg.pend||[],PD=PDall.filter(x=>!x.idea),IDEAS=PDall.filter(x=>x.idea),camF=presuFalta();
   const fixV=FIJAS.filter(c=>fixOn(c,m)&&fixMonto(c)>0&&!cMv.some(x=>x.tipo==='gasto'&&x.cat===c)&&!PD.some(x=>x.cat===c));
   const pagar=[...(camF?[{k:'cam',n:'Saldo camisetas',s:`Lo que falta de ${plata((C.spPresu||[]).reduce((a,x)=>a+x.monto,0))}`,v:camF,o:'Sponsors'}]:[]),
@@ -2481,7 +2483,7 @@ function renderExec(m,soc,okM){
     ${extra.map(x=>ln(esc(x.cat)+(x.conc?' · '+esc(x.conc):''),fdate(x.fecha)+' · Cuotas',plata(x.monto))).join('')}
     ${spIn.length?ln('Sponsors',spIn.map(x=>esc(x.cat)).join(', '),plata(spIn.reduce((a,x)=>a+x.monto,0)),'',proy?bar(spAcum/proy*100,'var(--gold)')+`<small>${Math.round(spAcum/proy*100)}% de ${plata(proy)} proyectado</small>`:''):''}</div>
   <div class="panel exsec"><div class="exhd"><h2>Falta entrar</h2><b class="exv gold">${plata(falta)}</b></div>
-    ${proy?ln('Sponsors pendientes',`Para llegar a ${plata(proy)}`,plata(faltaS),faltaS?'gold':'mut'):''}
+    ${Object.keys(spC).length?(spPor.length?spPor.map(x=>ln(`Sponsor · ${esc(x.n)}`,`Comprometió ${plata(x.comp)}${x.puso?` · puso ${plata(x.puso)}`:' · todavía no puso'}`,plata(x.f),'gold')).join(''):ln('Sponsors','Todos pusieron lo comprometido',plata(0),'mut')):proy?ln('Sponsors pendientes',`Para llegar a ${plata(proy)}`,plata(faltaS),faltaS?'gold':'mut'):''}
     ${ln(`Cuotas de ${mesN}`,faltaC?`Faltan ${soc.length-nOk} jugador${soc.length-nOk===1?'':'es'}`:'Todos al día',plata(faltaC),faltaC?'gold':'mut')}</div>
   <div class="panel exsec"><div class="exhd"><h2>A pagar · confirmados</h2><b class="exv neg">${plata(aPagar)}</b></div><small class="exhelp">Tocá ✓ cuando se pague: pasa a "Pagado".</small>
     ${pagar.map(x=>`<div class="exl"><div><b>${esc(x.n)}</b><small>${esc(x.s)} · ${org(x.o)}</small></div><span class="exv neg">${plata(x.v)}</span><span class="exacts">${x.k==='pd'?`<button type="button" class="ib" data-pdedit="${x.id}" aria-label="Editar ${esc(x.n)}" title="Editar">✎</button><button type="button" class="ib no" data-pddel="${x.id}" aria-label="Borrar ${esc(x.n)}" title="Borrar">✕</button>`:''}<button type="button" class="ib ok exok" data-expay="${x.k}" data-id="${x.id||''}" aria-label="Ya se pagó: ${esc(x.n)}" title="Ya se pagó">✓</button></span></div>`).join('')||'<p class="empty">Nada pendiente de pago.</p>'}</div>
