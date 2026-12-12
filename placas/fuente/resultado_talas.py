@@ -24,13 +24,12 @@ ImageDraw.Draw(im).rounded_rectangle((66,py-4,1014,py+444),30,fill=G)
 im.paste(ph,(70,py),mk)
 d=ImageDraw.Draw(im)
 # goleadores con pelotitas dibujadas
-gf=f(SER,36);names=["Kevin","Gonza","Mati"];gap=56;R=15
+gf=f(SER,36);names=["Kevin","Gonza","Mati"];gap=56;R=18
 ws=[d.textlength(n,font=gf) for n in names];tot=sum(w+2*R+12 for w in ws)+gap*(len(names)-1)
 x=(W-tot)/2;yy=py+462
 for n,w in zip(names,ws):
     cx=x+R;cyb=yy+25
-    d.ellipse((cx-R,cyb-R,cx+R,cyb+R),fill=(246,243,236),outline=(20,20,20),width=2)
-    d.regular_polygon((cx,cyb,7),5,fill=(20,20,20))
+    bl=Image.open('logos/pelota.png').convert('RGBA').resize((2*R+6,2*R+6),Image.LANCZOS);im.paste(bl,(int(cx-R-3),int(cyb-R-3)),bl)
     d.text((x+2*R+12,yy),n,font=gf,fill=C);x+=w+2*R+12+gap
 ctext(d,py+512,"vs Los Talas Bordo · Sábado 12/12",f(ITA,28),(188,211,194))
 ctext(d,py+558,"NOS BANCAN",f(ITA,24),(188,211,194))
