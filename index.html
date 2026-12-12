@@ -1098,6 +1098,12 @@ if(document.readyState==='complete')done();else addEventListener('load',done);se
         <a class="btn small" href="https://sport.adues.org.ar/torneos/2e255c24-2462-48d0-9057-72d0f8a3a655" target="_blank" rel="noopener">Ver en ADUES ↗</a>
       </div>
       <div class="panel">
+        <div class="toolbar"><h2>Goleadores</h2><span class="sub2">Amistosos</span></div>
+        <div class="tblwrap"><table class="postbl" id="gol-tbl"></table></div>
+        <p class="sub2" id="gol-note" style="margin:0"></p>
+      </div>
+
+      <div class="panel">
         <div class="toolbar"><h2>Fixture</h2><span class="sub2" id="fx-n"></span></div>
         <div id="fx-list"></div>
         <details class="spcomp tnadm" id="fx-adm" hidden><summary id="fx-sum">Agregar fecha</summary>
@@ -2034,7 +2040,7 @@ document.addEventListener('mouseover',e=>{const f=e.target.closest('.face');if(f
 document.addEventListener('focusin',e=>{const f=e.target.closest('.face');if(f)showTip(f);else hideTip()});
 document.addEventListener('scroll',hideTip,true);
 /* ---------- app instalable y versiones ---------- */
-const APP_VERSION='3.4.4';
+const APP_VERSION='3.4.5';
 document.getElementById('verchip').textContent='v'+APP_VERSION;
 (function(){
   const w=document.querySelector('.wrap');const v=document.createElement('p');v.className='appver';v.textContent='Martona United · versión '+APP_VERSION;w.appendChild(v);
@@ -2065,7 +2071,9 @@ document.getElementById('verchip').textContent='v'+APP_VERSION;
 })();
 /* ---------- partidos ---------- */
 const MKEY=KEY+'-partidos';
-const M_SEED=[{id:'m1',date:'2026-12-05',type:'Amistoso',rival:'Martona Selección',gf:0,gc:2,place:'',note:'',photo:'fotos/partido-2026-12-05.webp',logo:'logos/la-martona.webp'}];
+const M_SEED=[{id:'m1',date:'2026-12-05',type:'Amistoso',rival:'Martona Selección',gf:0,gc:2,place:'',note:'',photo:'fotos/partido-2026-12-05.webp',logo:'logos/la-martona.webp'},{id:'m2',date:'2026-12-12',type:'Amistoso',rival:'Los Talas Bordo',gf:3,gc:1,place:'Cancha 7',note:'Goles: Kevin, Gonza y Mati',photo:'fotos/partido-2026-12-12.webp',logo:'logos/los-talas.webp'}];
+// goleadores de los amistosos (fecha, rival y goles por jugador)
+const GOLES_AMISTOSOS=[{fecha:'2026-12-12',rival:'Los Talas Bordo',goles:{Kevin:1,Gonza:1,Mati:1}}];
 let M=M_SEED.slice();try{const v=localStorage.getItem(MKEY);if(v)M=JSON.parse(v).filter(m=>!(m.id==='m2'&&/a confirmar/i.test(m.rival)))}catch(e){}
 // completa foto y escudo del amistoso del 5/12 si una copia vieja no los tiene
 function patchSeed(){M.forEach(m=>{const s0=M_SEED.find(x=>x.id===m.id);if(s0){if(!m.photo)m.photo=s0.photo;if(!m.logo)m.logo=s0.logo}})}
@@ -2078,7 +2086,7 @@ const mTo=m=>({id:m.id,fecha:m.date,tipo:m.type,rival:m.rival,goles_favor:m.gf==
 let mErr='';
 async function pullM(){if(!sb)return;const {data,error}=await sb.from('partidos').select('*').order('fecha',{ascending:false});
   if(error){mErr='Falta crear la tabla de partidos en Supabase. Mientras tanto se guardan solo en este teléfono.';renderPartidos();return}
-  mErr='';M=data.map(mFrom).filter(m=>!(m.id==='m2'&&/a confirmar/i.test(m.rival)));patchSeed();saveM();renderPartidos()} // m2 era el amistoso sin rival del 12/12: se reemplazó por el aviso vs St. Thomas
+  mErr='';M=data.map(mFrom).filter(m=>!(m.id==='m2'&&/a confirmar/i.test(m.rival)));M_SEED.forEach(s0=>{if(!M.some(m=>m.id===s0.id)){const n={...s0};M.push(n);pushM(n)}});patchSeed();saveM();renderPartidos()} // m2 era el amistoso sin rival del 12/12: se reemplazó por el aviso vs St. Thomas
 async function pushM(m){saveM();if(!sb)return;let {error}=await sb.from('partidos').upsert(mTo(m));
   if(error&&/logo_rival|foto/.test(error.message)){const row=mTo(m);delete row.logo_rival;delete row.foto;({error}=await sb.from('partidos').upsert(row))}if(error){mErr='No se pudo guardar en línea: '+error.message;renderPartidos()}}
 async function delM(id){saveM();if(!sb)return;await sb.from('partidos').delete().eq('id',id)}
@@ -2511,7 +2519,12 @@ const wazeUrl=r=>{const ll=coordsOf(r);return ll?'https://waze.com/ul?ll='+ll+'&
 const goBtns=r=>{const w=wazeUrl(r),m=mapsUrl(r);return w||m?`<span class="gobtns">${w?`<a class="btn small maps waze" href="${esc(w)}" target="_blank" rel="noopener">Ir con Waze</a>`:''}${m?`<a class="btn small maps" href="${esc(m)}" target="_blank" rel="noopener">${w?'Maps':'📍 Cómo llegar'}</a>`:''}</span>`:''};
 const mapsUrl=r=>r&&(r.maps||(r.dir?'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(r.dir):''));
 let fxEdit=null,rvEdit=null,tbEditing=false;
+function renderGoleadores(){const g={};GOLES_AMISTOSOS.forEach(p=>Object.entries(p.goles).forEach(([n,k])=>g[n]=(g[n]||0)+k));
+  const L=Object.entries(g).sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0],'es'));
+  $('gol-tbl').innerHTML='<thead><tr><th>#</th><th>Jugador</th><th>Goles</th></tr></thead><tbody>'+(L.map(([n,k],i)=>`<tr><td>${i+1}</td><td>⚽ ${esc(n)}</td><td><b>${k}</b></td></tr>`).join('')||'<tr><td colspan="3">Todavía no hay goles cargados.</td></tr>')+'</tbody>';
+  $('gol-note').textContent='Solo partidos amistosos ('+GOLES_AMISTOSOS.map(p=>p.rival+' '+p.fecha.slice(8)+'/'+p.fecha.slice(5,7)).join(', ')+'). Cuando arranque el torneo de ADUES se cuentan aparte.'}
 function renderTorneo(){
+  renderGoleadores();
   const adm=isAdmin();['fx-adm','rv-adm'].forEach(id=>$(id).hidden=!adm);$('tb-edit').hidden=!adm||tbEditing;$('tn-adminnote').hidden=adm;
   // fixture
   const F=TN.fixture.slice().sort((a,b)=>(+a.num||0)-(+b.num||0)||(a.dia||'').localeCompare(b.dia||''));
