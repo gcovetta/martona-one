@@ -1,0 +1,29 @@
+exec(open('talas.py').read().split('base=im.copy()')[0])
+from PIL import ImageOps
+import os
+_o=Image.open
+def _op(p,*a,**k):
+    if isinstance(p,str) and not os.path.exists(p) and os.path.exists('logos/'+p): p='logos/'+p
+    return _o(p,*a,**k)
+Image.open=_op
+d=ImageDraw.Draw(im)
+# marcador
+cy=255
+cr2=L['crest'].copy();cr2.thumbnail((200,200));im.paste(cr2,(150,cy-100),cr2)
+d.ellipse((790,cy-100,990,cy+100),fill=(246,243,236))
+rv=Image.open('tb/tb.png').convert('RGBA').resize((150,150),Image.LANCZOS);im.paste(rv,(890-75,cy-75),rv)
+d=ImageDraw.Draw(im)
+ctext(d,cy-105,"3 - 1",f(SER,132),C)
+ctext(d,cy+62,"¡GANAMOS!",f(SER,40),G)
+# foto del plantel
+ph=ImageOps.exif_transpose(Image.open('/mnt/user-data/uploads/a6b3d550-image.jpg')).convert('RGB');print(ph.size)
+ph=ph.crop((330,640,2270,1610));ph=ImageOps.fit(ph,(940,470),Image.LANCZOS)
+mk=Image.new('L',ph.size,0);ImageDraw.Draw(mk).rounded_rectangle((0,0,939,469),26,fill=255)
+py=395
+ImageDraw.Draw(im).rounded_rectangle((66,py-4,1014,py+474),30,fill=G)
+im.paste(ph,(70,py),mk)
+d=ImageDraw.Draw(im)
+ctext(d,py+492,"vs Los Talas Bordo · Sábado 12/12",f(ITA,34),(188,211,194))
+ctext(d,py+560,"NOS BANCAN",f(ITA,26),(188,211,194))
+wall1(im,py+590)
+footer(im,"¡Vamos Martona!");im.save('tb/resultado-talas-3-1.jpg',quality=90)
