@@ -751,10 +751,6 @@ if(document.readyState==='complete')done();else addEventListener('load',done);se
         <div class="mlist" id="m-list"></div>
       </div>
       <div class="panel">
-        <h2>Resumen</h2>
-        <div class="msum" id="m-sum"></div>
-      </div>
-      <div class="panel">
         <h2>Sponsors</h2>
         <ul class="sponsors">
           <li class="sponsor sp-t1"><img src="sponsors/theone.webp?v=3" alt="The One" loading="lazy"></li>
@@ -1097,6 +1093,11 @@ if(document.readyState==='complete')done();else addEventListener('load',done);se
         <div><span class="lbl3">Categoría</span><b>Senior B</b><small>Liga Intercountry · ADUES</small></div>
         <a class="btn small" href="https://sport.adues.org.ar/torneos/2e255c24-2462-48d0-9057-72d0f8a3a655" target="_blank" rel="noopener">Ver en ADUES ↗</a>
       </div>
+      <div class="panel">
+        <div class="toolbar"><h2>Resumen</h2><span class="sub2">Amistosos</span></div>
+        <div class="msum" id="m-sum"></div>
+      </div>
+
       <div class="panel">
         <div class="toolbar"><h2>Goleadores</h2><span class="sub2">Amistosos</span></div>
         <div class="tblwrap"><table class="postbl" id="gol-tbl"></table></div>
@@ -2040,7 +2041,7 @@ document.addEventListener('mouseover',e=>{const f=e.target.closest('.face');if(f
 document.addEventListener('focusin',e=>{const f=e.target.closest('.face');if(f)showTip(f);else hideTip()});
 document.addEventListener('scroll',hideTip,true);
 /* ---------- app instalable y versiones ---------- */
-const APP_VERSION='3.4.5';
+const APP_VERSION='3.4.6';
 document.getElementById('verchip').textContent='v'+APP_VERSION;
 (function(){
   const w=document.querySelector('.wrap');const v=document.createElement('p');v.className='appver';v.textContent='Martona United · versión '+APP_VERSION;w.appendChild(v);
