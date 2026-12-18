@@ -411,18 +411,13 @@ input:disabled{cursor:not-allowed}
 .sponsors{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 @media (min-width:560px){.sponsors{grid-template-columns:repeat(4,minmax(0,1fr))}}
 .sponsor{height:88px;box-sizing:border-box;border-radius:12px;background:var(--surface2);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;padding:12px;overflow:hidden}
-.sponsors .sponsor:last-child{grid-column:1/-1!important;width:calc(50% - 5px);justify-self:center}
-@media (min-width:720px){.sponsors .sponsor:last-child{width:calc(25% - 8px)}}
 .sponsor.sp-t1{grid-column:1/-1;height:120px}.sponsor.sp-t1 img{max-height:84px!important;max-width:80%}.sponsor.sp-t2{grid-column:1/-1;height:120px}.sponsor.sp-t2 img{max-height:94px!important}
 @media (min-width:720px){.sponsor.sp-t2{grid-column:span 2}}
 .spst-i.sp-t1,.spst-i.sp-t2{width:168px}.spst-i.sp-t1 img{max-height:42px}.spst-i.sp-t2 img{max-height:46px}
 .splink{position:relative;display:flex;align-items:center;justify-content:center;width:100%;height:100%;-webkit-tap-highlight-color:transparent}.splink:active{transform:scale(.97)}.sp-go{position:absolute;top:-6px;right:-6px;font:700 .75rem/1 var(--body);color:var(--muted);opacity:.8}
 .sponsor img{display:block;max-width:100%;max-height:62px;width:auto;height:auto;object-fit:contain}
-.sponsor img[src*="np"]{max-height:66px}
 @media (prefers-color-scheme: light){.sponsor{background:#173a26;border-color:#0f2a1b}.sp-go{color:#bcd3c2}}
 .sponsor.sp-light{background:#f3ead6!important;border-color:#e2d6b8!important}.sponsor.sp-light .sp-go{color:#5d6b5f!important}.sponsor img[src*="sp.webp"]{max-height:66px;border-radius:12px}
-@media (max-width:559px){.sponsor:last-child{grid-column:1/-1}}
-@media (min-width:560px){.sponsor:last-child{grid-column:span 2}}
 .adminbox{display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap;text-align:center}
 .admform{display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap;justify-content:center;width:100%}
 .admform label{flex:1;min-width:150px}
@@ -743,8 +738,8 @@ if(document.readyState==='complete')done();else addEventListener('load',done);se
       </div>
       </div>
       <div class="panel placa">
-        <button type="button" class="placa-img" data-img="placas/united-es-familia.webp?v=8" aria-label="Ver la placa United es Familia en grande"><img src="placas/united-es-familia-sm.webp?v=8" alt="United es Familia: las 30 camisetas de los chicos del plantel, con los sponsors" loading="lazy" width="540" height="675"></button>
-        <div class="btns" style="margin-top:10px;justify-content:center"><a class="btn small" href="placas/united-es-familia.webp?v=8" download="United-es-Familia.webp" id="placa-dl">Descargar para compartir</a></div>
+        <button type="button" class="placa-img" data-img="placas/united-es-familia.webp?v=9" aria-label="Ver la placa United es Familia en grande"><img src="placas/united-es-familia-sm.webp?v=9" alt="United es Familia: las 30 camisetas de los chicos del plantel, con los sponsors" loading="lazy" width="540" height="675"></button>
+        <div class="btns" style="margin-top:10px;justify-content:center"><a class="btn small" href="placas/united-es-familia.webp?v=9" download="United-es-Familia.webp" id="placa-dl">Descargar para compartir</a></div>
       </div>
       <div class="panel">
         <h2>Partidos</h2>
@@ -759,7 +754,6 @@ if(document.readyState==='complete')done();else addEventListener('load',done);se
           <li class="sponsor sp-light"><a class="splink" href="https://nuevorumbopropiedades.ar/" target="_blank" rel="noopener" aria-label="Visitar Nuevo Rumbo Propiedades (abre su web)"><img src="sponsors/nuevorumbo.webp?v=2" alt="Nuevo Rumbo" loading="lazy"><span class="sp-go" aria-hidden="true">↗</span></a></li>
           <li class="sponsor"><a class="splink" href="https://studiop-it.com" target="_blank" rel="noopener" aria-label="Visitar Studio P (abre su web)"><img src="sponsors/sp.webp?v=2" alt="Studio P" loading="lazy"><span class="sp-go" aria-hidden="true">↗</span></a></li>
           <li class="sponsor sp-light"><a class="splink" href="https://miacargo.com.ar/" target="_blank" rel="noopener" aria-label="Visitar MiaCargo (abre su web)"><img src="sponsors/miacargo.webp?v=2" alt="MiaCargo" loading="lazy"><span class="sp-go" aria-hidden="true">↗</span></a></li>
-          <li class="sponsor"><a class="splink" href="https://www.instagram.com/np10.indumentaria/" target="_blank" rel="noopener" aria-label="Ver el Instagram de NP10 Indumentaria"><img src="sponsors/np.webp?v=3" alt="NP" loading="lazy"><span class="sp-go" aria-hidden="true">↗</span></a></li>
         </ul>
         <p class="sub2" style="margin:0">Gracias a los que bancan a Martona United.</p>
       </div>
@@ -2041,7 +2035,7 @@ document.addEventListener('mouseover',e=>{const f=e.target.closest('.face');if(f
 document.addEventListener('focusin',e=>{const f=e.target.closest('.face');if(f)showTip(f);else hideTip()});
 document.addEventListener('scroll',hideTip,true);
 /* ---------- app instalable y versiones ---------- */
-const APP_VERSION='3.4.8';
+const APP_VERSION='3.4.9';
 document.getElementById('verchip').textContent='v'+APP_VERSION;
 (function(){
   const w=document.querySelector('.wrap');const v=document.createElement('p');v.className='appver';v.textContent='Martona United · versión '+APP_VERSION;w.appendChild(v);
@@ -2182,7 +2176,7 @@ $('cam-fcopy').onclick=()=>{const t=faltantesTxt(),b=$('cam-fcopy');(navigator.c
 const TSKEY=KEY+'-teso';
 const TS_CATS={gasto:['Liga','DT','Comisión','Árbitros','Pelotas','Pecheras','Bebidas','Heladera','Otros'],ingreso:['Aporte','Otros']};
 // fondo sponsors: separado de la caja de cuotas
-const SPONS=['The One','Studio P','Nuevo Rumbo','MiaCargo','Dr. Maya','Factumplast','NP','Otro'];
+const SPONS=['The One','Studio P','Nuevo Rumbo','MiaCargo','Dr. Maya','Factumplast','Otro']; // NP se bajó (dic 2026)
 const SP_CATS={ingreso:SPONS,gasto:['Camisetas','Pantorrilleras','Otros']};
 const fondoOf=x=>x.fondo||'caja';
 const cajaMovs=()=>TS.movs.filter(x=>fondoOf(x)==='caja');
