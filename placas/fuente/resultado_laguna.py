@@ -1,0 +1,23 @@
+exec(open('talas.py').read().split('base=im.copy()')[0])
+from PIL import ImageOps
+d=ImageDraw.Draw(im)
+cy=255
+cr2=L['crest'].copy();cr2.thumbnail((200,200));im.paste(cr2,(150,cy-100),cr2)
+d.ellipse((790,cy-100,990,cy+100),fill=(246,243,236))
+rv=Image.open('la/laguna.jpg').convert('RGB').resize((176,176),Image.LANCZOS)
+m=Image.new('L',(176,176),0);ImageDraw.Draw(m).ellipse((0,0,175,175),fill=255);im.paste(rv,(890-88,cy-88),m)
+d=ImageDraw.Draw(im)
+ctext(d,cy-105,"0 - 0",f(SER,132),C)
+ctext(d,cy+62,"EMPATE",f(SER,40),G)
+ph=ImageOps.exif_transpose(Image.open('/mnt/user-data/uploads/afc40574-image.jpg')).convert('RGB')
+ph=ph.crop((80,255,1550,940));ph=ImageOps.fit(ph,(940,440),Image.LANCZOS)
+mk=Image.new('L',ph.size,0);ImageDraw.Draw(mk).rounded_rectangle((0,0,939,439),26,fill=255)
+py=395
+ImageDraw.Draw(im).rounded_rectangle((66,py-4,1014,py+444),30,fill=G)
+im.paste(ph,(70,py),mk)
+d=ImageDraw.Draw(im)
+ctext(d,py+460,"¡Valla invicta ante un equipo de Primera A!",f(SER,36),G)
+ctext(d,py+512,"Amistoso vs Laguna Azul · Sábado 19/12",f(ITA,28),(188,211,194))
+ctext(d,py+558,"NOS BANCAN",f(ITA,24),(188,211,194))
+wall1(im,py+582)
+footer(im,"¡Vamos Martona!");im.save('la/resultado-laguna-0-0.jpg',quality=90)
