@@ -1790,7 +1790,7 @@ const MODELO_HIJO={titular:'Titular (blanca)',suplente:'Suplente (verde)',arquer
 const MODELO_CORTO={titular:'blanca',suplente:'verde',arquero:'arquero'};
 const TIPO_HIJO={camiseta:'Camiseta',conjunto:'Conjunto (camiseta + pantalón)',short:'Solo short'};
 const TIPO_CORTO={camiseta:'camiseta',conjunto:'conjunto',short:'short'};
-const plata=n=>'$'+n.toLocaleString('es-AR');
+const plata=n=>(n<0?'−$':'$')+Math.abs(n).toLocaleString('es-AR');
 const kidPrecio=k=>PRECIO_HIJO[k.tipo||'camiseta'];
 const hijoPrecio=p=>kidsOf(p).reduce((a,k)=>a+kidPrecio(k),0);
 const kidTxt=k=>`${k.talle?'talle '+esc(k.talle):'sin talle'} · ${TIPO_CORTO[k.tipo||'camiseta']}${k.modelo?' '+MODELO_CORTO[k.modelo]:''}${k.num!==''&&k.num!=null?' · N° '+esc(k.num):''}${k.dorso?' '+esc(k.dorso):''}`;
