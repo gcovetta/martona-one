@@ -2072,7 +2072,7 @@ document.addEventListener('mouseover',e=>{const f=e.target.closest('.face');if(f
 document.addEventListener('focusin',e=>{const f=e.target.closest('.face');if(f)showTip(f);else hideTip()});
 document.addEventListener('scroll',hideTip,true);
 /* ---------- app instalable y versiones ---------- */
-const APP_VERSION='3.7.0';
+const APP_VERSION='3.7.1';
 document.getElementById('verchip').textContent='v'+APP_VERSION;
 (function(){
   const w=document.querySelector('.wrap');const v=document.createElement('p');v.className='appver';v.textContent='Martona United · versión '+APP_VERSION;w.appendChild(v);
@@ -2365,7 +2365,7 @@ function renderClaro(){
   // entró
   const cuoIn=sm(TS.pagos.filter(x=>x.estado==='ok'))+sm(cajaMovs().filter(x=>x.tipo==='ingreso'));
   const spIn=TS.movs.filter(x=>fondoOf(x)==='sponsors'&&x.tipo==='ingreso'),spT=sm(spIn),IN=cuoIn+spT;
-  const okM=TS.pagos.filter(x=>x.mes===m&&x.estado==='ok'),nPag=new Set(okM.map(x=>x.pid)).size,esp=soc.reduce((a,p)=>a+cuotaP(p.id,m),0),faltaCuo=Math.max(0,esp-sm(okM));
+  const sid=new Set(soc.map(p=>p.id)),okM=TS.pagos.filter(x=>x.mes===m&&x.estado==='ok'&&sid.has(x.pid)),nPag=new Set(okM.map(x=>x.pid)).size,faltaCuo=soc.filter(p=>!okM.some(x=>x.pid===p.id)).reduce((a,p)=>a+cuotaP(p.id,m),0);
   const comp=C.spComp||{},spF=SPONS.map(n=>({n,f:Math.max(0,(comp[n]||0)-sm(spIn.filter(x=>x.cat===n)))})).filter(x=>x.f>0);
   const FE=faltaCuo+sm(spF.map(x=>({monto:x.f})));
   // salió
