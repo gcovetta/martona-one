@@ -2083,7 +2083,7 @@ document.addEventListener('mouseover',e=>{const f=e.target.closest('.face');if(f
 document.addEventListener('focusin',e=>{const f=e.target.closest('.face');if(f)showTip(f);else hideTip()});
 document.addEventListener('scroll',hideTip,true);
 /* ---------- app instalable y versiones ---------- */
-const APP_VERSION='3.8.3';
+const APP_VERSION='3.8.4';
 document.getElementById('verchip').textContent='v'+APP_VERSION;
 (function(){
   const w=document.querySelector('.wrap');const v=document.createElement('p');v.className='appver';v.textContent='Martona United · versión '+APP_VERSION;w.appendChild(v);
@@ -2400,19 +2400,25 @@ function renderClaro(){
     const vg={};gas.filter(x=>!(fondoOf(x)==='caja'&&FIJAS.includes(x.cat)&&!clEq(x))).forEach(x=>{const k=clEq(x)?(x.cat==='Camisetas'&&!/pechera/i.test(x.conc||'')?'Camisetas':clGrp(x)):x.cat;vg[k]=(vg[k]||0)+x.monto});
     const fe=[...(faltaCuo?[`${soc.length-nPag} cuota${soc.length-nPag===1?'':'s'} (${plata(faltaCuo)})`]:[]),...spF.map(x=>`${esc(x.n)} (${plata(x.f)})`)].join(' y ');
     const fp=[...pF.map(x=>`${nom(x)} ${plata(x.monto)}`),...(camF?[`camisetas ${plata(camF)}`]:[]),...pV.map(x=>`${x.cat==='Pantorrilleras'?'canilleras':esc(x.item||x.cat)} ${plata(x.monto)}`)].join(' · ');
+    const vc={};Object.entries(vg).forEach(([k,v])=>vc[k]={p:v,c:0});
+    const addC=(k,v)=>{vc[k]=vc[k]||{p:0,c:0};vc[k].c+=v};if(camF)addC('Camisetas',camF);pV.forEach(x=>addC(x.cat==='Pantorrilleras'?'Cubre canilleras':(x.item||x.cat),x.monto));
+    const fc={};gas.filter(x=>fondoOf(x)==='caja'&&FIJAS.includes(x.cat)&&!clEq(x)).forEach(x=>{const k=FIX_NOM[x.cat]||x.cat;fc[k]=fc[k]||{p:0,c:0};fc[k].p+=x.monto});
+    pF.forEach(x=>{const k=x.cat==='DT'?'DT':nom(x);fc[k]=fc[k]||{p:0,c:0};fc[k].c+=x.monto});
+    const det=o=>Object.entries(o).sort((a,b)=>(b[1].p+b[1].c)-(a[1].p+a[1].c)).map(([k,v])=>ln('',esc(k),plata(v.p+v.c),'c-neg',v.c?`Pagado ${plata(v.p)} · <i>comprometido ${plata(v.c)}</i>`:'Pagado',1)).join('');
+    const fT=sm(Object.values(fc).map(v=>({monto:v.p+v.c}))),vT2=sm(Object.values(vc).map(v=>({monto:v.p+v.c})));
     body=`<div class="ticket"><span class="tkh">Martona United · al ${new Date().toLocaleDateString('es-AR',{day:'numeric',month:'numeric'})}</span>
       ${ln('+','Cuotas de jugadores',plata(cuoIn),'c-pos',`${mesTxt(m).split(' ')[0]}: pagaron ${nPag} de ${soc.length}`)}
       ${ln('+','Sponsors',plata(spT),'c-pos',SPONS.filter(n=>spIn.some(x=>x.cat===n)).map(esc).join(', '))}
       ${eqL('Entró',plata(IN),'c-pos')}
-      ${ln('−','Gastos fijos',plata(fij),'c-fixd',fij?'DT, liga y comisión':'Todavía no se pagó ninguno')}
-      ${pF.map(x=>ln('',nom(x)+' · <i>comprometido</i>','('+plata(x.monto)+')','c-neg','Se paga con lo de abajo («falta pagar»)',1)).join('')}
-      ${ln('−','Gastos variables',plata(eq+par),'c-neg')}
-      ${Object.entries(vg).sort((a,b)=>b[1]-a[1]).map(([k,v])=>ln('',esc(k),plata(v),'c-neg','',1)).join('')}
-      ${eqL('Hay hoy',sg(HOY))}
       ${FE?ln('+','Falta entrar',plata(FE),'c-pos',fe):''}
-      ${FP?ln('−','Falta pagar',plata(FP),'c-neg',fp):''}
-      ${eqL('Quedaría',sg(QUE),QUE<0?'c-neg':'c-pos')}</div>
-      <small class="clnote" style="text-align:center">Se lee como una cuenta: sumás, restás y llegás al resultado.</small>`;
+      ${eqL('Total que entra',plata(IN+FE),'c-pos')}
+      ${ln('−','Gastos fijos',plata(fT),'c-neg',fT?'':'Todavía no hay')}
+      ${det(fc)}
+      ${ln('−','Gastos variables',plata(vT2),'c-neg')}
+      ${det(vc)}
+      ${eqL('Total que sale',plata(fT+vT2),'c-neg')}
+      ${eqL('Queda',sg(IN+FE-fT-vT2),IN+FE-fT-vT2<0?'c-neg':'c-pos')}</div>
+      <small class="clnote" style="text-align:center">Cada gasto suma lo pagado y lo comprometido (lo que falta pagar).</small>`;
   }else{
     const tor=(C.inicio||'').slice(0,7)||'2027-03',on=(c,mm)=>c==='DT'?fixOn('DT',mm):tor<=mm,rows=[];let sal=QUE;
     rows.push({k:mesTxt(m).split(' ')[0].slice(0,3),t:'real',i:IN+FE,o:OUT+FP,s:sal});
