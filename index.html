@@ -969,7 +969,7 @@ if(document.readyState==='complete')done();else addEventListener('load',done);se
 
       <div class="mnav"><button type="button" class="btn small" id="ts-prev" aria-label="Mes anterior">‹</button><h2 id="ts-mes" aria-live="polite"></h2><button type="button" class="btn small" id="ts-next" aria-label="Mes siguiente">›</button></div>
 
-      <div class="clhead"><h2 class="secth">Cómo estamos</h2><div class="segs" role="group" aria-label="Vista"><button type="button" class="seg" data-clv="cuenta" aria-pressed="true">La cuenta</button><button type="button" class="seg" data-clv="mes" aria-pressed="false">Mes a mes</button></div></div>
+      <div class="clhead"><h2 class="secth">Cómo estamos</h2><div class="segs" role="group" aria-label="Vista"><button type="button" class="seg" data-clv="cuenta" aria-pressed="true">La cuenta</button><button type="button" class="seg" data-clv="mes" aria-pressed="false">Proyectado</button></div></div>
       <div id="ts-claro" class="claro"></div>
       <p class="err" id="ts-err" hidden></p>
       <div hidden>
@@ -1016,6 +1016,7 @@ if(document.readyState==='complete')done();else addEventListener('load',done);se
       </details>
 
       </div>
+      <div id="ts-gest">
       <h2 class="secth" id="ts-cargar">Cargar y gestionar</h2>
 
       <div class="panel">
@@ -1131,6 +1132,7 @@ if(document.readyState==='complete')done();else addEventListener('load',done);se
         <div class="dangerbox"><span class="sub2">Cuando termines de probar, podés borrar todos los pagos y gastos de prueba.</span><span id="ts-wipe"></span></div>
       </details>
       </details>
+      </div>
     </div>
   </section>
 
@@ -2089,7 +2091,7 @@ document.addEventListener('mouseover',e=>{const f=e.target.closest('.face');if(f
 document.addEventListener('focusin',e=>{const f=e.target.closest('.face');if(f)showTip(f);else hideTip()});
 document.addEventListener('scroll',hideTip,true);
 /* ---------- app instalable y versiones ---------- */
-const APP_VERSION='3.9.0';
+const APP_VERSION='3.9.1';
 document.getElementById('verchip').textContent='v'+APP_VERSION;
 (function(){
   const w=document.querySelector('.wrap');const v=document.createElement('p');v.className='appver';v.textContent='Martona United · versión '+APP_VERSION;w.appendChild(v);
@@ -2441,6 +2443,7 @@ function renderClaro(){
   }
   document.querySelectorAll('[data-clv]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.clv===CLV));
   el.innerHTML=(CLV==='mes'?hero:'')+body;
+  const gs=$('ts-gest');if(gs)gs.hidden=CLV==='mes';
 }
 document.addEventListener('click',e=>{const b=e.target.closest('[data-clv]');if(!b)return;CLV=b.dataset.clv;try{localStorage.setItem(KEY+'-clv2',CLV)}catch(_){}renderClaro()});
 function renderSpon(typing){
