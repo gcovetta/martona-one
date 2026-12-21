@@ -2083,7 +2083,7 @@ document.addEventListener('mouseover',e=>{const f=e.target.closest('.face');if(f
 document.addEventListener('focusin',e=>{const f=e.target.closest('.face');if(f)showTip(f);else hideTip()});
 document.addEventListener('scroll',hideTip,true);
 /* ---------- app instalable y versiones ---------- */
-const APP_VERSION='3.8.4';
+const APP_VERSION='3.8.5';
 document.getElementById('verchip').textContent='v'+APP_VERSION;
 (function(){
   const w=document.querySelector('.wrap');const v=document.createElement('p');v.className='appver';v.textContent='Martona United · versión '+APP_VERSION;w.appendChild(v);
@@ -2392,7 +2392,7 @@ function renderClaro(){
   const L=(n,v,c,h,sub)=>`<div class="clleg"><i style="background:${h?hz(c):c}"></i><span>${n}${sub?`<small>${sub}</small>`:''}</span><b class="${h?'clnote':''}">${plata(v)}</b></div>`;
   const G='#62d36a',Y='#f2c318',F='#e9b949',V='#8fb4e8',P='#e88fd0';
   const nom=x=>esc((x.item||x.cat).replace(/^Honorarios de [^(]*\(([^)]*)\)/,'DT $1'));
-  const hero=`<div class="clhero"><span class="l">Saldo final · si entra y se paga todo</span><b class="${QUE<0?'c-neg':''}">${sg(QUE)}</b><small>Entra ${plata(IN+FE)} − sale ${plata(OUT+FP)}</small><div class="clhoy"><span>Hoy hay en caja</span><b>${sg(HOY)}</b></div></div>`;
+  const hero=`<div class="clhero"><span class="l">Saldo final</span><b class="${QUE<0?'c-neg':''}">${sg(QUE)}</b></div>`;
   let body='';
   if(CLV!=='mes'){
     const ln=(sg2,n,v,cls,sub,ind)=>`<div class="tkl${ind?' ind':''}"><span class="sg">${sg2}</span><div><span>${n}</span>${sub?`<small>${sub}</small>`:''}</div><b class="${cls||''}">${v}</b></div>`;
