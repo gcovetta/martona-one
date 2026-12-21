@@ -189,7 +189,7 @@ function render(){if(!D)return;
     ingCaja.map(x=>row(esc(x.detalle||x.categoria),plata(x.monto),'',fFecha(x.fecha)+' · jugadores')).join('')+
     group(ingSp,x=>x.categoria).map(g=>row('Sponsor '+esc(g.k),plata(g.t),'',g.l.length>1?g.l.length+' pagos':fFecha(g.l[0].fecha))).join('')+
     row('Total',plata(tIn),'tot')||'<p class="sub">Nada en este período.</p>';
-  $('det-fix').innerHTML=(group(fij,x=>x.categoria).map(g=>row(NOM[g.k]||esc(g.k),plata(g.t),'',g.l.map(x=>fFecha(x.fecha)).join(' · '))).join('')||'<p class="sub">Nada en este período.</p>')+(fij.length?row('Total',plata(tF),'tot'):'');
+  $('det-fix').innerHTML=(group(fij,x=>x.categoria).map(g=>row(NOM[g.k]||esc(g.k),plata(g.t),'',g.l.map(x=>esc(x.detalle||'')+(x.detalle?' ':'')+fFecha(x.fecha)+' '+plata(x.monto)).join(' · '))).join('')||'<p class="sub">Nada en este período.</p>')+(fij.length?row('Total',plata(tF),'tot'):'');
   $('det-var').innerHTML=(group(vari,x=>x.categoria).map(g=>row(esc(g.k),plata(g.t),'',g.l.map(x=>esc(x.detalle||'')+(x.detalle?' ':'')+fFecha(x.fecha)).join(' · '))).join('')||'<p class="sub">Nada en este período.</p>')+(vari.length?row('Total',plata(tV),'tot'):'');
 }
 </script>
