@@ -533,6 +533,7 @@ input:disabled{cursor:not-allowed}
 .golp{display:flex;align-items:center;gap:10px;background:none;border:0;color:inherit;font:inherit;padding:0;text-align:left;cursor:pointer}.golp small{display:block;font-size:.72rem;color:var(--muted)}.golav .av{width:34px;height:34px;font-size:.8rem;box-shadow:0 0 0 2px var(--ring)}.golav .av .inj,.golav .av .num{display:none}
 .astbl th,.astbl td{text-align:center;white-space:nowrap}.astbl td:first-child,.astbl th:first-child{text-align:left}
 .astbl .asp{font-weight:800}.asv{color:#62d36a}.asx{color:#ff8a7a}.asl{color:#e1251b}.asn{color:var(--muted)}
+.aswho{cursor:default}.astbl td:first-child{min-width:150px}.asrow>span small.asl{display:block;margin-left:44px}
 .asrow{display:flex;align-items:center;gap:8px;padding:6px 0;border-top:1px solid var(--line)}.asrow>span{flex:1;min-width:0;font-weight:600}.asrow .segs{flex:none}.asrow .seg{padding:6px 9px;font-size:.78rem}
 .asrow .seg[aria-pressed="true"][data-v="si"]{background:#1d7a3a;color:#fff}.asrow .seg[aria-pressed="true"][data-v="no"]{background:#b13a26;color:#fff}.asrow .seg[aria-pressed="true"][data-v="les"]{background:#6b6b6b;color:#fff}
 
@@ -2114,7 +2115,7 @@ document.addEventListener('mouseover',e=>{const f=e.target.closest('.face');if(f
 document.addEventListener('focusin',e=>{const f=e.target.closest('.face');if(f)showTip(f);else hideTip()});
 document.addEventListener('scroll',hideTip,true);
 /* ---------- app instalable y versiones ---------- */
-const APP_VERSION='3.10.6';
+const APP_VERSION='3.10.7';
 document.getElementById('verchip').textContent='v'+APP_VERSION;
 (function(){
   const w=document.querySelector('.wrap');const v=document.createElement('p');v.className='appver';v.textContent='Martona United · versión '+APP_VERSION;w.appendChild(v);
@@ -2683,16 +2684,17 @@ function saveAsis(){clearTimeout(asT);asT=setTimeout(async()=>{if(!sb)return;con
 function renderAsis(){
   const tb=$('as-tbl');if(!tb)return;
   const MS=M.filter(played).sort((a,b)=>a.date.localeCompare(b.date)),pl=S.players.filter(p=>p.ideal!=='DT'),nm=p=>esc(p.nick||String(p.name||'').split(' ')[0]);
+  const who=p=>`<span class="golp aswho"><span class="golav">${avatar(p,'')}</span><span><b>${nm(p)}</b><small>${esc(p.name)}</small></span></span>`;
   const st=pl.map(p=>{let si=0,no=0;MS.forEach(m=>{const v=(AS[m.id]||{})[p.id];if(v==='si')si++;else if(v==='no')no++});return {p,si,no,pc:si+no?Math.round(si/(si+no)*100):null}}).sort((a,b)=>(b.pc??-1)-(a.pc??-1)||b.si-a.si||nm(a.p).localeCompare(nm(b.p),'es'));
   const cargados=MS.filter(m=>AS[m.id]&&Object.keys(AS[m.id]).length).length;
   $('as-n').textContent=MS.length?`${cargados} de ${MS.length} partidos cargados`:'';
   const ic={si:'<b class="asv">✓</b>',no:'<b class="asx">✗</b>',les:'<b class="asl">✚</b>'};
-  tb.innerHTML=MS.length?`<thead><tr><th scope="col">Jugador</th>${MS.map(m=>`<th scope="col" title="${esc(m.rival)}">${m.date.slice(8,10)}/${m.date.slice(5,7)}</th>`).join('')}<th scope="col">%</th></tr></thead><tbody>${st.map(x=>`<tr><td>${nm(x.p)}</td>${MS.map(m=>`<td>${ic[(AS[m.id]||{})[x.p.id]]||'<span class="asn">·</span>'}</td>`).join('')}<td class="asp">${x.pc==null?'—':x.pc+'%'}<small class="sub2"> ${x.si}/${x.si+x.no}</small></td></tr>`).join('')}</tbody>`:'<tbody><tr><td>Todavía no hay partidos jugados.</td></tr></tbody>';
+  tb.innerHTML=MS.length?`<thead><tr><th scope="col">Jugador</th>${MS.map(m=>`<th scope="col" title="${esc(m.rival)}">${m.date.slice(8,10)}/${m.date.slice(5,7)}</th>`).join('')}<th scope="col">%</th></tr></thead><tbody>${st.map(x=>`<tr><td>${who(x.p)}</td>${MS.map(m=>`<td>${ic[(AS[m.id]||{})[x.p.id]]||'<span class="asn">·</span>'}</td>`).join('')}<td class="asp">${x.pc==null?'—':x.pc+'%'}<small class="sub2"> ${x.si}/${x.si+x.no}</small></td></tr>`).join('')}</tbody>`:'<tbody><tr><td>Todavía no hay partidos jugados.</td></tr></tbody>';
   const adm=isAdmin();$('as-adm').hidden=!adm;if(!adm)return;
   if(!asSel||!MS.some(m=>m.id===asSel))asSel=MS.length?MS[MS.length-1].id:'';
   $('as-m').innerHTML=MS.slice().reverse().map(m=>`<option value="${esc(m.id)}"${m.id===asSel?' selected':''}>${m.date.slice(8,10)}/${m.date.slice(5,7)} · vs ${esc(m.rival)} (${m.gf}-${m.gc})</option>`).join('');
   const cur=AS[asSel]||{};
-  $('as-edit').innerHTML=pl.slice().sort((a,b)=>nm(a).localeCompare(nm(b),'es')).map(p=>`<div class="asrow"><span>${nm(p)}${p.inj?' <small class="asl">✚ lesionado</small>':''}</span><div class="segs" role="group" aria-label="Asistencia de ${nm(p)}">${[['si','Vino'],['no','No vino'],['les','Lesionado']].map(([v,t])=>`<button type="button" class="seg" data-as="${esc(p.id)}" data-v="${v}" aria-pressed="${cur[p.id]===v}">${t}</button>`).join('')}</div></div>`).join('');
+  $('as-edit').innerHTML=pl.slice().sort((a,b)=>nm(a).localeCompare(nm(b),'es')).map(p=>`<div class="asrow"><span>${who(p)}${p.inj?'<small class="asl">✚ lesionado</small>':''}</span><div class="segs" role="group" aria-label="Asistencia de ${nm(p)}">${[['si','Vino'],['no','No vino'],['les','Lesionado']].map(([v,t])=>`<button type="button" class="seg" data-as="${esc(p.id)}" data-v="${v}" aria-pressed="${cur[p.id]===v}">${t}</button>`).join('')}</div></div>`).join('');
 }
 document.addEventListener('click',e=>{const b=e.target.closest('[data-as]');if(b){const pid=b.dataset.as,v=b.dataset.v;AS[asSel]=AS[asSel]||{};if(AS[asSel][pid]===v)delete AS[asSel][pid];else AS[asSel][pid]=v;saveAsis();renderAsis();return}
   if(e.target.closest('#as-all')){AS[asSel]=AS[asSel]||{};S.players.filter(p=>p.ideal!=='DT').forEach(p=>{if(!AS[asSel][p.id])AS[asSel][p.id]=p.inj?'les':'si'});saveAsis();renderAsis()}});
