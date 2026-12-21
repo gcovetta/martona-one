@@ -813,34 +813,6 @@ if(document.readyState==='complete')done();else addEventListener('load',done);se
         <p class="sub2" style="margin:0">Gracias a los que bancan a Martona United.</p>
       </div>
       <div class="adminbox" id="adminbox"></div>
-      <form class="panel" id="mform" autocomplete="off" hidden>
-        <h2 id="mformTitle">Cargar partido</h2>
-        <div class="row2">
-          <label for="m-date">Fecha<input id="m-date" type="date" required></label>
-          <label for="m-type">Tipo<select id="m-type"><option>Amistoso</option><option>Torneo</option><option>Copa</option></select></label>
-        </div>
-        <label for="m-rival">Rival<input id="m-rival" required maxlength="40" placeholder="Ej: Martona Selección"></label>
-        <div class="row2">
-          <label for="m-gf">Goles nuestros<input id="m-gf" type="number" min="0" max="30" inputmode="numeric" placeholder="—"></label>
-          <label for="m-gc">Goles rival<input id="m-gc" type="number" min="0" max="30" inputmode="numeric" placeholder="—"></label>
-        </div>
-        <label for="m-logo">Escudo del rival (opcional)
-          <span class="photo-in"><span class="mlogo" id="m-logo-prev"></span><input id="m-logo" type="file" accept="image/*"></span>
-        </label>
-        <label for="m-photo">Foto del partido (opcional)
-          <span class="photo-in"><span class="mphprev" id="m-photo-prev"></span><input id="m-photo" type="file" accept="image/*"></span>
-        </label>
-        <button type="button" class="linkbtn" id="m-photo-x" hidden>Quitar la foto</button>
-        <label for="m-place">Cancha (opcional)<input id="m-place" maxlength="60" placeholder="Ej: La Martona"></label>
-        <label for="m-note">Notas (opcional)<textarea id="m-note" rows="2" maxlength="400" placeholder="Goles, figura, cómo salió…"></textarea></label>
-        <p class="sub2" style="margin:0">Si el partido todavía no se jugó, dejá los goles vacíos y queda como próximo.</p>
-        <p class="err" id="m-err" hidden></p>
-        <div class="btns">
-          <button class="btn primary" type="submit" id="m-save">Guardar partido</button>
-          <button class="btn" type="button" id="m-cancel" hidden>Cancelar</button>
-          <button class="btn danger" type="button" id="m-del" hidden>Borrar</button>
-        </div>
-      </form>
     </div>
   </section>
 
@@ -1219,6 +1191,34 @@ if(document.readyState==='complete')done();else addEventListener('load',done);se
 
   <section id="v-general" class="view" hidden>
     <div style="display:flex;flex-direction:column;gap:16px">
+      <form class="panel" id="mform" autocomplete="off" hidden>
+        <h2 id="mformTitle">Cargar partido</h2>
+        <div class="row2">
+          <label for="m-date">Fecha<input id="m-date" type="date" required></label>
+          <label for="m-type">Tipo<select id="m-type"><option>Amistoso</option><option>Torneo</option><option>Copa</option></select></label>
+        </div>
+        <label for="m-rival">Rival<input id="m-rival" required maxlength="40" placeholder="Ej: Martona Selección"></label>
+        <div class="row2">
+          <label for="m-gf">Goles nuestros<input id="m-gf" type="number" min="0" max="30" inputmode="numeric" placeholder="—"></label>
+          <label for="m-gc">Goles rival<input id="m-gc" type="number" min="0" max="30" inputmode="numeric" placeholder="—"></label>
+        </div>
+        <label for="m-logo">Escudo del rival (opcional)
+          <span class="photo-in"><span class="mlogo" id="m-logo-prev"></span><input id="m-logo" type="file" accept="image/*"></span>
+        </label>
+        <label for="m-photo">Foto del partido (opcional)
+          <span class="photo-in"><span class="mphprev" id="m-photo-prev"></span><input id="m-photo" type="file" accept="image/*"></span>
+        </label>
+        <button type="button" class="linkbtn" id="m-photo-x" hidden>Quitar la foto</button>
+        <label for="m-place">Cancha (opcional)<input id="m-place" maxlength="60" placeholder="Ej: La Martona"></label>
+        <label for="m-note">Notas (opcional)<textarea id="m-note" rows="2" maxlength="400" placeholder="Goles, figura, cómo salió…"></textarea></label>
+        <p class="sub2" style="margin:0">Si el partido todavía no se jugó, dejá los goles vacíos y queda como próximo.</p>
+        <p class="err" id="m-err" hidden></p>
+        <div class="btns">
+          <button class="btn primary" type="submit" id="m-save">Guardar partido</button>
+          <button class="btn" type="button" id="m-cancel" hidden>Cancelar</button>
+          <button class="btn danger" type="button" id="m-del" hidden>Borrar</button>
+        </div>
+      </form>
       <div class="panel" id="aviso-admin" hidden>
         <h2>Mandar aviso importante</h2>
         <p class="sub2" style="margin:2px 0 10px">Le llega como notificación a todos los que la activaron y queda arriba de todo en Inicio.</p>
@@ -2112,7 +2112,7 @@ document.addEventListener('mouseover',e=>{const f=e.target.closest('.face');if(f
 document.addEventListener('focusin',e=>{const f=e.target.closest('.face');if(f)showTip(f);else hideTip()});
 document.addEventListener('scroll',hideTip,true);
 /* ---------- app instalable y versiones ---------- */
-const APP_VERSION='3.10.2';
+const APP_VERSION='3.10.3';
 document.getElementById('verchip').textContent='v'+APP_VERSION;
 (function(){
   const w=document.querySelector('.wrap');const v=document.createElement('p');v.className='appver';v.textContent='Martona United · versión '+APP_VERSION;w.appendChild(v);
@@ -2234,7 +2234,7 @@ function mReset(){mEditing=null;mDelArmed=false;$('mform').reset();mLogo='';mLog
 function mEdit(id){const m=M.find(x=>x.id===id);if(!m)return;mEditing=id;mDelArmed=false;mLogo=m.logo||'';mLogoPrev();mPhoto=m.photo||'';mPhotoPrev();
   $('m-date').value=m.date;$('m-type').value=m.type;$('m-rival').value=m.rival;$('m-gf').value=m.gf;$('m-gc').value=m.gc;$('m-place').value=m.place;$('m-note').value=m.note;
   $('mformTitle').textContent='Editar partido';$('m-save').textContent='Guardar cambios';$('m-cancel').hidden=false;$('m-del').hidden=false;$('m-err').hidden=true;
-  $('mform').scrollIntoView({behavior:'smooth',block:'start'})}
+  showTab('general');setTimeout(()=>$('mform').scrollIntoView({behavior:'smooth',block:'start'}),50)}
 $('m-cancel').onclick=mReset;
 $('m-del').onclick=()=>{if(!mDelArmed){mDelArmed=true;$('m-del').textContent='Tocá de nuevo para borrar';return}const id=mEditing;M=M.filter(x=>x.id!==id);delM(id);mReset();renderPartidos()};
 $('mform').onsubmit=e=>{e.preventDefault();
@@ -2903,7 +2903,7 @@ function renderAdmin(){
   $('adminbox').innerHTML=on
     ?`<span class="sub2">Modo admin activo: podés cargar y editar partidos.</span><button type="button" class="linkbtn" id="adm-out">Salir</button>`
     :(adminOpen?`<form id="adm-form" class="admform"><label for="adm-pin">PIN de admin<input id="adm-pin" type="password" inputmode="numeric" autocomplete="off" maxlength="12"></label><button class="btn small primary" type="submit">Entrar</button><button class="btn small" type="button" id="adm-cancel">Cancelar</button>${adminErr?`<p class="err" style="margin:0;width:100%">${esc(adminErr)}</p>`:''}</form>`
-      :`<button type="button" class="linkbtn" id="adm-in">Acceso admin para cargar partidos</button>`);
+      :`<button type="button" class="linkbtn" id="adm-in">Acceso admin</button>`);
   renderTeso();
   const g=id=>document.getElementById(id);
   if(g('adm-in'))g('adm-in').onclick=()=>{adminOpen=true;adminErr='';renderAdmin();g('adm-pin').focus()};
