@@ -546,6 +546,7 @@ input:disabled{cursor:not-allowed}
 .ticket .c-pos{color:#1d7a3a}.ticket .c-neg{color:#b13a26}.ticket .c-fixd{color:#8a6200}
 .mtab{width:100%;border-collapse:separate;border-spacing:0}.mtab th,.mtab td{padding:9px 6px;border-bottom:1px solid var(--line);text-align:right;font:800 1rem var(--display);font-variant-numeric:tabular-nums;white-space:nowrap}
 .mtab thead th{font:700 .66rem var(--body);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}.mtab th[scope=row],.mtab thead th:first-child{text-align:left}.mtab th[scope=row]{font:600 .9rem var(--body)}.mtab th small{display:block;font-size:.68rem;color:var(--muted);font-weight:400}.mtab tbody tr:last-child>*{border-bottom:0}
+.mtab tr.mtor>*{border-top:2px solid var(--gold);background:color-mix(in srgb,var(--gold) 10%,transparent)}.mtab tr.mtor small{color:var(--gold);font-weight:700}
 
 .clhero{background:var(--accent);color:var(--accent-ink);border-radius:18px;padding:16px;display:flex;flex-direction:column;align-items:center;text-align:center}
 .clhero .l{font:700 .7rem var(--body);letter-spacing:.12em;text-transform:uppercase;opacity:.75}.clhero b{font:800 3rem/1.05 var(--display);font-variant-numeric:tabular-nums}.clhero small{font-size:.82rem;opacity:.8}
@@ -2112,7 +2113,7 @@ document.addEventListener('mouseover',e=>{const f=e.target.closest('.face');if(f
 document.addEventListener('focusin',e=>{const f=e.target.closest('.face');if(f)showTip(f);else hideTip()});
 document.addEventListener('scroll',hideTip,true);
 /* ---------- app instalable y versiones ---------- */
-const APP_VERSION='3.10.3';
+const APP_VERSION='3.10.4';
 document.getElementById('verchip').textContent='v'+APP_VERSION;
 (function(){
   const w=document.querySelector('.wrap');const v=document.createElement('p');v.className='appver';v.textContent='Martona United · versión '+APP_VERSION;w.appendChild(v);
@@ -2454,16 +2455,16 @@ function renderClaro(){
     const tor=(C.inicio||'').slice(0,7)||'2027-03',on=(c,mm)=>c==='DT'?fixOn('DT',mm):tor<=mm,rows=[];let sal=QUE;
     rows.push({k:mesTxt(m).split(' ')[0].slice(0,3),t:'real',i:IN+FE,o:OUT+FP,s:sal});
     const ideas=(C.pend||[]).filter(x=>x.idea);
-    for(let k=1;k<=4;k++){const mm=mesAdd(m,k),i=soc.reduce((a,p)=>a+cuotaP(p.id,mm),0),o=FIJAS.filter(c=>on(c,mm)).reduce((a,c)=>a+fixMonto(c),0)+sm(ideas.filter(x=>x.mes===mm));sal+=i-o;rows.push({k:mesTxt(mm).split(' ')[0].slice(0,3),t:'proy.',i,o,s:sal})}
+    for(let k=1;k<=4;k++){const mm=mesAdd(m,k),i=soc.reduce((a,p)=>a+cuotaP(p.id,mm),0),o=FIJAS.filter(c=>on(c,mm)).reduce((a,c)=>a+fixMonto(c),0)+sm(ideas.filter(x=>x.mes===mm));sal+=i-o;rows.push({k:mesTxt(mm).split(' ')[0].slice(0,3),t:mm===tor?'arranca torneo':'proy.',i,o,s:sal,tor:mm===tor})}
     const fT=FIJAS.reduce((a,c)=>a+fixMonto(c),0);
     body=`<p class="clnote" style="margin:0">${mesTxt(m).split(' ')[0]} con lo real y lo comprometido; los meses que vienen, si todos pagan la cuota y no hay otros gastos.</p>
     <div class="clcard" style="padding:4px 6px"><table class="mtab"><thead><tr><th scope="col" style="width:16%">Mes</th><th scope="col" style="width:28%">Entra</th><th scope="col" style="width:28%">Sale</th><th scope="col" style="width:28%">Queda</th></tr></thead>
-    <tbody>${rows.map((r,i)=>`<tr><th scope="row">${r.k}<small>${r.t}</small></th><td class="c-in">${plata(r.i)}</td><td class="c-out">${plata(r.o)}</td><td class="${r.s<0?'c-neg':''}">${sg(r.s)}</td></tr>`).join('')}</tbody></table></div>
+    <tbody>${rows.map((r,i)=>`<tr${r.tor?' class="mtor"':''}><th scope="row">${r.tor?'🏆 ':''}${r.k}<small>${r.t}</small></th><td class="c-in">${plata(r.i)}</td><td class="c-out">${plata(r.o)}</td><td class="${r.s<0?'c-neg':''}">${sg(r.s)}</td></tr>`).join('')}</tbody></table></div>
     ${ideas.length?`<h3 class="clsec" style="font-size:1.1rem"><i style="background:#ff8a7a"></i><span>Ideas de gastos · próximo mes</span></h3>${ideas.map(x=>`<div class="idcard">${x.img?`<img src="${esc(x.img)}" alt="">`:''}<div><span style="font-weight:700">${esc(x.item||x.cat)}</span><small>${x.mes?'Proyectado para '+mesTxt(x.mes).split(' ')[0].toLowerCase()+' · ya está restado en la tabla':'Sin mes: no se resta en la tabla'}</small></div><b>${plata(x.monto)}</b></div>`).join('')}`:''}
     <small class="clnote">Gastos fijos por mes: DT ${plata(fixMonto('DT'))}; desde ${mesTxt(tor).split(' ')[0].toLowerCase()} se suman la liga ADUES (${plata(fixMonto('Liga'))}) y la comisión (${plata(fixMonto('Comisión'))}): en total ${plata(fT)}.${C.inicio?'':' El inicio del torneo se toma en marzo; cambialo en "Montos y datos".'}</small>`;
   }
   document.querySelectorAll('[data-clv]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.clv===CLV));
-  el.innerHTML=hero+body;
+  el.innerHTML=(CLV==='mes'?'':hero)+body;
   const gs=$('ts-gest');if(gs)gs.hidden=CLV==='mes';
 }
 document.addEventListener('click',e=>{const b=e.target.closest('[data-clv]');if(!b)return;CLV=b.dataset.clv;try{localStorage.setItem(KEY+'-clv2',CLV)}catch(_){}renderClaro()});
