@@ -967,7 +967,7 @@ if(document.readyState==='complete')done();else addEventListener('load',done);se
 
       <div class="mnav"><button type="button" class="btn small" id="ts-prev" aria-label="Mes anterior">‹</button><h2 id="ts-mes" aria-live="polite"></h2><button type="button" class="btn small" id="ts-next" aria-label="Mes siguiente">›</button></div>
 
-      <div class="clhead"><h2 class="secth">Cómo estamos</h2><div class="segs" role="group" aria-label="Vista"><button type="button" class="seg" data-clv="caja" aria-pressed="true">Una caja</button><button type="button" class="seg" data-clv="cuenta" aria-pressed="false">La cuenta</button><button type="button" class="seg" data-clv="mes" aria-pressed="false">Mes a mes</button></div></div>
+      <div class="clhead"><h2 class="secth">Cómo estamos</h2><div class="segs" role="group" aria-label="Vista"><button type="button" class="seg" data-clv="cuenta" aria-pressed="true">La cuenta</button><button type="button" class="seg" data-clv="mes" aria-pressed="false">Mes a mes</button></div></div>
       <div id="ts-claro" class="claro"></div>
       <details class="panel fold"><summary><h2>Vista anterior</h2><span class="fsum">el tablero de antes</span></summary>
       <div id="ts-exec" class="exec"></div>
@@ -2083,7 +2083,7 @@ document.addEventListener('mouseover',e=>{const f=e.target.closest('.face');if(f
 document.addEventListener('focusin',e=>{const f=e.target.closest('.face');if(f)showTip(f);else hideTip()});
 document.addEventListener('scroll',hideTip,true);
 /* ---------- app instalable y versiones ---------- */
-const APP_VERSION='3.8.1';
+const APP_VERSION='3.8.2';
 document.getElementById('verchip').textContent='v'+APP_VERSION;
 (function(){
   const w=document.querySelector('.wrap');const v=document.createElement('p');v.className='appver';v.textContent='Martona United · versión '+APP_VERSION;w.appendChild(v);
@@ -2370,7 +2370,7 @@ function editMov(id){const x=TS.movs.find(y=>y.id===id);if(!x)return;const pre=f
 // ---- vista clara de tesorería (A: bloques · B: cuentas) ----
 const clEq=x=>fondoOf(x)==='sponsors'||/Pelotas|Pecheras/.test(x.cat)||/bolso|pelota|pechera/i.test(x.conc||'');
 const clGrp=x=>/pechera/i.test(x.conc||'')||x.cat==='Pecheras'?'Pecheras':x.cat==='Pantorrilleras'?'Cubre canilleras':(x.cat==='Pelotas'||/bolso|pelota/i.test(x.conc||''))?'Pelotas y bolso':x.cat;
-let CLV='caja';try{CLV=localStorage.getItem(KEY+'-clv2')||'caja'}catch(e){}
+let CLV='cuenta';try{CLV=localStorage.getItem(KEY+'-clv2')||'cuenta'}catch(e){}if(CLV!=='mes')CLV='cuenta';
 function renderClaro(){
   const el=$('ts-claro');if(!el)return;
   const C=TS.cfg,m=tsMes,soc=socios(),sm=a=>a.reduce((t,x)=>t+(+x.monto||0),0),sg=n=>(n<0?'−':'')+plata(Math.abs(n));
@@ -2394,7 +2394,7 @@ function renderClaro(){
   const nom=x=>esc((x.item||x.cat).replace(/^Honorarios de [^(]*\(([^)]*)\)/,'DT $1'));
   const hero=`<div class="clhero"><span class="l">Saldo final · si entra y se paga todo</span><b class="${QUE<0?'c-neg':''}">${sg(QUE)}</b><small>Entra ${plata(IN+FE)} − sale ${plata(OUT+FP)}</small><div class="clhoy"><span>Hoy hay en caja</span><b>${sg(HOY)}</b></div></div>`;
   let body='';
-  if(CLV==='cuenta'){
+  if(CLV!=='mes'){
     const ln=(sg2,n,v,cls,sub,ind)=>`<div class="tkl${ind?' ind':''}"><span class="sg">${sg2}</span><div><span>${n}</span>${sub?`<small>${sub}</small>`:''}</div><b class="${cls||''}">${v}</b></div>`;
     const eqL=(n,v,cls)=>`<div class="tkeq"><span>= ${n}</span><b class="${cls||''}">${v}</b></div>`;
     const vg={};gas.filter(x=>!(fondoOf(x)==='caja'&&FIJAS.includes(x.cat)&&!clEq(x))).forEach(x=>{const k=clEq(x)?(x.cat==='Camisetas'&&!/pechera/i.test(x.conc||'')?'Camisetas':clGrp(x)):x.cat;vg[k]=(vg[k]||0)+x.monto});
@@ -2413,7 +2413,7 @@ function renderClaro(){
       ${FP?ln('−','Falta pagar',plata(FP),'c-neg',fp):''}
       ${eqL('Quedaría',sg(QUE),QUE<0?'c-neg':'c-pos')}</div>
       <small class="clnote" style="text-align:center">Se lee como una cuenta: sumás, restás y llegás al resultado.</small>`;
-  }else if(CLV==='mes'){
+  }else{
     const tor=(C.inicio||'').slice(0,7)||'2027-03',on=(c,mm)=>c==='DT'?fixOn('DT',mm):tor<=mm,rows=[];let sal=QUE;
     rows.push({k:mesTxt(m).split(' ')[0].slice(0,3),t:'real',i:IN+FE,o:OUT+FP,s:sal});
     for(let k=1;k<=4;k++){const mm=mesAdd(m,k),i=soc.reduce((a,p)=>a+cuotaP(p.id,mm),0),o=FIJAS.filter(c=>on(c,mm)).reduce((a,c)=>a+fixMonto(c),0);sal+=i-o;rows.push({k:mesTxt(mm).split(' ')[0].slice(0,3),t:'proy.',i,o,s:sal})}
@@ -2422,19 +2422,6 @@ function renderClaro(){
     <div class="clcard" style="padding:4px 6px"><table class="mtab"><thead><tr><th scope="col" style="width:16%">Mes</th><th scope="col" style="width:28%">Entra</th><th scope="col" style="width:28%">Sale</th><th scope="col" style="width:28%">Queda</th></tr></thead>
     <tbody>${rows.map((r,i)=>`<tr><th scope="row">${r.k}<small>${r.t}</small></th><td class="c-in">${plata(r.i)}</td><td class="c-out">${plata(r.o)}</td><td class="${r.s<0?'c-neg':''}">${sg(r.s)}</td></tr>`).join('')}</tbody></table></div>
     <small class="clnote">Gastos fijos por mes: DT ${plata(fixMonto('DT'))}; desde ${mesTxt(tor).split(' ')[0].toLowerCase()} se suman la liga ADUES (${plata(fixMonto('Liga'))}) y la comisión (${plata(fixMonto('Comisión'))}): en total ${plata(fT)}.${C.inicio?'':' El inicio del torneo se toma en marzo; cambialo en "Montos y datos".'}</small>`;
-  }else{
-    body=`
-  <div class="clcard"><span class="cll">Entró</span><b class="clbig c-in">${plata(IN)}</b>
-    ${bar([[cuoIn,G],[spT,Y],[faltaCuo,G,1],...spF.map(x=>[x.f,Y,1])])}
-    ${L('Cuotas de jugadores',cuoIn,G,0,`${mesTxt(m).split(' ')[0]}: pagaron ${nPag} de ${soc.length}`)}${L('Sponsors',spT,Y,0)}
-    ${faltaCuo?L(`Falta entrar · ${soc.length-nPag} cuota${soc.length-nPag===1?'':'s'}`,faltaCuo,G,1):''}${spF.map(x=>L('Falta entrar · '+esc(x.n),x.f,Y,1)).join('')}
-    ${FE?`<div class="clsub"><span>Con lo que falta, entra</span><b class="c-in">${plata(IN+FE)}</b></div>`:''}</div>
-  <div class="clcard"><span class="cll">Salió</span><b class="clbig c-out">${plata(OUT)}</b>
-    ${bar([[fij,F],[eq,V],[par,P],[sm(pF),F,1],[vT,V,1]])}
-    ${fij?L('Fijos pagados · DT, liga, comisión',fij,F,0):''}${eq?L('Variables · indumentaria y equipo',eq,V,0,'Camisetas, canilleras, pelotas, pecheras'):''}${par?L('Variables · partidos',par,P,0,'Árbitros, bebidas y otros'):''}
-    ${pF.map(x=>L('Comprometido · '+nom(x),x.monto,F,1,'Fijo')).join('')}${vT?L('Comprometido · saldo '+vNames.join(' y '),vT,V,1,'Variable'+(C.camNota&&camF?` · <span class="clgold">📝 ${esc(C.camNota)}</span>`:'')):''}
-    ${FP?`<div class="clsub"><span>Con lo comprometido, sale</span><b class="c-out">${plata(OUT+FP)}</b></div>`:''}
-    <small class="clnote">Rayado = todavía no entró / no se pagó</small></div>`;
   }
   document.querySelectorAll('[data-clv]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.clv===CLV));
   el.innerHTML=hero+body;
