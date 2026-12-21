@@ -535,7 +535,8 @@ input:disabled{cursor:not-allowed}
 .astbl .asp{font-weight:800}.asv{color:#62d36a}.asx{color:#ff8a7a}.asl{color:#e1251b}.asn{color:var(--muted)}
 .aswho{cursor:default}.astbl td:first-child{min-width:150px}.asrow>span small.asl{display:block;margin-left:44px}
 .asrow{display:flex;align-items:center;gap:8px;padding:6px 0;border-top:1px solid var(--line)}.asrow>span{flex:1;min-width:0;font-weight:600}.asrow .segs{flex:none}.asrow .seg{padding:6px 9px;font-size:.78rem}
-.asrow .seg[aria-pressed="true"][data-v="si"]{background:#1d7a3a;color:#fff}.asrow .seg[aria-pressed="true"][data-v="no"]{background:#b13a26;color:#fff}.asrow .seg[aria-pressed="true"][data-v="les"]{background:#6b6b6b;color:#fff}
+.asrow .seg[aria-pressed="true"][data-v="si"]{background:#1d7a3a;color:#fff}.asrow .seg[aria-pressed="true"][data-v="no"]{background:#b13a26;color:#fff}.asrow .seg[aria-pressed="true"][data-v="les"]{background:#6b6b6b;color:#fff}.asrow .seg[aria-pressed="true"][data-v="nop"]{background:#3b5a78;color:#fff}.aso{color:#8fb4e8}
+.asrow{flex-wrap:wrap}.asrow .segs{flex-wrap:wrap}
 
 .masop>.panel,.masop>details{margin-top:12px}
 .idcard{display:flex;gap:12px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:10px}.idcard img{width:96px;height:68px;object-fit:contain;background:#fff;border-radius:10px;flex:none}.idcard div{flex:1;min-width:0;display:flex;flex-direction:column}.idcard b{font:800 1.3rem var(--display);font-variant-numeric:tabular-nums;color:#ff8a7a;white-space:nowrap}.idcard small{color:var(--muted);font-size:.75rem}
@@ -1139,7 +1140,7 @@ if(document.readyState==='complete')done();else addEventListener('load',done);se
       <div class="panel">
         <div class="toolbar"><h2>Asistencia</h2><span class="sub2" id="as-n"></span></div>
         <div class="tblwrap"><table class="postbl astbl" id="as-tbl"></table></div>
-        <p class="sub2" style="margin:0"><b class="asv">✓</b> vino · <b class="asx">✗</b> no vino · <b class="asl">✚</b> lesionado (no cuenta) · <b>·</b> sin cargar</p>
+        <p class="sub2" style="margin:0"><b class="asv">✓</b> vino · <b class="asx">✗</b> no vino · <b class="asl">✚</b> lesionado (no cuenta) · <b class="aso">○</b> no estaba en el plantel (no cuenta) · <b>·</b> sin cargar</p>
         <details class="spcomp tnadm" id="as-adm" hidden><summary>Cargar asistencia</summary>
           <div class="tsform"><label for="as-m" class="full">Partido<select id="as-m"></select></label></div>
           <div class="btns" style="margin:8px 0"><button type="button" class="btn small" id="as-all">Los que faltan cargar: vinieron (lesionados aparte)</button></div>
@@ -2115,7 +2116,7 @@ document.addEventListener('mouseover',e=>{const f=e.target.closest('.face');if(f
 document.addEventListener('focusin',e=>{const f=e.target.closest('.face');if(f)showTip(f);else hideTip()});
 document.addEventListener('scroll',hideTip,true);
 /* ---------- app instalable y versiones ---------- */
-const APP_VERSION='3.10.7';
+const APP_VERSION='3.10.8';
 document.getElementById('verchip').textContent='v'+APP_VERSION;
 (function(){
   const w=document.querySelector('.wrap');const v=document.createElement('p');v.className='appver';v.textContent='Martona United · versión '+APP_VERSION;w.appendChild(v);
@@ -2688,13 +2689,13 @@ function renderAsis(){
   const st=pl.map(p=>{let si=0,no=0;MS.forEach(m=>{const v=(AS[m.id]||{})[p.id];if(v==='si')si++;else if(v==='no')no++});return {p,si,no,pc:si+no?Math.round(si/(si+no)*100):null}}).sort((a,b)=>(b.pc??-1)-(a.pc??-1)||b.si-a.si||nm(a.p).localeCompare(nm(b.p),'es'));
   const cargados=MS.filter(m=>AS[m.id]&&Object.keys(AS[m.id]).length).length;
   $('as-n').textContent=MS.length?`${cargados} de ${MS.length} partidos cargados`:'';
-  const ic={si:'<b class="asv">✓</b>',no:'<b class="asx">✗</b>',les:'<b class="asl">✚</b>'};
+  const ic={si:'<b class="asv">✓</b>',no:'<b class="asx">✗</b>',les:'<b class="asl">✚</b>',nop:'<b class="aso">○</b>'};
   tb.innerHTML=MS.length?`<thead><tr><th scope="col">Jugador</th>${MS.map(m=>`<th scope="col" title="${esc(m.rival)}">${m.date.slice(8,10)}/${m.date.slice(5,7)}</th>`).join('')}<th scope="col">%</th></tr></thead><tbody>${st.map(x=>`<tr><td>${who(x.p)}</td>${MS.map(m=>`<td>${ic[(AS[m.id]||{})[x.p.id]]||'<span class="asn">·</span>'}</td>`).join('')}<td class="asp">${x.pc==null?'—':x.pc+'%'}<small class="sub2"> ${x.si}/${x.si+x.no}</small></td></tr>`).join('')}</tbody>`:'<tbody><tr><td>Todavía no hay partidos jugados.</td></tr></tbody>';
   const adm=isAdmin();$('as-adm').hidden=!adm;if(!adm)return;
   if(!asSel||!MS.some(m=>m.id===asSel))asSel=MS.length?MS[MS.length-1].id:'';
   $('as-m').innerHTML=MS.slice().reverse().map(m=>`<option value="${esc(m.id)}"${m.id===asSel?' selected':''}>${m.date.slice(8,10)}/${m.date.slice(5,7)} · vs ${esc(m.rival)} (${m.gf}-${m.gc})</option>`).join('');
   const cur=AS[asSel]||{};
-  $('as-edit').innerHTML=pl.slice().sort((a,b)=>nm(a).localeCompare(nm(b),'es')).map(p=>`<div class="asrow"><span>${who(p)}${p.inj?'<small class="asl">✚ lesionado</small>':''}</span><div class="segs" role="group" aria-label="Asistencia de ${nm(p)}">${[['si','Vino'],['no','No vino'],['les','Lesionado']].map(([v,t])=>`<button type="button" class="seg" data-as="${esc(p.id)}" data-v="${v}" aria-pressed="${cur[p.id]===v}">${t}</button>`).join('')}</div></div>`).join('');
+  $('as-edit').innerHTML=pl.slice().sort((a,b)=>nm(a).localeCompare(nm(b),'es')).map(p=>`<div class="asrow"><span>${who(p)}${p.inj?'<small class="asl">✚ lesionado</small>':''}</span><div class="segs" role="group" aria-label="Asistencia de ${nm(p)}">${[['si','Vino'],['no','No vino'],['les','Lesionado'],['nop','No estaba en el plantel']].map(([v,t])=>`<button type="button" class="seg" data-as="${esc(p.id)}" data-v="${v}" aria-pressed="${cur[p.id]===v}">${t}</button>`).join('')}</div></div>`).join('');
 }
 document.addEventListener('click',e=>{const b=e.target.closest('[data-as]');if(b){const pid=b.dataset.as,v=b.dataset.v;AS[asSel]=AS[asSel]||{};if(AS[asSel][pid]===v)delete AS[asSel][pid];else AS[asSel][pid]=v;saveAsis();renderAsis();return}
   if(e.target.closest('#as-all')){AS[asSel]=AS[asSel]||{};S.players.filter(p=>p.ideal!=='DT').forEach(p=>{if(!AS[asSel][p.id])AS[asSel][p.id]=p.inj?'les':'si'});saveAsis();renderAsis()}});
