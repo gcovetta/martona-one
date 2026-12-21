@@ -3,7 +3,7 @@ import sys; sys.path.insert(0,'/tmp/bd'); from people import people
 W,H=1080,1350
 SER='/usr/share/fonts/opentype/noto/NotoSerifCJK-Black.ttc';ITA='/usr/share/fonts/truetype/google-fonts/Lora-Italic-Variable.ttf'
 f=lambda p,s:ImageFont.truetype(p,s)
-L={k:Image.open(f'logos/{k}.png').convert('RGBA') for k in ['theone','drmaya','nr','mia','fp','sp','crest','np']}
+L={k:Image.open(f'{k}.png').convert('RGBA') for k in ['theone','drmaya','nr','mia','fp','sp','crest','np']}
 def bg():
     im=Image.new('RGB',(W,H));d=ImageDraw.Draw(im)
     for y in range(H):
