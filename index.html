@@ -532,6 +532,7 @@ input:disabled{cursor:not-allowed}
 .claro{display:flex;flex-direction:column;gap:12px}
 .clhero{background:var(--accent);color:var(--accent-ink);border-radius:18px;padding:16px;display:flex;flex-direction:column;align-items:center;text-align:center}
 .clhero .l{font:700 .7rem var(--body);letter-spacing:.12em;text-transform:uppercase;opacity:.75}.clhero b{font:800 3rem/1.05 var(--display);font-variant-numeric:tabular-nums}.clhero small{font-size:.82rem;opacity:.8}
+.clhoy{display:flex;justify-content:space-between;align-items:baseline;gap:8px;align-self:stretch;margin-top:10px;padding-top:9px;border-top:1px solid color-mix(in srgb,currentColor 25%,transparent);font-weight:700}.clhoy b{font:800 1.5rem var(--display)!important}
 .cll{font:700 .72rem var(--body);letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}.clbig{font:800 2.1rem/1.05 var(--display);font-variant-numeric:tabular-nums}
 .clstack{display:flex;height:14px;border-radius:7px;overflow:hidden;gap:2px;margin:6px 0 4px}
 .clleg{display:flex;align-items:center;gap:8px;font-size:.85rem;padding:2px 0}.clleg i{width:10px;height:10px;border-radius:3px;flex:none}.clleg span{flex:1;min-width:0}.clleg small{display:block;font-size:.72rem;color:var(--muted)}.clleg b{font:800 1.05rem var(--display);font-variant-numeric:tabular-nums;white-space:nowrap}
@@ -2072,7 +2073,7 @@ document.addEventListener('mouseover',e=>{const f=e.target.closest('.face');if(f
 document.addEventListener('focusin',e=>{const f=e.target.closest('.face');if(f)showTip(f);else hideTip()});
 document.addEventListener('scroll',hideTip,true);
 /* ---------- app instalable y versiones ---------- */
-const APP_VERSION='3.7.1';
+const APP_VERSION='3.7.2';
 document.getElementById('verchip').textContent='v'+APP_VERSION;
 (function(){
   const w=document.querySelector('.wrap');const v=document.createElement('p');v.className='appver';v.textContent='Martona United · versión '+APP_VERSION;w.appendChild(v);
@@ -2380,7 +2381,7 @@ function renderClaro(){
   const L=(n,v,c,h,sub)=>`<div class="clleg"><i style="background:${h?hz(c):c}"></i><span>${n}${sub?`<small>${sub}</small>`:''}</span><b class="${h?'clnote':''}">${plata(v)}</b></div>`;
   const G='#62d36a',Y='#f2c318',F='#e9b949',V='#8fb4e8',P='#e88fd0';
   const nom=x=>esc((x.item||x.cat).replace(/^Honorarios de [^(]*\(([^)]*)\)/,'DT $1'));
-  el.innerHTML=`<div class="clhero"><span class="l">Hay hoy</span><b>${sg(HOY)}</b><small>Entró ${plata(IN)} − salió ${plata(OUT)}</small></div>
+  el.innerHTML=`<div class="clhero"><span class="l">Saldo final · si entra y se paga todo</span><b class="${QUE<0?'c-neg':''}">${sg(QUE)}</b><small>Entra ${plata(IN+FE)} − sale ${plata(OUT+FP)}</small><div class="clhoy"><span>Hoy hay en caja</span><b>${sg(HOY)}</b></div></div>
   <div class="clcard"><span class="cll">Entró</span><b class="clbig c-in">${plata(IN)}</b>
     ${bar([[cuoIn,G],[spT,Y],[faltaCuo,G,1],...spF.map(x=>[x.f,Y,1])])}
     ${L('Cuotas de jugadores',cuoIn,G,0,`${mesTxt(m).split(' ')[0]}: pagaron ${nPag} de ${soc.length}`)}${L('Sponsors',spT,Y,0)}
@@ -2392,7 +2393,7 @@ function renderClaro(){
     ${pF.map(x=>L('Comprometido · '+nom(x),x.monto,F,1,'Fijo')).join('')}${vT?L('Comprometido · saldo '+vNames.join(' y '),vT,V,1,'Variable'+(C.camNota&&camF?` · <span class="clgold">📝 ${esc(C.camNota)}</span>`:'')):''}
     ${FP?`<div class="clsub"><span>Con lo comprometido, sale</span><b class="c-out">${plata(OUT+FP)}</b></div>`:''}
     <small class="clnote">Rayado = todavía no entró / no se pagó</small></div>
-  <div class="cltot"><div><span>Si entra y se paga todo, quedan</span><small>Entra ${plata(IN+FE)} − sale ${plata(OUT+FP)}</small></div><b class="${QUE<0?'c-neg':'c-pos'}">${sg(QUE)}</b></div>`;
+  `;
 }
 function renderSpon(typing){
   const sp=TS.movs.filter(x=>fondoOf(x)==='sponsors').sort((a,b)=>b.fecha.localeCompare(a.fecha)),ing=sp.filter(x=>x.tipo==='ingreso').reduce((a,x)=>a+x.monto,0),gas=sp.filter(x=>x.tipo==='gasto').reduce((a,x)=>a+x.monto,0),sal=ing-gas;
