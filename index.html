@@ -528,6 +528,33 @@ input:disabled{cursor:not-allowed}
 .fold[open]{gap:12px}.fold>.segs{align-self:flex-start}
 .spproy{margin-bottom:10px}.spproy .pbar{margin-top:6px}
 .exec{display:flex;flex-direction:column;gap:12px}
+.clhead{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}.clhead .secth{margin:0}
+.claro{display:flex;flex-direction:column;gap:12px}
+.clsum{background:var(--accent);color:var(--accent-ink);border-radius:18px;padding:14px;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.clsum .l{font:700 .7rem var(--body);letter-spacing:.1em;text-transform:uppercase;opacity:.75}
+.clsum .n{font:800 1.75rem/1.05 var(--display);font-variant-numeric:tabular-nums;white-space:nowrap}
+.clsum small{display:block;font-size:.75rem;opacity:.8}
+.clsum .tot{grid-column:1/-1;display:flex;justify-content:space-between;align-items:baseline;gap:8px;border-top:1px solid color-mix(in srgb,currentColor 25%,transparent);padding-top:9px;font-weight:700}
+.clsec{display:flex;align-items:center;gap:8px;font:italic 800 1.25rem var(--display);text-transform:uppercase;margin-top:4px}
+.clsec i{width:10px;height:10px;border-radius:50%;flex:none}.clsec::after{content:"";flex:1;height:1px;background:var(--line)}
+.clcard{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:12px 14px;display:flex;flex-direction:column;gap:4px}
+.clh{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.clh span{font:700 .7rem var(--body);letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.clh h3{margin:0;font:italic 800 1.15rem var(--display);text-transform:uppercase;color:var(--accent)}
+.clh b{font:800 1.4rem var(--display);font-variant-numeric:tabular-nums;white-space:nowrap}
+.clr{display:flex;align-items:center;gap:8px;padding:7px 0;border-top:1px solid var(--line)}
+.clr .sg{width:12px;flex:none;font:800 1.1rem var(--display);color:var(--muted)}
+.clr .t{flex:1;min-width:0;display:flex;flex-direction:column}.clr .t span{font-weight:600}.clr .t small{color:var(--muted);font-size:.75rem}
+.clr b{font:800 1.1rem var(--display);font-variant-numeric:tabular-nums;white-space:nowrap}
+.clchip{font:700 .62rem var(--body);letter-spacing:.06em;text-transform:uppercase;padding:1px 6px;border-radius:99px;border:1px solid currentColor;margin-left:5px;vertical-align:2px;white-space:nowrap}
+.clbar{height:7px;border-radius:4px;background:var(--bg);overflow:hidden;margin:4px 0 2px}.clbar span{display:block;height:100%}
+.cltot{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;background:var(--accent);color:var(--accent-ink);margin-top:4px}
+.cltot div{flex:1;min-width:0;display:flex;flex-direction:column}.cltot span{font-weight:700}.cltot small{font-size:.75rem;opacity:.8}
+.cltot b{font:800 1.5rem var(--display);font-variant-numeric:tabular-nums;white-space:nowrap}
+.clnote{font-size:.75rem;color:var(--muted)}.clgold{color:var(--gold)}
+.c-in{color:#62d36a}.c-out{color:#ff8a7a}.c-fix{color:#e9b949}.c-var{color:#8fb4e8}.c-vio{color:#c9a3ff}.c-pos{color:#1d7a3a}.c-neg{color:#b13a26}
+html[data-theme="light"] .c-in{color:#1d7a3a}html[data-theme="light"] .c-out{color:#b13a26}html[data-theme="light"] .c-fix{color:#8a6200}html[data-theme="light"] .c-var{color:#2f5fa0}html[data-theme="light"] .c-vio{color:#6b46b0}
+
 .exhero{border:1px solid var(--card-edge);background:#efe6cc;color:#0f2b1c;border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:12px}
 .exh2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.exh2>div{display:flex;flex-direction:column;min-width:0}.exh2>div+div{border-left:1px solid #c9bd99;padding-left:10px}
 .exh2 .lbl3{color:#3d5a47}.exh2 b{font:800 clamp(1.3rem,6.6vw,2rem)/1.1 var(--display);font-variant-numeric:tabular-nums;white-space:nowrap}.exh2 b.pos{color:#1d7a3a}.exh2 b.neg{color:#b3261e}
@@ -922,9 +949,11 @@ if(document.readyState==='complete')done();else addEventListener('load',done);se
 
       <div class="mnav"><button type="button" class="btn small" id="ts-prev" aria-label="Mes anterior">‹</button><h2 id="ts-mes" aria-live="polite"></h2><button type="button" class="btn small" id="ts-next" aria-label="Mes siguiente">›</button></div>
 
-      <h2 class="secth">Cómo estamos</h2>
-
+      <div class="clhead"><h2 class="secth">Cómo estamos</h2><div class="segs" role="group" aria-label="Vista"><button type="button" class="seg" data-clv="A" aria-pressed="true">Bloques</button><button type="button" class="seg" data-clv="B" aria-pressed="false">Cuentas</button></div></div>
+      <div id="ts-claro" class="claro"></div>
+      <details class="panel fold"><summary><h2>Vista anterior</h2><span class="fsum">el tablero de antes</span></summary>
       <div id="ts-exec" class="exec"></div>
+      </details>
       <h2 class="secth">Más detalle</h2>
       <div class="cajacard" id="ts-caja" hidden></div>
       <p class="err" id="ts-err" hidden></p>
@@ -2036,7 +2065,7 @@ document.addEventListener('mouseover',e=>{const f=e.target.closest('.face');if(f
 document.addEventListener('focusin',e=>{const f=e.target.closest('.face');if(f)showTip(f);else hideTip()});
 document.addEventListener('scroll',hideTip,true);
 /* ---------- app instalable y versiones ---------- */
-const APP_VERSION='3.5.2';
+const APP_VERSION='3.6.0';
 document.getElementById('verchip').textContent='v'+APP_VERSION;
 (function(){
   const w=document.querySelector('.wrap');const v=document.createElement('p');v.className='appver';v.textContent='Martona United · versión '+APP_VERSION;w.appendChild(v);
@@ -2301,7 +2330,7 @@ function renderTeso(){
    $('pd-list').innerHTML=PD.map(x=>`<div class="tsrow c"><span class="who"><span class="nm"><b>${esc(x.item)}</b><small>${x.idea?'<span class="ideatag">idea</span> · ':''}<span class="org ${x.fondo==='sponsors'?'s':''}">${x.fondo==='sponsors'?'Sponsors':'Cuotas'}</span> · ${esc(x.cat)}</small></span></span><span class="amt ${x.idea?'':'out'}">${x.monto?plata(x.monto):'a definir'}</span><span class="acts">${x.idea?`<button type="button" class="cb" data-pdgo="${x.id}" aria-label="Confirmar compra: ${esc(x.item)}">Confirmar</button>`:''}<button type="button" class="ib ok" data-pdok="${x.id}" aria-label="Ya se pagó: ${esc(x.item)}" title="Ya se pagó">✓</button><button type="button" class="ib no" data-pddel="${x.id}" aria-label="Borrar ${esc(x.item)}" title="Borrar">✕</button></span></div>`).join('')||'<p class="empty">No hay gastos pendientes de pago.</p>';
    if(!typing){const L=$('pd-f').value==='sponsors'?SP_CATS.gasto:TS_CATS.gasto,cs=$('pd-c'),cv=cs.value;cs.innerHTML=L.map(c=>`<option>${c}</option>`).join('');if(L.includes(cv))cs.value=cv}}
   renderExec(m,soc,okM);
-  renderTesoDash();renderJugView();if(!$('rs-txt').dataset.busy)$('rs-txt').textContent=resumenTxt();
+  renderTesoDash();renderJugView();renderClaro();if(!$('rs-txt').dataset.busy)$('rs-txt').textContent=resumenTxt();
   const qs=C.cuotas,act=cuotaDe(ym(new Date()));if(!typing)$('tc-rinv').value=C.recInv||0;
   $('tc-hist').innerHTML=`<div class="kv"><span>Cuota actual</span><b>${plata(act)}</b></div>`+(qs.length>1?qs.map((q,i)=>`<div class="kv"><span>${i===0?'Al principio':'Desde '+mesTxt(q.desde).toLowerCase()}</span><b>${plata(q.monto)}${i>0?` <button type="button" class="btn small danger" data-qdel="${i}" aria-label="Borrar el cambio de ${mesTxt(q.desde)}">✕</button>`:''}</b></div>`).join(''):'');
   if(!typing&&!$('tc-qd').value)$('tc-qd').value=mesAdd(ym(new Date()),1);
@@ -2319,6 +2348,77 @@ function editMov(id){const x=TS.movs.find(y=>y.id===id);if(!x)return;const pre=f
   $(pre+'-tipo').value=x.tipo;fillCats(pre);const cs=$(pre+'-cat');if(![...cs.options].some(o=>o.value===x.cat))cs.insertAdjacentHTML('beforeend',`<option>${esc(x.cat)}</option>`);cs.value=x.cat;
   $(pre+'-conc').value=x.conc||'';$(pre+'-monto').value=x.monto;$(pre+'-fecha').value=x.fecha;$(pre+'-mfoto').value='';
   $(pre+'-sub').textContent='Guardar cambios';$(pre+'-cancel').hidden=false;$(pre+'-mform').classList.add('editing');$(pre+'-mform').scrollIntoView({behavior:'smooth',block:'center'})}
+
+// ---- vista clara de tesorería (A: bloques · B: cuentas) ----
+let CLV='A';try{CLV=localStorage.getItem(KEY+'-clv')||'A'}catch(e){}
+const clEq=x=>fondoOf(x)==='sponsors'||/Pelotas|Pecheras/.test(x.cat)||/bolso|pelota|pechera/i.test(x.conc||'');
+const clGrp=x=>/pechera/i.test(x.conc||'')||x.cat==='Pecheras'?'Pecheras':x.cat==='Pantorrilleras'?'Cubre canilleras':(x.cat==='Pelotas'||/bolso|pelota/i.test(x.conc||''))?'Pelotas y bolso':x.cat;
+function renderClaro(){
+  const el=$('ts-claro');if(!el)return;
+  document.querySelectorAll('[data-clv]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.clv===CLV));
+  const C=TS.cfg,m=tsMes,soc=socios(),sm=a=>a.reduce((t,x)=>t+(+x.monto||0),0),sg=n=>(n<0?'−':'')+plata(Math.abs(n)),mesN=mesTxt(m).split(' ')[0].toLowerCase();
+  // cuotas del mes
+  const okM=TS.pagos.filter(x=>x.mes===m&&x.estado==='ok'),cobr=sm(okM),nPag=new Set(okM.map(x=>x.pid)).size,esp=soc.reduce((a,p)=>a+cuotaP(p.id,m),0),cuo=cuotaDe(m);
+  const mvM=cajaMovs().filter(x=>x.fecha.slice(0,7)===m&&x.tipo==='gasto'&&!clEq(x));
+  const pendC=(C.pend||[]).filter(x=>!x.idea&&fondoOf(x)==='caja');
+  const fx=FIJAS.map(c=>{const on=fixOn(c,m),pag=sm(mvM.filter(x=>x.cat===c)),pe=sm(pendC.filter(x=>x.cat===c)),monto=fixMonto(c);
+    const st=!on&&!pag&&!pe?[c==='Comisión'?'Desde marzo':(fixDesde(c)?'Desde '+mesTxt(fixDesde(c)).split(' ')[0].toLowerCase():'Con el torneo'),'c-vio']:pag&&!pe?['Pagado','c-in']:['A pagar','c-out'];
+    return {c,n:c==='DT'?'Sueldo DT':c==='Liga'?'Liga ADUES':'Comisión fútbol ('+C.comPct+'%)',sub:c==='Liga'?'Inscripción en '+C.ligaCuotas+' cuotas':c==='Comisión'?C.comPct+'% de la liga · se calcula en marzo':'Honorarios de '+mesN,monto,on:on||pag>0||pe>0,st}});
+  const fijMes=sm(fx.filter(f=>f.on).map(f=>({monto:f.monto}))),fijTodo=sm(fx.map(f=>({monto:f.monto})));
+  const vars=Object.entries(mvM.filter(x=>!FIJAS.includes(x.cat)).reduce((o,x)=>{(o[x.cat]=o[x.cat]||[]).push(x);return o},{})).map(([k,l])=>({k,l,t:sm(l)})).sort((a,b)=>b.t-a.t),varT=sm(vars.map(v=>({monto:v.t})));
+  const quedaMes=esp-fijMes-varT,margen=esp-fijTodo;
+  // sponsors (una vez)
+  const spIn=TS.movs.filter(x=>fondoOf(x)==='sponsors'&&x.tipo==='ingreso'),spT=sm(spIn),comp=C.spComp||{};
+  const by=SPONS.map(n=>({n,a:sm(spIn.filter(x=>x.cat===n)),f:Math.max(0,(comp[n]||0)-sm(spIn.filter(x=>x.cat===n)))})).filter(x=>x.a||x.f);
+  const spFalta=sm(by.map(x=>({monto:x.f})));
+  const eqG=TS.movs.filter(x=>x.tipo==='gasto'&&clEq(x)),G={};
+  const add=(k,pag,fal,det)=>{G[k]=G[k]||{k,pag:0,fal:0,det:[]};G[k].pag+=pag;G[k].fal+=fal;if(det)G[k].det.push(det)};
+  eqG.forEach(x=>add(x.cat==='Camisetas'&&!/pechera/i.test(x.conc||'')?'Camisetas':clGrp(x),x.monto,0));
+  const presT=sm(C.spPresu||[]),camPag=G.Camisetas?G.Camisetas.pag:0;if(presT)add('Camisetas',0,Math.max(0,presT-camPag));
+  (C.pend||[]).filter(x=>!x.idea&&fondoOf(x)==='sponsors').forEach(x=>add(x.cat==='Pantorrilleras'?'Cubre canilleras':x.cat,0,x.monto));
+  const ord=['Camisetas','Cubre canilleras','Pelotas y bolso','Pecheras'],comp2=Object.values(G).sort((a,b)=>(ord.indexOf(a.k)+1||9)-(ord.indexOf(b.k)+1||9));
+  const compPag=sm(comp2.map(x=>({monto:x.pag}))),compFal=sm(comp2.map(x=>({monto:x.fal}))),compT=compPag+compFal;
+  const spHoy=spT-compPag,spCierre=spT+spFalta-compT;
+  // resumen general (todo hasta hoy)
+  const allIn=sm(TS.pagos.filter(x=>x.estado==='ok'))+sm(TS.movs.filter(x=>x.tipo==='ingreso')),gas=TS.movs.filter(x=>x.tipo==='gasto'),allOut=sm(gas),
+    fijP=sm(gas.filter(x=>fondoOf(x)==='caja'&&FIJAS.includes(x.cat)&&!clEq(x))),jugIn=allIn-spT;
+  const R=(sign,n,sub,v,cls='')=>`<div class="clr">${sign?`<span class="sg">${sign}</span>`:''}<div class="t"><span>${n}</span>${sub?`<small>${sub}</small>`:''}</div><b class="${cls}">${v}</b></div>`;
+  const H=(k,t,v,cls)=>`<div class="clh"><div><span>${k}</span><h3>${t}</h3></div><b class="${cls}">${v}</b></div>`;
+  const T=(n,v,sub,neg)=>`<div class="cltot"><div><span>${n}</span>${sub?`<small>${sub}</small>`:''}</div><b class="${neg?'c-neg':'c-pos'}">${v}</b></div>`;
+  const chip=(t,c)=>`<span class="clchip ${c}">${t}</span>`;
+  const camNota=C.camNota?`<small class="clgold">📝 ${esc(C.camNota)}</small>`:'';
+  const compRows=sign=>comp2.map(x=>R(sign,esc(x.k)+(x.fal?chip('Falta '+plata(x.fal),'c-out'):''),(x.fal?`Pagado ${plata(x.pag)} · falta ${plata(x.fal)}`:'Pagado')+(x.k==='Camisetas'&&C.camNota?'<br><span class="clgold">📝 '+esc(C.camNota)+'</span>':''),plata(x.pag+x.fal),sign?'c-var':'')).join('');
+  let h='';
+  if(CLV==='A'){
+    h+=`<div class="clsum"><div><span class="l">Ingresó</span><div class="n c-pos">${plata(allIn)}</div><small>Jugadores ${plata(jugIn)} · Sponsors ${plata(spT)}</small></div>
+      <div><span class="l">Egresó</span><div class="n c-neg">${plata(allOut)}</div><small>Fijos ${plata(fijP)} · Variables ${plata(allOut-fijP)}</small></div>
+      <div class="tot"><span>Hay hoy, entre las dos cajas</span><span class="n">${sg(allIn-allOut)}</span></div></div>`;
+    h+=`<div class="clsec"><i style="background:#62d36a"></i><span class="c-in">Mes a mes · cuotas</span></div>`;
+    h+=`<div class="clcard">${H('Cuotas de '+mesN,'Entra de los jugadores',plata(cobr),'c-in')}<small class="clnote">${nPag} de ${soc.length} pagaron · ${plata(cuo)} c/u${esp>cobr?' · faltan '+plata(esp-cobr):''}</small><div class="clbar"><span style="width:${esp?Math.min(100,cobr/esp*100):0}%;background:#62d36a"></span></div></div>`;
+    h+=`<div class="clcard">${H('Lo que sale todos los meses','Gastos fijos',plata(fijMes),'c-fix')}${fx.map(f=>R('',f.n+chip(f.st[0],f.st[1]),f.sub,plata(f.monto),f.on?'':'clnote')).join('')}<small class="clnote" style="border-top:1px dashed var(--line);padding-top:6px">Con torneo, los fijos suman <b>${plata(fijTodo)}/mes</b> contra ${plata(esp)} de cuotas: margen de <b class="c-in">${sg(margen)}/mes</b>.</small></div>`;
+    h+=`<div class="clcard">${H('Partidos y otros','Gastos variables',plata(varT),'c-var')}${vars.map(v=>R('',esc(v.k),v.l.length>1?v.l.length+' gastos':esc(v.l[0].conc||''),plata(v.t))).join('')||'<small class="clnote">Nada este mes.</small>'}</div>`;
+    h+=T('Queda de las cuotas de '+mesN,sg(quedaMes),`Cuotas ${plata(esp)} − fijos ${plata(fijMes)} − variables ${plata(varT)}`,quedaMes<0);
+    h+=`<div class="clsec"><i style="background:#f2c318"></i><span class="clgold">Una vez · sponsors</span></div>`;
+    h+=`<div class="clcard">${H(C.spProy?'De '+plata(C.spProy)+' proyectados':'Aportes','Pusieron los sponsors',plata(spT),'clgold')}${C.spProy?`<div class="clbar"><span style="width:${Math.min(100,spT/C.spProy*100)}%;background:#f2c318"></span></div>`:''}${by.map(x=>R('',esc(x.n)+(x.f?chip('Falta '+plata(x.f),'clgold'):''),'',plata(x.a))).join('')}</div>`;
+    h+=`<div class="clcard">${H('Indumentaria y equipo','Lo que compramos',plata(compT),'c-out')}${compRows('')}</div>`;
+    h+=T('Queda de los sponsors',sg(spCierre),`Hoy ${sg(spHoy)} · cuando entre lo que falta (${plata(spFalta)}) y se pague todo (${plata(compFal)})`,spCierre<0);
+  }else{
+    h+=`<div class="clsum"><div><span class="l">Caja cuotas</span><div class="n">${sg(saldoHasta(m))}</div><small>hay hoy</small></div><div><span class="l">Fondo sponsors</span><div class="n">${sg(spHasta(m))}</div><small>hay hoy</small></div></div>`;
+    const tk=(k,cls,t,body,tot)=>`<div class="clcard"><span class="clnote ${cls}" style="font-weight:700;letter-spacing:.1em;text-transform:uppercase">${k}</span><h3 style="margin:0;font:italic 800 1.4rem var(--display);text-transform:uppercase;color:var(--accent)">${t}</h3>${body}${tot}</div>`;
+    h+=tk('1 · Mes a mes','c-in','Cuotas de '+mesN,
+      R('+','Cuotas de jugadores',`${soc.length} × ${plata(cuo)} · cobrado ${plata(cobr)}`,plata(esp),'c-in')+fx.map(f=>R('−',f.n,f.on?f.st[0]:f.st[0]+' · no suma todavía',f.on?plata(f.monto):'$0',f.on?'c-fix':'clnote')).join('')+R('−','Variables',vars.map(v=>esc(v.k)).join(', ')||'Nada este mes',plata(varT),'c-var'),
+      T('= Queda del mes',sg(quedaMes),esp>cobr?`Faltan cobrar ${soc.length-nPag} cuotas (${plata(esp-cobr)})`:'Todas las cuotas cobradas',quedaMes<0));
+    h+=tk('Así va a quedar cada mes','c-vio','Con el torneo',
+      R('+','Cuotas de jugadores',`${soc.length} × ${plata(cuo)}`,plata(esp),'c-in')+fx.map(f=>R('−',f.n,'',plata(f.monto),'c-fix')).join(''),
+      T('= Margen por mes',sg(margen),'Para árbitros, bebidas y pelotas',margen<0));
+    h+=tk('2 · Una sola vez','clgold','Sponsors',
+      R('+','Aportes recibidos',by.filter(x=>x.a).map(x=>esc(x.n)).join(', '),plata(spT),'c-in')+by.filter(x=>x.f).map(x=>R('+','Falta '+esc(x.n),'Pendiente',plata(x.f),'clgold')).join('')+compRows('−'),
+      T('= Queda al cerrar',sg(spCierre),`Ya se pagó ${plata(compPag)} · falta pagar ${plata(compFal)}`,spCierre<0));
+  }
+  h+=`<small class="clnote">Las pelotas, el bolso y las pecheras cuentan como equipo (con sponsors), aunque se hayan pagado con la caja de cuotas.</small>`;
+  el.innerHTML=h;
+}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-clv]');if(!b)return;CLV=b.dataset.clv;try{localStorage.setItem(KEY+'-clv',CLV)}catch(_){}renderClaro()});
 function renderSpon(typing){
   const sp=TS.movs.filter(x=>fondoOf(x)==='sponsors').sort((a,b)=>b.fecha.localeCompare(a.fecha)),ing=sp.filter(x=>x.tipo==='ingreso').reduce((a,x)=>a+x.monto,0),gas=sp.filter(x=>x.tipo==='gasto').reduce((a,x)=>a+x.monto,0),sal=ing-gas;
   $('sp-tot').innerHTML=`<div><span>Pusieron</span><b>${plata(ing)}</b></div><div><span>Se gastó</span><b>${plata(gas)}</b></div><div><span>Queda</span><b class="${sal<0?'neg':''}">${sal<0?'−':''}${plata(Math.abs(sal))}</b></div>`;
