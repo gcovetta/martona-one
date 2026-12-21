@@ -530,6 +530,8 @@ input:disabled{cursor:not-allowed}
 .exec{display:flex;flex-direction:column;gap:12px}
 .clhead{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}.clhead .secth{margin:0}
 .claro{display:flex;flex-direction:column;gap:12px}
+.masop>.panel,.masop>details{margin-top:12px}
+.idcard{display:flex;gap:12px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:10px}.idcard img{width:96px;height:68px;object-fit:contain;background:#fff;border-radius:10px;flex:none}.idcard div{flex:1;min-width:0;display:flex;flex-direction:column}.idcard b{font:800 1.3rem var(--display);font-variant-numeric:tabular-nums;color:#ff8a7a;white-space:nowrap}.idcard small{color:var(--muted);font-size:.75rem}
 .ticket{background:#f6f0de;color:#0f2b1c;border-radius:6px;padding:14px;display:flex;flex-direction:column;box-shadow:0 6px 20px rgba(0,0,0,.3)}
 .tkh{font:700 .7rem var(--body);letter-spacing:.1em;text-transform:uppercase;color:#6b7a63;text-align:center;padding-bottom:8px;border-bottom:2px dashed #b9ad88}
 .tkl{display:flex;align-items:baseline;gap:8px;padding:5px 0}.tkl .sg{width:12px;flex:none;font:800 1.05rem var(--display);color:#6b7a63}.tkl div{flex:1;min-width:0;display:flex;flex-direction:column}.tkl div span{font-weight:600}.tkl small{font-size:.74rem;color:#6b7a63}.tkl b{font:700 1.1rem var(--display);font-variant-numeric:tabular-nums;white-space:nowrap}
@@ -969,12 +971,13 @@ if(document.readyState==='complete')done();else addEventListener('load',done);se
 
       <div class="clhead"><h2 class="secth">Cómo estamos</h2><div class="segs" role="group" aria-label="Vista"><button type="button" class="seg" data-clv="cuenta" aria-pressed="true">La cuenta</button><button type="button" class="seg" data-clv="mes" aria-pressed="false">Mes a mes</button></div></div>
       <div id="ts-claro" class="claro"></div>
+      <p class="err" id="ts-err" hidden></p>
+      <div hidden>
       <details class="panel fold"><summary><h2>Vista anterior</h2><span class="fsum">el tablero de antes</span></summary>
       <div id="ts-exec" class="exec"></div>
       </details>
       <h2 class="secth">Más detalle</h2>
       <div class="cajacard" id="ts-caja" hidden></div>
-      <p class="err" id="ts-err" hidden></p>
       <div class="kpis" id="ts-kpi" hidden></div>
 
       <details class="panel fold">
@@ -1012,6 +1015,7 @@ if(document.readyState==='complete')done();else addEventListener('load',done);se
         <pre class="resumen" id="rs-txt"></pre>
       </details>
 
+      </div>
       <h2 class="secth" id="ts-cargar">Cargar y gestionar</h2>
 
       <div class="panel">
@@ -1022,21 +1026,6 @@ if(document.readyState==='complete')done();else addEventListener('load',done);se
         <input type="file" id="ts-file" accept="image/*,application/pdf" hidden>
       </div>
 
-      <div class="panel">
-        <div class="toolbar"><h2>Gastos a pagar</h2><span class="sub2" id="pd-n"></span></div>
-        <p class="sub2" style="margin:0">Lo que ya está comprometido pero todavía no se pagó. Cuando se pague, tocá ✓ y pasa a los gastos.</p>
-        <div id="pd-list"></div>
-        <details class="spcomp"><summary>Agregar gasto a pagar</summary>
-          <form id="pd-form" class="tsform">
-            <label for="pd-i" class="full">Detalle<input id="pd-i" maxlength="60" placeholder="Ej: pantorrilleras"></label>
-            <label for="pd-m">Monto ($)<input id="pd-m" type="number" min="1" inputmode="numeric" placeholder="0"></label>
-            <label for="pd-f">Sale de<select id="pd-f"><option value="sponsors">Sponsors</option><option value="caja">Cuotas</option></select></label>
-            <label for="pd-c" class="full">Categoría<select id="pd-c"></select></label>
-            <label class="chk full" for="pd-idea"><input id="pd-idea" type="checkbox"> Es una idea, todavía no se decidió</label>
-            <div class="btns full"><button class="btn primary" type="submit">Agregar</button></div>
-          </form>
-        </details>
-      </div>
 
       <div class="panel">
         <h2>Gastos e ingresos del mes</h2>
@@ -1054,6 +1043,22 @@ if(document.readyState==='complete')done();else addEventListener('load',done);se
         <div id="ts-movs"></div>
       </div>
 
+      <details class="panel fold masop"><summary><h2>Más opciones</h2><span class="fsum">gastos a pagar e ideas, sponsors, montos</span></summary>
+      <div class="panel">
+        <div class="toolbar"><h2>Gastos a pagar</h2><span class="sub2" id="pd-n"></span></div>
+        <p class="sub2" style="margin:0">Lo que ya está comprometido pero todavía no se pagó. Cuando se pague, tocá ✓ y pasa a los gastos.</p>
+        <div id="pd-list"></div>
+        <details class="spcomp"><summary>Agregar gasto a pagar</summary>
+          <form id="pd-form" class="tsform">
+            <label for="pd-i" class="full">Detalle<input id="pd-i" maxlength="60" placeholder="Ej: pantorrilleras"></label>
+            <label for="pd-m">Monto ($)<input id="pd-m" type="number" min="1" inputmode="numeric" placeholder="0"></label>
+            <label for="pd-f">Sale de<select id="pd-f"><option value="sponsors">Sponsors</option><option value="caja">Cuotas</option></select></label>
+            <label for="pd-c" class="full">Categoría<select id="pd-c"></select></label>
+            <label class="chk full" for="pd-idea"><input id="pd-idea" type="checkbox"> Es una idea, todavía no se decidió</label>
+            <div class="btns full"><button class="btn primary" type="submit">Agregar</button></div>
+          </form>
+        </details>
+      </div>
       <div class="panel">
         <div class="toolbar"><h2>Cargar en fondo sponsors</h2><span class="tag">Aparte de la caja</span></div>
         <form id="sp-mform" class="tsform">
@@ -1124,6 +1129,7 @@ if(document.readyState==='complete')done();else addEventListener('load',done);se
           </form>
         </div>
         <div class="dangerbox"><span class="sub2">Cuando termines de probar, podés borrar todos los pagos y gastos de prueba.</span><span id="ts-wipe"></span></div>
+      </details>
       </details>
     </div>
   </section>
@@ -2083,7 +2089,7 @@ document.addEventListener('mouseover',e=>{const f=e.target.closest('.face');if(f
 document.addEventListener('focusin',e=>{const f=e.target.closest('.face');if(f)showTip(f);else hideTip()});
 document.addEventListener('scroll',hideTip,true);
 /* ---------- app instalable y versiones ---------- */
-const APP_VERSION='3.8.5';
+const APP_VERSION='3.9.0';
 document.getElementById('verchip').textContent='v'+APP_VERSION;
 (function(){
   const w=document.querySelector('.wrap');const v=document.createElement('p');v.className='appver';v.textContent='Martona United · versión '+APP_VERSION;w.appendChild(v);
@@ -2276,6 +2282,8 @@ async function pullTS(){if(!sb||!isAdmin())return;
   // 11/12: se deshizo el descuento de $150.000 al saldo de camisetas: si quedó cargado, se saca
   if(c.data&&c.data.data&&(TS.cfg.spPresu||[]).some(x=>x.id==='desc150')){TS.cfg.spPresu=TS.cfg.spPresu.filter(x=>x.id!=='desc150');tsPushC()}
   // 20/12: al saldo de camisetas se le restan $100.000 de la inscripción de diciembre de Pastore y Diego (se aplica una sola vez)
+  // 21/12: idea de gasto para enero: Heladera United (conservadora Lüsqtoff 75 L)
+  if(c.data&&c.data.data&&!TS.cfg.migHel){if(!(TS.cfg.pend||[]).some(x=>x.id==='idea-heladera'))TS.cfg.pend=[...(TS.cfg.pend||[]),{id:'idea-heladera',cat:'Heladera',idea:true,fondo:'caja',item:'Heladera United · conservadora Lüsqtoff 75 L con ruedas',monto:422187,mes:'2027-01',img:'ideas/heladera-united.webp'}];TS.cfg.migHel=true;tsPushC()}
   if(c.data&&c.data.data&&!TS.cfg.migDesc100){if(!(TS.cfg.spPresu||[]).some(x=>x.id==='desc100'))TS.cfg.spPresu=[...(TS.cfg.spPresu||[]),{id:'desc100',item:'Descuento: inscripción de diciembre de Pastore y Diego (2 x $50.000)',monto:-100000}];TS.cfg.camNota='Se restaron $100.000 por la inscripción de diciembre de Pastore y Diego (2 x $50.000)';TS.cfg.migDesc100=true;tsPushC()}// lo que no se pudo subir sigue en el teléfono: no se pierde al leer la base y se reintenta
   const pend=TS.pend||{p:[],v:[]},rp=p.data.map(pFrom),rv=v.data.map(vFrom),lp=TS.pagos.filter(x=>pend.p.includes(x.id)&&!rp.some(y=>y.id===x.id)),lv=TS.movs.filter(x=>pend.v.includes(x.id)&&!rv.some(y=>y.id===x.id));
   TS.pagos=[...rp,...lp];TS.movs=[...rv,...lv];TS.pend={p:[],v:[]};lp.forEach(tsPushP);lv.forEach(tsPushV);
@@ -2422,11 +2430,13 @@ function renderClaro(){
   }else{
     const tor=(C.inicio||'').slice(0,7)||'2027-03',on=(c,mm)=>c==='DT'?fixOn('DT',mm):tor<=mm,rows=[];let sal=QUE;
     rows.push({k:mesTxt(m).split(' ')[0].slice(0,3),t:'real',i:IN+FE,o:OUT+FP,s:sal});
-    for(let k=1;k<=4;k++){const mm=mesAdd(m,k),i=soc.reduce((a,p)=>a+cuotaP(p.id,mm),0),o=FIJAS.filter(c=>on(c,mm)).reduce((a,c)=>a+fixMonto(c),0);sal+=i-o;rows.push({k:mesTxt(mm).split(' ')[0].slice(0,3),t:'proy.',i,o,s:sal})}
+    const ideas=(C.pend||[]).filter(x=>x.idea);
+    for(let k=1;k<=4;k++){const mm=mesAdd(m,k),i=soc.reduce((a,p)=>a+cuotaP(p.id,mm),0),o=FIJAS.filter(c=>on(c,mm)).reduce((a,c)=>a+fixMonto(c),0)+sm(ideas.filter(x=>x.mes===mm));sal+=i-o;rows.push({k:mesTxt(mm).split(' ')[0].slice(0,3),t:'proy.',i,o,s:sal})}
     const fT=FIJAS.reduce((a,c)=>a+fixMonto(c),0);
     body=`<p class="clnote" style="margin:0">${mesTxt(m).split(' ')[0]} con lo real y lo comprometido; los meses que vienen, si todos pagan la cuota y no hay otros gastos.</p>
     <div class="clcard" style="padding:4px 6px"><table class="mtab"><thead><tr><th scope="col" style="width:16%">Mes</th><th scope="col" style="width:28%">Entra</th><th scope="col" style="width:28%">Sale</th><th scope="col" style="width:28%">Queda</th></tr></thead>
     <tbody>${rows.map((r,i)=>`<tr><th scope="row">${r.k}<small>${r.t}</small></th><td class="c-in">${plata(r.i)}</td><td class="c-out">${plata(r.o)}</td><td class="${r.s<0?'c-neg':''}">${sg(r.s)}</td></tr>`).join('')}</tbody></table></div>
+    ${ideas.length?`<h3 class="clsec" style="font-size:1.1rem"><i style="background:#ff8a7a"></i><span>Ideas de gastos · próximo mes</span></h3>${ideas.map(x=>`<div class="idcard">${x.img?`<img src="${esc(x.img)}" alt="">`:''}<div><span style="font-weight:700">${esc(x.item||x.cat)}</span><small>${x.mes?'Proyectado para '+mesTxt(x.mes).split(' ')[0].toLowerCase()+' · ya está restado en la tabla':'Sin mes: no se resta en la tabla'}</small></div><b>${plata(x.monto)}</b></div>`).join('')}`:''}
     <small class="clnote">Gastos fijos por mes: DT ${plata(fixMonto('DT'))}; desde ${mesTxt(tor).split(' ')[0].toLowerCase()} se suman la liga ADUES (${plata(fixMonto('Liga'))}) y la comisión (${plata(fixMonto('Comisión'))}): en total ${plata(fT)}.${C.inicio?'':' El inicio del torneo se toma en marzo; cambialo en "Montos y datos".'}</small>`;
   }
   document.querySelectorAll('[data-clv]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.clv===CLV));
@@ -2562,7 +2572,7 @@ $('tc-qform').onsubmit=e=>{e.preventDefault();const mo=parseInt($('tc-qm').value
   const bad=!(mo>0)?'Poné el monto de la nueva cuota.':!/^\d{4}-\d{2}$/.test(de)?'Elegí desde qué mes.':'';$('tc-qerr').hidden=!bad;$('tc-qerr').textContent=bad;if(bad)return;
   TS.cfg.cuotas=[...TS.cfg.cuotas.filter(q=>q.desde!==de),{desde:de,monto:mo}].sort((a,b)=>a.desde.localeCompare(b.desde));tsPushC();$('tc-qm').value='';document.activeElement.blur();renderTeso()};
 $('ts-cfg').onsubmit=e=>{e.preventDefault();const n=id=>Math.max(0,parseInt($(id).value,10)||0);
-  TS.cfg={v:3,mig50:true,mig450:true,migDesc100:!!TS.cfg.migDesc100,camNota:TS.cfg.camNota||'',spComp:TS.cfg.spComp||{},spPresu:TS.cfg.spPresu||[],pend:TS.cfg.pend||[],spProy:TS.cfg.spProy||0,cuotas:TS.cfg.cuotas,recInv:TS.cfg.recInv||0,liga:n('tc-liga'),ligaCuotas:Math.max(1,n('tc-lc')),verano:n('tc-ver'),dt:n('tc-dt'),dtTbd:$('tc-dtt').checked,comPct:Math.min(100,n('tc-com')),alias:$('tc-alias').value.trim(),inicio:$('tc-ini').value,veranoDesde:$('tc-vd').value,dtDesde:$('tc-dd').value||'2026-12'};
+  TS.cfg={v:3,mig50:true,mig450:true,migDesc100:!!TS.cfg.migDesc100,migHel:!!TS.cfg.migHel,camNota:TS.cfg.camNota||'',spComp:TS.cfg.spComp||{},spPresu:TS.cfg.spPresu||[],pend:TS.cfg.pend||[],spProy:TS.cfg.spProy||0,cuotas:TS.cfg.cuotas,recInv:TS.cfg.recInv||0,liga:n('tc-liga'),ligaCuotas:Math.max(1,n('tc-lc')),verano:n('tc-ver'),dt:n('tc-dt'),dtTbd:$('tc-dtt').checked,comPct:Math.min(100,n('tc-com')),alias:$('tc-alias').value.trim(),inicio:$('tc-ini').value,veranoDesde:$('tc-vd').value,dtDesde:$('tc-dd').value||'2026-12'};
   tsPushC();document.activeElement.blur();$('tc-ok').textContent='Guardado';setTimeout(()=>$('tc-ok').textContent='',2500);renderTeso()};
 
 // tablero ejecutivo: qué hay, qué entró, qué falta entrar, qué hay que pagar y qué se pagó
