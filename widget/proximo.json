@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-21T05:40:00Z",
+  "proximos": [
+    {"tipo": "evento", "titulo": "Asado de fin de año", "fecha": "2026-12-26", "hora": null, "lugar": "", "nota": "16 confirmados"}
+  ],
+  "resultados": [
+    {"rival": "Laguna Azul", "fecha": "2026-12-19", "gf": 0, "gc": 0, "escudo": "https://gcovetta.github.io/martona-one/logos/laguna-azul.webp"},
+    {"rival": "Los Talas Bordo", "fecha": "2026-12-12", "gf": 3, "gc": 1, "escudo": "https://gcovetta.github.io/martona-one/logos/los-talas.webp"},
+    {"rival": "Martona Selección", "fecha": "2026-12-05", "gf": 0, "gc": 2, "escudo": "https://gcovetta.github.io/martona-one/logos/la-martona.webp"}
+  ]
+}
