@@ -2083,7 +2083,7 @@ document.addEventListener('mouseover',e=>{const f=e.target.closest('.face');if(f
 document.addEventListener('focusin',e=>{const f=e.target.closest('.face');if(f)showTip(f);else hideTip()});
 document.addEventListener('scroll',hideTip,true);
 /* ---------- app instalable y versiones ---------- */
-const APP_VERSION='3.8.2';
+const APP_VERSION='3.8.3';
 document.getElementById('verchip').textContent='v'+APP_VERSION;
 (function(){
   const w=document.querySelector('.wrap');const v=document.createElement('p');v.className='appver';v.textContent='Martona United · versión '+APP_VERSION;w.appendChild(v);
@@ -2424,7 +2424,7 @@ function renderClaro(){
     <small class="clnote">Gastos fijos por mes: DT ${plata(fixMonto('DT'))}; desde ${mesTxt(tor).split(' ')[0].toLowerCase()} se suman la liga ADUES (${plata(fixMonto('Liga'))}) y la comisión (${plata(fixMonto('Comisión'))}): en total ${plata(fT)}.${C.inicio?'':' El inicio del torneo se toma en marzo; cambialo en "Montos y datos".'}</small>`;
   }
   document.querySelectorAll('[data-clv]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.clv===CLV));
-  el.innerHTML=hero+body;
+  el.innerHTML=(CLV==='mes'?hero:'')+body;
 }
 document.addEventListener('click',e=>{const b=e.target.closest('[data-clv]');if(!b)return;CLV=b.dataset.clv;try{localStorage.setItem(KEY+'-clv2',CLV)}catch(_){}renderClaro()});
 function renderSpon(typing){
