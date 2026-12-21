@@ -535,6 +535,7 @@ input:disabled{cursor:not-allowed}
 .spproy{margin-bottom:10px}.spproy .pbar{margin-top:6px}
 .exec{display:flex;flex-direction:column;gap:12px}
 .clhead{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}.clhead .secth{margin:0}
+.hrrow{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-top:1px solid var(--line)}.hrrow:first-child{border-top:0}.hrrow .mlogo{width:40px;height:40px;flex:none}.hrm{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.hrm>small{color:var(--muted);font-size:.78rem}.hrres{font-size:.85rem;line-height:1.7}.hrres .mres{display:inline-grid;place-items:center;width:20px;height:20px;font-size:.7rem;border-radius:5px;vertical-align:middle}.hrres small{color:var(--muted)}
 .claro{display:flex;flex-direction:column;gap:12px}
 .golp{display:flex;align-items:center;gap:10px;background:none;border:0;color:inherit;font:inherit;padding:0;text-align:left;cursor:pointer}.golp small{display:block;font-size:.72rem;color:var(--muted)}.golav .av{width:34px;height:34px;font-size:.8rem;box-shadow:0 0 0 2px var(--ring)}.golav .av .inj,.golav .av .num{display:none}
 .astbl th,.astbl td{text-align:center;white-space:nowrap}.astbl td:first-child,.astbl th:first-child{text-align:left}
@@ -1153,6 +1154,11 @@ if(document.readyState==='complete')done();else addEventListener('load',done);se
           <div id="as-edit"></div>
           <p class="err" id="as-err" hidden></p>
         </details>
+      </div>
+
+      <div class="panel">
+        <div class="toolbar"><h2>Historial contra rivales</h2><span class="sub2" id="hr-n"></span></div>
+        <div id="hr-list"></div>
       </div>
 
       <div class="panel">
@@ -2122,7 +2128,7 @@ document.addEventListener('mouseover',e=>{const f=e.target.closest('.face');if(f
 document.addEventListener('focusin',e=>{const f=e.target.closest('.face');if(f)showTip(f);else hideTip()});
 document.addEventListener('scroll',hideTip,true);
 /* ---------- app instalable y versiones ---------- */
-const APP_VERSION='3.11.3';
+const APP_VERSION='3.12.0';
 document.getElementById('verchip').textContent='v'+APP_VERSION;
 (function(){
   const w=document.querySelector('.wrap');const v=document.createElement('p');v.className='appver';v.textContent='Martona United · versión '+APP_VERSION;w.appendChild(v);
@@ -2707,8 +2713,17 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-as]');if(b
   if(e.target.closest('#as-all')){AS[asSel]=AS[asSel]||{};S.players.filter(p=>p.ideal!=='DT').forEach(p=>{if(!AS[asSel][p.id])AS[asSel][p.id]=p.inj?'les':'si'});saveAsis();renderAsis()}});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-gol]');if(b)openSheet(b.dataset.gol)});
 document.addEventListener('change',e=>{if(e.target.id==='as-m'){asSel=e.target.value;renderAsis()}});
+
+// historial contra cada rival (a partir de los partidos jugados)
+function renderHistRiv(){const el=$('hr-list');if(!el)return;
+  const key=n=>String(n||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\s+/g,' ').trim();
+  const G={};M.filter(played).forEach(m=>{const k=key(m.rival);(G[k]=G[k]||[]).push(m)});
+  const L=Object.values(G).map(l=>{l.sort((a,b)=>b.date.localeCompare(a.date));const g=l.filter(m=>+m.gf>+m.gc).length,e=l.filter(m=>+m.gf===+m.gc).length,p=l.length-g-e,gf=l.reduce((a,m)=>a+ +m.gf,0),gc=l.reduce((a,m)=>a+ +m.gc,0);return {m:l[0],l,g,e,p,gf,gc}}).sort((a,b)=>b.m.date.localeCompare(a.m.date));
+  $('hr-n').textContent=L.length?`${L.length} rival${L.length===1?'':'es'}`:'';
+  el.innerHTML=L.length?L.map(x=>`<div class="hrrow">${rivalLogo(x.m)}<div class="hrm"><b>${esc(x.m.rival)}</b><small>${x.l.length} PJ · ${x.g}G ${x.e}E ${x.p}P · goles ${x.gf}-${x.gc}</small><span class="hrres">${x.l.map(m=>{const r=+m.gf>+m.gc?'G':+m.gf<+m.gc?'P':'E';return `<span class="mres ${r}">${r}</span> ${m.gf}-${m.gc} <small>${fdate(m.date)}${m.note?' · '+esc(m.note):''}</small>`}).join('<br>')}</span></div></div>`).join(''):'<p class="empty">Todavía no hay partidos jugados.</p>';
+}
 function renderTorneo(){
-  renderGoleadores();renderAsis();loadAsis();
+  renderGoleadores();renderAsis();loadAsis();renderHistRiv();
   const adm=isAdmin();['fx-adm','rv-adm'].forEach(id=>$(id).hidden=!adm);$('tb-edit').hidden=!adm||tbEditing;$('tn-adminnote').hidden=adm;
   // fixture
   const F=TN.fixture.slice().sort((a,b)=>(+a.num||0)-(+b.num||0)||(a.dia||'').localeCompare(b.dia||''));
