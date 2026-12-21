@@ -109,7 +109,7 @@ input,select{font:500 1rem var(--body);color:var(--ink);background:var(--surface
 .uso-list{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-direction:column;gap:4px}.uso-list li{display:grid;grid-template-columns:1fr auto;gap:2px 8px;padding:6px 0;border-bottom:1px solid var(--line);font-size:.88rem}.uso-list small{grid-column:1/-1;color:var(--muted)}.uso-tag{font-size:.72rem;font-weight:700;border-radius:99px;padding:2px 8px;background:var(--surface2);border:1px solid var(--line)}.uso-tag.app{color:#2f8a4f}
 #uso-panel .ph{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px}#uso-panel .ph h2{margin:0}#uso-panel select{width:auto}
 .inst-h{font:800 italic .95rem var(--display);text-transform:uppercase;letter-spacing:.04em;margin:12px 0 4px;color:var(--gold,#f2c230)}
-.spstrip{margin:12px -4px 4px;padding:8px 0 10px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.spstrip{margin:0;padding:8px 0 10px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
 .spst-t{display:block;font:700 .68rem var(--body);letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin:0 6px 7px}
 .spst-win{overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)}
 .spst-mv{display:flex;gap:8px;width:max-content;animation:spMv 28s linear infinite}
@@ -124,7 +124,7 @@ input,select{font:500 1rem var(--body);color:var(--ink);background:var(--surface
 .hurtchip{display:inline-flex!important;align-items:center;gap:6px;width:auto!important;min-height:32px;padding:4px 10px 4px 8px!important;border-radius:99px!important;background:var(--surface2);border:1px solid var(--line);font:600 .82rem var(--body);color:inherit;cursor:pointer}
 .hurtchip small{color:var(--neg);font-weight:700;font-size:.72rem}
 .hurtchip .hx{position:relative;width:12px;height:12px;flex:none}.hurtchip .hx::before,.hurtchip .hx::after{content:"";position:absolute;background:#d33;border-radius:1px;left:50%;top:50%;transform:translate(-50%,-50%)}.hurtchip .hx::before{width:12px;height:4px}.hurtchip .hx::after{width:4px;height:12px}
-#injnews{padding:10px 12px!important;margin-top:10px}#injnews .toolbar{margin-bottom:6px}#injnews h2{font-size:1rem}
+#injnews{margin-top:0}#injnews .toolbar{margin-bottom:6px}#injnews h2{font-size:1rem}
 .placa{padding:10px!important}.placa-img{display:block;width:100%;padding:0;border:0;background:none;cursor:zoom-in;border-radius:12px;overflow:hidden}.placa-img img{width:100%;height:auto;display:block}
 .avisos{border:2px solid var(--gold,#f2c230)!important}
 .avi{padding:8px 0;border-bottom:1px solid var(--line)}.avi:last-child{border-bottom:0}
@@ -771,20 +771,20 @@ if(document.readyState==='complete')done();else addEventListener('load',done);se
   <!-- PARTIDOS -->
   <section id="v-partidos" class="view" hidden>
     <div style="display:flex;flex-direction:column;gap:16px">
+      <div class="panel bdnews" id="bdnews">
+        <div class="toolbar"><h2>Cumpleaños</h2><span class="sub2" id="bdnews-m"></span></div>
+        <div id="bdnews-list"></div>
+      </div>
+      <div class="panel bdnews" id="injnews">
+        <div class="toolbar"><h2>Lesionados</h2><span class="sub2" id="injnews-n"></span></div>
+        <div id="injnews-list"></div>
+      </div>
       <div class="panel avisos" id="avisos" hidden>
         <div class="toolbar"><h2>Avisos</h2><span class="sub2" id="avisos-n"></span></div>
         <div id="avisos-list"></div>
         <div class="push-cta" id="push-cta" hidden></div>
       </div>
-      <div class="panel bdnews" id="bdnews">
-        <div class="toolbar"><h2>Cumpleaños</h2><span class="sub2" id="bdnews-m"></span></div>
-        <div id="bdnews-list"></div>
       <div class="spstrip" id="spstrip" aria-label="Sponsors de Martona United"><span class="spst-t">Nos bancan</span><div class="spst-win"><div class="spst-mv" id="spstrip-mv"></div></div></div>
-      <div class="panel bdnews" id="injnews">
-        <div class="toolbar"><h2>Lesionados</h2><span class="sub2" id="injnews-n"></span></div>
-        <div id="injnews-list"></div>
-      </div>
-      </div>
       <div class="panel placa">
         <button type="button" class="placa-img" data-img="placas/united-es-familia.webp?v=9" aria-label="Ver la placa United es Familia en grande"><img src="placas/united-es-familia-sm.webp?v=9" alt="United es Familia: las 30 camisetas de los chicos del plantel, con los sponsors" loading="lazy" width="540" height="675"></button>
         <div class="btns" style="margin-top:10px;justify-content:center"><a class="btn small" href="placas/united-es-familia.webp?v=9" download="United-es-Familia.webp" id="placa-dl">Descargar para compartir</a></div>
@@ -2091,7 +2091,7 @@ document.addEventListener('mouseover',e=>{const f=e.target.closest('.face');if(f
 document.addEventListener('focusin',e=>{const f=e.target.closest('.face');if(f)showTip(f);else hideTip()});
 document.addEventListener('scroll',hideTip,true);
 /* ---------- app instalable y versiones ---------- */
-const APP_VERSION='3.9.2';
+const APP_VERSION='3.9.3';
 document.getElementById('verchip').textContent='v'+APP_VERSION;
 (function(){
   const w=document.querySelector('.wrap');const v=document.createElement('p');v.className='appver';v.textContent='Martona United · versión '+APP_VERSION;w.appendChild(v);
