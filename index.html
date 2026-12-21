@@ -2014,7 +2014,7 @@ function renderBday(){renderBdNews();
   let h='';
   if(hoy.length)h+=`<div class="bd-today">${CAKE}<span>Hoy es el cumple de ${hoy.map(x=>nm(x.p)).join(' y ')}. ¡Feliz cumple!</span></div>`;
   if(prox.length)h+=`<div class="bd-next">Próximos cumples: ${prox.map(x=>`${esc(dn(x.p))} (${dia(x.d)})`).join(', ')}</div>`;
-  $('bday').innerHTML=h;$('bday').hidden=!h||!$('v-partidos').hidden; // en Inicio ya está el recuadro de cumpleaños
+  $('bday').innerHTML=h;$('bday').hidden=true; // los cumpleaños se muestran solo en Inicio (recuadro de cumpleaños)
 }
 function renderTally(){renderBday();
   // el DT no cuenta como jugador
@@ -2114,7 +2114,7 @@ document.addEventListener('mouseover',e=>{const f=e.target.closest('.face');if(f
 document.addEventListener('focusin',e=>{const f=e.target.closest('.face');if(f)showTip(f);else hideTip()});
 document.addEventListener('scroll',hideTip,true);
 /* ---------- app instalable y versiones ---------- */
-const APP_VERSION='3.10.5';
+const APP_VERSION='3.10.6';
 document.getElementById('verchip').textContent='v'+APP_VERSION;
 (function(){
   const w=document.querySelector('.wrap');const v=document.createElement('p');v.className='appver';v.textContent='Martona United · versión '+APP_VERSION;w.appendChild(v);
