@@ -535,6 +535,7 @@ input:disabled{cursor:not-allowed}
 .tkl{display:flex;align-items:baseline;gap:8px;padding:5px 0}.tkl .sg{width:12px;flex:none;font:800 1.05rem var(--display);color:#6b7a63}.tkl div{flex:1;min-width:0;display:flex;flex-direction:column}.tkl div span{font-weight:600}.tkl small{font-size:.74rem;color:#6b7a63}.tkl b{font:700 1.1rem var(--display);font-variant-numeric:tabular-nums;white-space:nowrap}
 .tkl.ind{padding:2px 0 2px 16px}.tkl.ind div span{font-weight:500;font-size:.85rem;color:#4a5a45}.tkl.ind b{font-weight:500;font-size:.95rem;color:#4a5a45}
 .tkeq{display:flex;justify-content:space-between;align-items:baseline;border-top:2px dashed #b9ad88;padding:8px 0 4px;margin-top:2px}.tkeq span{font:italic 800 1.15rem var(--display);text-transform:uppercase}.tkeq b{font:800 1.6rem var(--display);font-variant-numeric:tabular-nums}
+.ticket .tkl.ind b.c-neg,.ticket .c-neg{color:#b13a26}.tkl.ind i{font-style:normal;font-weight:700;color:#b13a26}
 .ticket .c-pos{color:#1d7a3a}.ticket .c-neg{color:#b13a26}.ticket .c-fixd{color:#8a6200}
 .mtab{width:100%;border-collapse:separate;border-spacing:0}.mtab th,.mtab td{padding:9px 6px;border-bottom:1px solid var(--line);text-align:right;font:800 1rem var(--display);font-variant-numeric:tabular-nums;white-space:nowrap}
 .mtab thead th{font:700 .66rem var(--body);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}.mtab th[scope=row],.mtab thead th:first-child{text-align:left}.mtab th[scope=row]{font:600 .9rem var(--body)}.mtab th small{display:block;font-size:.68rem;color:var(--muted);font-weight:400}.mtab tbody tr:last-child>*{border-bottom:0}
@@ -2082,7 +2083,7 @@ document.addEventListener('mouseover',e=>{const f=e.target.closest('.face');if(f
 document.addEventListener('focusin',e=>{const f=e.target.closest('.face');if(f)showTip(f);else hideTip()});
 document.addEventListener('scroll',hideTip,true);
 /* ---------- app instalable y versiones ---------- */
-const APP_VERSION='3.8.0';
+const APP_VERSION='3.8.1';
 document.getElementById('verchip').textContent='v'+APP_VERSION;
 (function(){
   const w=document.querySelector('.wrap');const v=document.createElement('p');v.className='appver';v.textContent='Martona United · versión '+APP_VERSION;w.appendChild(v);
@@ -2403,9 +2404,10 @@ function renderClaro(){
       ${ln('+','Cuotas de jugadores',plata(cuoIn),'c-pos',`${mesTxt(m).split(' ')[0]}: pagaron ${nPag} de ${soc.length}`)}
       ${ln('+','Sponsors',plata(spT),'c-pos',SPONS.filter(n=>spIn.some(x=>x.cat===n)).map(esc).join(', '))}
       ${eqL('Entró',plata(IN),'c-pos')}
-      ${ln('−','Gastos fijos',plata(fij),'c-fixd',fij?'DT, liga y comisión':'DT, liga y comisión: todavía no se pagó ninguno')}
+      ${ln('−','Gastos fijos',plata(fij),'c-fixd',fij?'DT, liga y comisión':'Todavía no se pagó ninguno')}
+      ${pF.map(x=>ln('',nom(x)+' · <i>comprometido</i>','('+plata(x.monto)+')','c-neg','Se paga con lo de abajo («falta pagar»)',1)).join('')}
       ${ln('−','Gastos variables',plata(eq+par),'c-neg')}
-      ${Object.entries(vg).sort((a,b)=>b[1]-a[1]).map(([k,v])=>ln('',esc(k),plata(v),'','',1)).join('')}
+      ${Object.entries(vg).sort((a,b)=>b[1]-a[1]).map(([k,v])=>ln('',esc(k),plata(v),'c-neg','',1)).join('')}
       ${eqL('Hay hoy',sg(HOY))}
       ${FE?ln('+','Falta entrar',plata(FE),'c-pos',fe):''}
       ${FP?ln('−','Falta pagar',plata(FP),'c-neg',fp):''}
