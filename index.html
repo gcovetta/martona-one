@@ -711,7 +711,7 @@ if(document.readyState==='complete')done();else addEventListener('load',done);se
     <button role="tab" id="tab-camisetas" aria-selected="false" data-tab="camisetas">Camisetas</button>
     <button role="tab" id="tab-tesoreria" aria-selected="false" data-tab="tesoreria">Tesorería</button>
     <button role="tab" id="tab-torneo" aria-selected="false" data-tab="torneo">Estadísticas</button>
-    <button role="tab" id="tab-general" aria-selected="false" data-tab="general">General</button>
+    <button role="tab" id="tab-general" aria-selected="false" data-tab="general" hidden>General</button>
     <button role="tab" id="tab-temas" aria-selected="false" data-tab="temas">Temas <span class="tcount" id="tcount"></span></button>
     <button role="tab" id="tab-instalar" aria-selected="false" data-tab="instalar">Instalar</button>
   </div>
@@ -1520,6 +1520,7 @@ function stat(n,need){if(!need)return n?['alt','No se usa']:['ok','—'];return 
 /* ---------- tabs ---------- */
 document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
 function showTab(t){
+  if(t==='general'&&!isAdmin())t='partidos';
   document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===t));
   ['cancha','partidos','plantel','temas','camisetas','tesoreria','torneo','general','instalar'].forEach(v=>$('v-'+v).hidden=v!==t);
   if(typeof renderBday==='function')renderBday();
@@ -2108,7 +2109,7 @@ document.addEventListener('mouseover',e=>{const f=e.target.closest('.face');if(f
 document.addEventListener('focusin',e=>{const f=e.target.closest('.face');if(f)showTip(f);else hideTip()});
 document.addEventListener('scroll',hideTip,true);
 /* ---------- app instalable y versiones ---------- */
-const APP_VERSION='3.10.0';
+const APP_VERSION='3.10.1';
 document.getElementById('verchip').textContent='v'+APP_VERSION;
 (function(){
   const w=document.querySelector('.wrap');const v=document.createElement('p');v.className='appver';v.textContent='Martona United · versión '+APP_VERSION;w.appendChild(v);
@@ -2894,7 +2895,7 @@ const isAdmin=()=>{try{return localStorage.getItem(KEY+'-admin')==='1'}catch(e){
 let adminOpen=false,adminErr='';
 async function sha(t){const d=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));return [...new Uint8Array(d)].map(x=>x.toString(16).padStart(2,'0')).join('')}
 function renderAdmin(){
-  const on=isAdmin();$('mform').hidden=!on;
+  const on=isAdmin();$('tab-general').hidden=!on;if(!on&&!$('v-general').hidden)showTab('partidos');$('mform').hidden=!on;
   document.querySelectorAll('.match').forEach(m=>{m.classList.toggle('ro',!on);m.tabIndex=on?0:-1;if(on)m.removeAttribute('aria-disabled');else m.setAttribute('aria-disabled','true')});
   $('adminbox').innerHTML=on
     ?`<span class="sub2">Modo admin activo: podés cargar y editar partidos.</span><button type="button" class="linkbtn" id="adm-out">Salir</button>`
