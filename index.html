@@ -2065,7 +2065,7 @@ document.addEventListener('mouseover',e=>{const f=e.target.closest('.face');if(f
 document.addEventListener('focusin',e=>{const f=e.target.closest('.face');if(f)showTip(f);else hideTip()});
 document.addEventListener('scroll',hideTip,true);
 /* ---------- app instalable y versiones ---------- */
-const APP_VERSION='3.6.0';
+const APP_VERSION='3.6.1';
 document.getElementById('verchip').textContent='v'+APP_VERSION;
 (function(){
   const w=document.querySelector('.wrap');const v=document.createElement('p');v.className='appver';v.textContent='Martona United · versión '+APP_VERSION;w.appendChild(v);
@@ -2364,12 +2364,12 @@ function renderClaro(){
   const fx=FIJAS.map(c=>{const on=fixOn(c,m),pag=sm(mvM.filter(x=>x.cat===c)),pe=sm(pendC.filter(x=>x.cat===c)),monto=fixMonto(c);
     const st=!on&&!pag&&!pe?[c==='Comisión'?'Desde marzo':(fixDesde(c)?'Desde '+mesTxt(fixDesde(c)).split(' ')[0].toLowerCase():'Con el torneo'),'c-vio']:pag&&!pe?['Pagado','c-in']:['A pagar','c-out'];
     return {c,n:c==='DT'?'Sueldo DT':c==='Liga'?'Liga ADUES':'Comisión fútbol ('+C.comPct+'%)',sub:c==='Liga'?'Inscripción en '+C.ligaCuotas+' cuotas':c==='Comisión'?C.comPct+'% de la liga · se calcula en marzo':'Honorarios de '+mesN,monto,on:on||pag>0||pe>0,st}});
-  const fijMes=sm(fx.filter(f=>f.on).map(f=>({monto:f.monto}))),fijTodo=sm(fx.map(f=>({monto:f.monto})));
+  fx.sort((a,b)=>b.on-a.on||b.monto-a.monto);const fijMes=sm(fx.filter(f=>f.on).map(f=>({monto:f.monto}))),fijTodo=sm(fx.map(f=>({monto:f.monto})));
   const vars=Object.entries(mvM.filter(x=>!FIJAS.includes(x.cat)).reduce((o,x)=>{(o[x.cat]=o[x.cat]||[]).push(x);return o},{})).map(([k,l])=>({k,l,t:sm(l)})).sort((a,b)=>b.t-a.t),varT=sm(vars.map(v=>({monto:v.t})));
   const quedaMes=esp-fijMes-varT,margen=esp-fijTodo;
   // sponsors (una vez)
   const spIn=TS.movs.filter(x=>fondoOf(x)==='sponsors'&&x.tipo==='ingreso'),spT=sm(spIn),comp=C.spComp||{};
-  const by=SPONS.map(n=>({n,a:sm(spIn.filter(x=>x.cat===n)),f:Math.max(0,(comp[n]||0)-sm(spIn.filter(x=>x.cat===n)))})).filter(x=>x.a||x.f);
+  const by=SPONS.map(n=>({n,a:sm(spIn.filter(x=>x.cat===n)),f:Math.max(0,(comp[n]||0)-sm(spIn.filter(x=>x.cat===n)))})).filter(x=>x.a||x.f).sort((a,b)=>b.a+b.f-a.a-a.f);
   const spFalta=sm(by.map(x=>({monto:x.f})));
   const eqG=TS.movs.filter(x=>x.tipo==='gasto'&&clEq(x)),G={};
   const add=(k,pag,fal,det)=>{G[k]=G[k]||{k,pag:0,fal:0,det:[]};G[k].pag+=pag;G[k].fal+=fal;if(det)G[k].det.push(det)};
