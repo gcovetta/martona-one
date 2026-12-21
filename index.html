@@ -530,6 +530,11 @@ input:disabled{cursor:not-allowed}
 .exec{display:flex;flex-direction:column;gap:12px}
 .clhead{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}.clhead .secth{margin:0}
 .claro{display:flex;flex-direction:column;gap:12px}
+.astbl th,.astbl td{text-align:center;white-space:nowrap}.astbl td:first-child,.astbl th:first-child{text-align:left}
+.astbl .asp{font-weight:800}.asv{color:#62d36a}.asx{color:#ff8a7a}.asl{color:#e1251b}.asn{color:var(--muted)}
+.asrow{display:flex;align-items:center;gap:8px;padding:6px 0;border-top:1px solid var(--line)}.asrow>span{flex:1;min-width:0;font-weight:600}.asrow .segs{flex:none}.asrow .seg{padding:6px 9px;font-size:.78rem}
+.asrow .seg[aria-pressed="true"][data-v="si"]{background:#1d7a3a;color:#fff}.asrow .seg[aria-pressed="true"][data-v="no"]{background:#b13a26;color:#fff}.asrow .seg[aria-pressed="true"][data-v="les"]{background:#6b6b6b;color:#fff}
+
 .masop>.panel,.masop>details{margin-top:12px}
 .idcard{display:flex;gap:12px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:10px}.idcard img{width:96px;height:68px;object-fit:contain;background:#fff;border-radius:10px;flex:none}.idcard div{flex:1;min-width:0;display:flex;flex-direction:column}.idcard b{font:800 1.3rem var(--display);font-variant-numeric:tabular-nums;color:#ff8a7a;white-space:nowrap}.idcard small{color:var(--muted);font-size:.75rem}
 .ticket{background:#f6f0de;color:#0f2b1c;border-radius:6px;padding:14px;display:flex;flex-direction:column;box-shadow:0 6px 20px rgba(0,0,0,.3)}
@@ -1152,6 +1157,18 @@ if(document.readyState==='complete')done();else addEventListener('load',done);se
         <div class="toolbar"><h2>Goleadores</h2><span class="sub2">Amistosos</span></div>
         <div class="tblwrap"><table class="postbl" id="gol-tbl"></table></div>
         <p class="sub2" id="gol-note" style="margin:0"></p>
+      </div>
+
+      <div class="panel">
+        <div class="toolbar"><h2>Asistencia</h2><span class="sub2" id="as-n"></span></div>
+        <div class="tblwrap"><table class="postbl astbl" id="as-tbl"></table></div>
+        <p class="sub2" style="margin:0"><b class="asv">✓</b> vino · <b class="asx">✗</b> no vino · <b class="asl">✚</b> lesionado (no cuenta) · <b>·</b> sin cargar</p>
+        <details class="spcomp tnadm" id="as-adm" hidden><summary>Cargar asistencia</summary>
+          <div class="tsform"><label for="as-m" class="full">Partido<select id="as-m"></select></label></div>
+          <div class="btns" style="margin:8px 0"><button type="button" class="btn small" id="as-all">Los que faltan cargar: vinieron (lesionados aparte)</button></div>
+          <div id="as-edit"></div>
+          <p class="err" id="as-err" hidden></p>
+        </details>
       </div>
 
       <div class="panel">
@@ -2091,7 +2108,7 @@ document.addEventListener('mouseover',e=>{const f=e.target.closest('.face');if(f
 document.addEventListener('focusin',e=>{const f=e.target.closest('.face');if(f)showTip(f);else hideTip()});
 document.addEventListener('scroll',hideTip,true);
 /* ---------- app instalable y versiones ---------- */
-const APP_VERSION='3.9.3';
+const APP_VERSION='3.10.0';
 document.getElementById('verchip').textContent='v'+APP_VERSION;
 (function(){
   const w=document.querySelector('.wrap');const v=document.createElement('p');v.className='appver';v.textContent='Martona United · versión '+APP_VERSION;w.appendChild(v);
@@ -2649,8 +2666,30 @@ function renderGoleadores(){const g={};GOLES_AMISTOSOS.forEach(p=>Object.entries
   const L=Object.entries(g).sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0],'es'));
   $('gol-tbl').innerHTML='<thead><tr><th>#</th><th>Jugador</th><th>Goles</th></tr></thead><tbody>'+(L.map(([n,k],i)=>`<tr><td>${i+1}</td><td>⚽ ${esc(n)}</td><td><b>${k}</b></td></tr>`).join('')||'<tr><td colspan="3">Todavía no hay goles cargados.</td></tr>')+'</tbody>';
   $('gol-note').textContent='Solo partidos amistosos ('+GOLES_AMISTOSOS.map(p=>p.rival+' '+p.fecha.slice(8)+'/'+p.fecha.slice(5,7)).join(', ')+'). Cuando arranque el torneo de ADUES se cuentan aparte.'}
+
+// ---- asistencia: se guarda en teso_config (id 'asistencia'): {partidoId:{jugadorId:'si'|'no'|'les'}} ----
+let AS={},asLoaded=false,asSel='',asT=null;
+async function loadAsis(){if(!sb||asLoaded)return;asLoaded=true;const {data,error}=await sb.from('teso_config').select('data').eq('id','asistencia').maybeSingle();if(!error&&data&&data.data)AS=data.data;renderAsis()}
+function saveAsis(){clearTimeout(asT);asT=setTimeout(async()=>{if(!sb)return;const {error}=await sb.from('teso_config').upsert({id:'asistencia',data:AS});const e=$('as-err');if(e){e.hidden=!error;e.textContent=error?'No se pudo guardar: '+error.message:''}},400)}
+function renderAsis(){
+  const tb=$('as-tbl');if(!tb)return;
+  const MS=M.filter(played).sort((a,b)=>a.date.localeCompare(b.date)),pl=S.players.filter(p=>p.ideal!=='DT'),nm=p=>esc(p.nick||String(p.name||'').split(' ')[0]);
+  const st=pl.map(p=>{let si=0,no=0;MS.forEach(m=>{const v=(AS[m.id]||{})[p.id];if(v==='si')si++;else if(v==='no')no++});return {p,si,no,pc:si+no?Math.round(si/(si+no)*100):null}}).sort((a,b)=>(b.pc??-1)-(a.pc??-1)||b.si-a.si||nm(a.p).localeCompare(nm(b.p),'es'));
+  const cargados=MS.filter(m=>AS[m.id]&&Object.keys(AS[m.id]).length).length;
+  $('as-n').textContent=MS.length?`${cargados} de ${MS.length} partidos cargados`:'';
+  const ic={si:'<b class="asv">✓</b>',no:'<b class="asx">✗</b>',les:'<b class="asl">✚</b>'};
+  tb.innerHTML=MS.length?`<thead><tr><th scope="col">Jugador</th>${MS.map(m=>`<th scope="col" title="${esc(m.rival)}">${m.date.slice(8,10)}/${m.date.slice(5,7)}</th>`).join('')}<th scope="col">%</th></tr></thead><tbody>${st.map(x=>`<tr><td>${nm(x.p)}</td>${MS.map(m=>`<td>${ic[(AS[m.id]||{})[x.p.id]]||'<span class="asn">·</span>'}</td>`).join('')}<td class="asp">${x.pc==null?'—':x.pc+'%'}<small class="sub2"> ${x.si}/${x.si+x.no}</small></td></tr>`).join('')}</tbody>`:'<tbody><tr><td>Todavía no hay partidos jugados.</td></tr></tbody>';
+  const adm=isAdmin();$('as-adm').hidden=!adm;if(!adm)return;
+  if(!asSel||!MS.some(m=>m.id===asSel))asSel=MS.length?MS[MS.length-1].id:'';
+  $('as-m').innerHTML=MS.slice().reverse().map(m=>`<option value="${esc(m.id)}"${m.id===asSel?' selected':''}>${m.date.slice(8,10)}/${m.date.slice(5,7)} · vs ${esc(m.rival)} (${m.gf}-${m.gc})</option>`).join('');
+  const cur=AS[asSel]||{};
+  $('as-edit').innerHTML=pl.slice().sort((a,b)=>nm(a).localeCompare(nm(b),'es')).map(p=>`<div class="asrow"><span>${nm(p)}${p.inj?' <small class="asl">✚ lesionado</small>':''}</span><div class="segs" role="group" aria-label="Asistencia de ${nm(p)}">${[['si','Vino'],['no','No vino'],['les','Lesionado']].map(([v,t])=>`<button type="button" class="seg" data-as="${esc(p.id)}" data-v="${v}" aria-pressed="${cur[p.id]===v}">${t}</button>`).join('')}</div></div>`).join('');
+}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-as]');if(b){const pid=b.dataset.as,v=b.dataset.v;AS[asSel]=AS[asSel]||{};if(AS[asSel][pid]===v)delete AS[asSel][pid];else AS[asSel][pid]=v;saveAsis();renderAsis();return}
+  if(e.target.closest('#as-all')){AS[asSel]=AS[asSel]||{};S.players.filter(p=>p.ideal!=='DT').forEach(p=>{if(!AS[asSel][p.id])AS[asSel][p.id]=p.inj?'les':'si'});saveAsis();renderAsis()}});
+document.addEventListener('change',e=>{if(e.target.id==='as-m'){asSel=e.target.value;renderAsis()}});
 function renderTorneo(){
-  renderGoleadores();
+  renderGoleadores();renderAsis();loadAsis();
   const adm=isAdmin();['fx-adm','rv-adm'].forEach(id=>$(id).hidden=!adm);$('tb-edit').hidden=!adm||tbEditing;$('tn-adminnote').hidden=adm;
   // fixture
   const F=TN.fixture.slice().sort((a,b)=>(+a.num||0)-(+b.num||0)||(a.dia||'').localeCompare(b.dia||''));
