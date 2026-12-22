@@ -1815,6 +1815,9 @@ function vnParse(){
     if(nick&&T.length===1&&pre(l,nick)&&l.length>=3)return 75;
     if(T.length>1&&pre(T[0],n[0])&&T.slice(1).every(t=>n.slice(1).some(w=>pre(t,w))))return 80;
     if(T.length===1&&l.length>=3&&pre(l,n[0]))return 70;
+    // cualquier orden, contra nombre completo + apodo (Rios Germán, Maya Ale, etc.)
+    const W=(nm+' '+nick).trim().split(' ');
+    if(T.length>1&&T.some(t=>t.length>=3)&&T.every(t=>W.some(w=>pre(t,w))))return 65;
     return 0};
   const find=l=>{let best=0,m=[];P.forEach(p=>{const v=score(p,l);if(!v)return;if(v>best){best=v;m=[p]}else if(v===best)m.push(p)});return m};
   const pairs=[];
@@ -1826,7 +1829,7 @@ function vnParse(){
     if(m.length===1){ids.add(m[0].id);pairs.push([r.trim().replace(/[\u2060\u200b]/g,''),m[0]]);return}
     if(m.length>1){dup.push(l);return}
     const pos=vnPos(vnNorm((r.match(/\((.*?)\)/)||[])[1]||'')+' '+vnNorm((r.match(/\s[-–:]\s(.*)$/)||[])[1]||''))||VN_EXTRA[l]||'';
-    if(pos){const nm=l.replace(/\b\w/g,c=>c.toUpperCase());guests.push({id:'vg-'+l.replace(/ /g,'-'),name:nm,nick:nm,ideal:pos,guest:true})}
+    if(pos){const nm=l.replace(/\b\w/g,c=>c.toUpperCase());guests.push({id:'vg-'+l.replace(/ /g,'-'),name:nm,nick:nm,ideal:pos,vg:true})}
     else miss.push(l);
   });
   return {ids,miss,dup,guests,pairs};
@@ -1854,7 +1857,7 @@ document.addEventListener('click',e=>{
 /* ---------- cancha ---------- */
 // arma las caras de un puesto según qué opciones están prendidas
 function zoneFaces(k,ip,ap){
-  const ok=p=>!(SHOW.noinj&&p.inj)&&(!VN_IDS||p.guest||p.ideal==='DT'||VN_IDS.has(p.id));
+  const ok=p=>!(SHOW.noinj&&p.inj)&&(!VN_IDS||p.vg||p.ideal==='DT'||VN_IDS.has(p.id));
   if(VN_IDS)ip=ip.concat(VN_GUESTS.filter(g=>g.ideal===k));
   const fi=SHOW.i?ip.filter(ok):[],f2=SHOW.a2?ap.filter(p=>p.alt1===k&&ok(p)):[],f3=SHOW.a3?ap.filter(p=>p.alt2===k&&ok(p)):[];
   const av=a=>a.filter(p=>!p.inj).length;
@@ -2244,7 +2247,7 @@ document.addEventListener('mouseover',e=>{const f=e.target.closest('.face');if(f
 document.addEventListener('focusin',e=>{const f=e.target.closest('.face');if(f)showTip(f);else hideTip()});
 document.addEventListener('scroll',hideTip,true);
 /* ---------- app instalable y versiones ---------- */
-const APP_VERSION='3.13.7';
+const APP_VERSION='3.13.8';
 document.getElementById('verchip').textContent='v'+APP_VERSION;
 (function(){
   const w=document.querySelector('.wrap');const v=document.createElement('p');v.className='appver';v.textContent='Martona United · versión '+APP_VERSION;w.appendChild(v);
