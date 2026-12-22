@@ -1207,6 +1207,22 @@ if(document.readyState==='complete')done();else addEventListener('load',done);se
 
   <section id="v-general" class="view" hidden>
     <div style="display:flex;flex-direction:column;gap:16px">
+      <div class="panel" id="conv">
+        <div class="toolbar"><h2>Convocatoria</h2><span class="sub2">para mandar por WhatsApp</span></div>
+        <div class="tsform">
+          <label for="cv-fecha">Fecha<input id="cv-fecha" type="date"></label>
+          <label for="cv-hora">Hora y lugar<input id="cv-hora" type="text" autocomplete="off"></label>
+          <label for="cv-n">Lugares en la lista<input id="cv-n" type="number" min="0" max="40" inputmode="numeric"></label>
+        </div>
+        <label for="cv-txt" class="sub2" style="display:block;margin:10px 0 4px">Mensaje (lo podés retocar antes de copiar)</label>
+        <textarea id="cv-txt" rows="16" style="width:100%;box-sizing:border-box;font:inherit;padding:10px;border-radius:12px;border:1px solid var(--line);background:var(--surface2);color:var(--ink)"></textarea>
+        <div class="btns" style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap">
+          <button type="button" class="btn" id="cv-copy">Copiar para WhatsApp</button>
+          <a class="btn ghost" id="cv-wa" target="_blank" rel="noopener">Abrir en WhatsApp</a>
+          <button type="button" class="btn small ghost" id="cv-reset">Volver a armar</button>
+        </div>
+        <p class="sub2" id="cv-ok" hidden>¡Copiado! Pegalo en el grupo.</p>
+      </div>
       <form class="panel" id="mform" autocomplete="off" hidden>
         <h2 id="mformTitle">Cargar partido</h2>
         <div class="row2">
@@ -1538,8 +1554,32 @@ function stat(n,need){if(!need)return n?['alt','No se usa']:['ok','—'];return 
 
 /* ---------- tabs ---------- */
 document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
+
+// ---- convocatoria para WhatsApp (General, solo admins) ----
+const CV_KEY=KEY+'-conv';
+function cvNextSat(){const d=new Date();d.setHours(12,0,0,0);d.setDate(d.getDate()+((6-d.getDay()+7)%7));return d.toISOString().slice(0,10)}
+function cvLoad(){let c={};try{c=JSON.parse(localStorage.getItem(CV_KEY)||'{}')}catch(e){}
+  if(!c.fecha||c.fecha<new Date().toISOString().slice(0,10)){c.fecha=cvNextSat();c.txt=null}
+  if(!c.hora)c.hora='16:30 hs en cancha';if(c.n==null)c.n=20;return c}
+function cvSave(c){try{localStorage.setItem(CV_KEY,JSON.stringify(c))}catch(e){}}
+function cvText(c){
+  const d=new Date(c.fecha+'T12:00:00'),dia=d.toLocaleDateString('es-AR',{weekday:'long'}),dd=d.toLocaleDateString('es-AR',{day:'2-digit',month:'2-digit'});
+  const les=S.players.filter(p=>p.inj&&p.ideal!=='DT').map(p=>{const w=weeksLeft(p);return `- ${p.nick||p.name.split(' ')[0]}${w===null?'':' ('+w+(w===1?' semana':' semanas')+')'}`});
+  return `⚽ *CONVOCATORIA MARTONA UNITED*\n📅 ${dia[0].toUpperCase()+dia.slice(1)} ${dd}\n⏰ ${c.hora}\n\n*Voy:*\n`+Array.from({length:+c.n||0},(_,i)=>`${i+1}.`).join('\n')+(les.length?`\n\n*Lesionados:* 🚑\n`+les.join('\n'):'');
+}
+function renderConv(force){if(!$('conv'))return;const c=cvLoad();
+  $('cv-fecha').value=c.fecha;$('cv-hora').value=c.hora;$('cv-n').value=c.n;
+  if(force||!c.txt){c.txt=cvText(c);cvSave(c)}$('cv-txt').value=c.txt;cvWa()}
+function cvWa(){$('cv-wa').href='https://wa.me/?text='+encodeURIComponent($('cv-txt').value)}
+function cvRebuild(){const c={fecha:$('cv-fecha').value||cvNextSat(),hora:$('cv-hora').value.trim()||'16:30 hs en cancha',n:Math.max(0,Math.min(40,+$('cv-n').value||0))};c.txt=cvText(c);cvSave(c);$('cv-txt').value=c.txt;cvWa()}
+['cv-fecha','cv-hora','cv-n'].forEach(id=>document.addEventListener('input',e=>{if(e.target.id===id)cvRebuild()}));
+document.addEventListener('input',e=>{if(e.target.id==='cv-txt'){const c=cvLoad();c.txt=e.target.value;cvSave(c);cvWa()}});
+document.addEventListener('click',async e=>{
+  if(e.target.closest('#cv-reset')){cvRebuild();return}
+  if(e.target.closest('#cv-copy')){const t=$('cv-txt').value;try{await navigator.clipboard.writeText(t)}catch(_){$('cv-txt').select();document.execCommand('copy')}$('cv-ok').hidden=false;setTimeout(()=>$('cv-ok').hidden=true,2500)}});
 function showTab(t){
   if(t==='general'&&!isAdmin())t='partidos';
+  if(t==='general')setTimeout(()=>renderConv(false),0);
   document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===t));
   ['cancha','partidos','plantel','temas','camisetas','tesoreria','torneo','general','instalar'].forEach(v=>$('v-'+v).hidden=v!==t);
   if(typeof renderBday==='function')renderBday();
@@ -2128,7 +2168,7 @@ document.addEventListener('mouseover',e=>{const f=e.target.closest('.face');if(f
 document.addEventListener('focusin',e=>{const f=e.target.closest('.face');if(f)showTip(f);else hideTip()});
 document.addEventListener('scroll',hideTip,true);
 /* ---------- app instalable y versiones ---------- */
-const APP_VERSION='3.12.0';
+const APP_VERSION='3.13.0';
 document.getElementById('verchip').textContent='v'+APP_VERSION;
 (function(){
   const w=document.querySelector('.wrap');const v=document.createElement('p');v.className='appver';v.textContent='Martona United · versión '+APP_VERSION;w.appendChild(v);
