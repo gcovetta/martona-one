@@ -751,6 +751,7 @@ if(document.readyState==='complete')done();else addEventListener('load',done);se
           <button type="button" class="shw" id="shw-i" data-k="i"><i style="background:var(--ok)"></i>Ideal</button>
           <button type="button" class="shw" id="shw-2" data-k="a2"><i style="background:var(--alt)"></i>2ª opción</button>
           <button type="button" class="shw" id="shw-3" data-k="a3"><i style="background:var(--alt3)"></i>3ª opción</button>
+          <button type="button" class="shw" id="shw-inj" data-k="noinj"><i style="background:#e1251b"></i>Sin lesionados</button>
         </div>
       </div>
       <p class="note">Esto es meramente para que el DT tenga una primera mirada de en qué posición se siente más cómodo cada uno.</p>
@@ -1593,11 +1594,12 @@ function showTab(t){
 $('formSel').innerHTML=Object.entries(FORMS).map(([k,v])=>`<option value="${k}">${v.n}</option>`).join('');$('formSel').value=FORM;
 $('formSel').onchange=e=>{FORM=e.target.value;try{localStorage.setItem('martona40-form2',FORM)}catch(_){};applyForm();render()};
 // qué opciones se ven en la cancha: ideal, 2ª y 3ª (las tres prendidas = todos)
-const SHOW={i:true,a2:true,a3:true};
+const SHOW={i:true,a2:true,a3:true,noinj:false};
+try{SHOW.noinj=localStorage.getItem(KEY+'-noinj')==='1'}catch(e){}
 try{const v=localStorage.getItem(KEY+'-show3');if(v&&/^[01]{3}$/.test(v)){SHOW.i=v[0]==='1';SHOW.a2=v[1]==='1';SHOW.a3=v[2]==='1'}}catch(e){}
 function syncShow(){document.querySelectorAll('.shw').forEach(b=>b.setAttribute('aria-pressed',SHOW[b.dataset.k]?'true':'false'))}
 document.querySelectorAll('.shw').forEach(b=>b.onclick=()=>{SHOW[b.dataset.k]=!SHOW[b.dataset.k];syncShow();
-  try{localStorage.setItem(KEY+'-show3',[SHOW.i,SHOW.a2,SHOW.a3].map(x=>x?1:0).join(''))}catch(_){};render()});
+  try{localStorage.setItem(KEY+'-show3',[SHOW.i,SHOW.a2,SHOW.a3].map(x=>x?1:0).join(''));localStorage.setItem(KEY+'-noinj',SHOW.noinj?'1':'0')}catch(_){};render()});
 syncShow();
 
 /* ---------- formulario ---------- */
@@ -1782,7 +1784,8 @@ const ALWAYS=['ENG','DCN'];
 /* ---------- cancha ---------- */
 // arma las caras de un puesto según qué opciones están prendidas
 function zoneFaces(k,ip,ap){
-  const fi=SHOW.i?ip:[],f2=SHOW.a2?ap.filter(p=>p.alt1===k):[],f3=SHOW.a3?ap.filter(p=>p.alt2===k):[];
+  const ok=p=>!(SHOW.noinj&&p.inj);
+  const fi=SHOW.i?ip.filter(ok):[],f2=SHOW.a2?ap.filter(p=>p.alt1===k&&ok(p)):[],f3=SHOW.a3?ap.filter(p=>p.alt2===k&&ok(p)):[];
   const av=a=>a.filter(p=>!p.inj).length;
   const html=fi.map(p=>face(p,'ok')).concat(f2.map(p=>face(p,'alt')),f3.map(p=>face(p,'alt3'))).join('');
   const nI=av(fi),nA=av(f2)+av(f3);
@@ -2169,7 +2172,7 @@ document.addEventListener('mouseover',e=>{const f=e.target.closest('.face');if(f
 document.addEventListener('focusin',e=>{const f=e.target.closest('.face');if(f)showTip(f);else hideTip()});
 document.addEventListener('scroll',hideTip,true);
 /* ---------- app instalable y versiones ---------- */
-const APP_VERSION='3.13.3';
+const APP_VERSION='3.13.4';
 document.getElementById('verchip').textContent='v'+APP_VERSION;
 (function(){
   const w=document.querySelector('.wrap');const v=document.createElement('p');v.className='appver';v.textContent='Martona United · versión '+APP_VERSION;w.appendChild(v);
