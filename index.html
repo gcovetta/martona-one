@@ -754,6 +754,17 @@ if(document.readyState==='complete')done();else addEventListener('load',done);se
           <button type="button" class="shw" id="shw-inj" data-k="noinj"><i style="background:#e1251b"></i>Sin lesionados</button>
         </div>
       </div>
+      <details class="panel fold" id="vn-box">
+        <summary><h2 style="display:inline">Los que vienen</h2> <span class="sub2" id="vn-sum"></span></summary>
+        <p class="sub2" style="margin:8px 0">Pegá la lista (un nombre o apodo por renglón, o la convocatoria de WhatsApp) y la cancha muestra solo a esos, en su posición ideal.</p>
+        <textarea id="vn-txt" rows="8" placeholder="Toro&#10;Turco&#10;Goni&#10;..." style="width:100%;box-sizing:border-box;font:inherit;padding:10px;border-radius:12px;border:1px solid var(--line);background:var(--surface2);color:var(--ink)"></textarea>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">
+          <button type="button" class="btn" id="vn-conv">Traer de la convocatoria</button>
+          <button type="button" class="btn" id="vn-clear">Borrar</button>
+          <label style="display:flex;align-items:center;gap:6px;margin-left:auto"><input type="checkbox" id="vn-on"> Mostrar solo estos</label>
+        </div>
+        <div id="vn-res" class="sub2" style="margin-top:8px"></div>
+      </details>
       <p class="note">Esto es meramente para que el DT tenga una primera mirada de en qué posición se siente más cómodo cada uno.</p>
       <div class="pitch" id="pitch">
         <svg viewBox="0 0 68 100" preserveAspectRatio="none" aria-hidden="true">
@@ -1781,10 +1792,48 @@ function mergedSlots(C){
 }
 const EXTRA_XY={DFI:[10,60],DFD:[90,60],DFC:[50,80],MI:[10,40],MD:[90,40],MC:[50,60],ENG:[50,33],DLI:[20,10],DLD:[80,10],DCN:[50,8]};
 const ALWAYS=['ENG','DCN'];
+
+/* ---------- los que vienen (cancha) ---------- */
+const VN_KEY=KEY+'-vienen';
+let VN={txt:'',on:false};try{VN=Object.assign(VN,JSON.parse(localStorage.getItem(VN_KEY)||'{}'))}catch(e){}
+const vnNorm=t=>(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9ñ ]/g,' ').replace(/\s+/g,' ').trim();
+function vnParse(){
+  let t=VN.txt||'';const cut=t.search(/lesionad/i);if(cut>=0)t=t.slice(0,cut);
+  const lines=t.split(/\n|,/).map(l=>l.replace(/^\s*(\d+\s*[.)-]?|[-*•·])\s*/,'').replace(/\(.*?\)/g,'')).map(vnNorm)
+    .filter(l=>l&&!/^(voy|vienen|convocatoria|sabado|domingo)\b|\bhs\b|martona united/.test(l));
+  const P=S.players.filter(p=>p.ideal!=='DT');
+  const keys=p=>{const n=vnNorm(p.name).split(' '),k=new Set([vnNorm(p.nick),vnNorm(p.name),n[0],n[n.length-1],n[0]+' '+n[n.length-1]]);k.delete('');return k};
+  const ids=new Set(),miss=[],dup=[];
+  lines.forEach(l=>{
+    let m=P.filter(p=>keys(p).has(l));
+    if(m.length!==1){const m2=P.filter(p=>{const full=vnNorm(p.name+' '+(p.nick||''));return l.length>2&&(full.split(' ').includes(l)||(' '+full+' ').includes(' '+l+' '))});if(m2.length===1||!m.length)m=m2}
+    if(m.length===1)ids.add(m[0].id);else if(m.length>1)dup.push(l);else miss.push(l);
+  });
+  return {ids,miss,dup};
+}
+let VN_IDS=null;
+function vnApply(){
+  const r=vnParse();VN_IDS=VN.on&&r.ids.size?r.ids:null;
+  $('vn-sum').textContent=r.ids.size?`${r.ids.size} cargado${r.ids.size>1?'s':''}${VN.on?' · mostrando solo estos':''}`:'';
+  const names=[...r.ids].map(id=>{const p=S.players.find(x=>x.id===id);return p?(p.nick||p.name):''});
+  $('vn-res').innerHTML=(r.ids.size?`<b>${r.ids.size} reconocidos:</b> ${names.join(', ')}`:'')+
+    (r.miss.length?`<br><b style="color:#ff8a80">No los encuentro:</b> ${r.miss.join(', ')}`:'')+
+    (r.dup.length?`<br><b style="color:#ffb74d">Hay más de uno con ese nombre (poné nombre y apellido):</b> ${r.dup.join(', ')}`:'');
+}
+function vnSave(){try{localStorage.setItem(VN_KEY,JSON.stringify(VN))}catch(e){}vnApply();render()}
+function vnInit(){$('vn-txt').value=VN.txt;$('vn-on').checked=!!VN.on;if(VN.txt)$('vn-box').open=true}
+document.addEventListener('input',e=>{if(e.target.id==='vn-txt'){VN.txt=e.target.value;if(VN.txt.trim()&&!VN.on){VN.on=true;$('vn-on').checked=true}vnSave()}});
+document.addEventListener('change',e=>{if(e.target.id==='vn-on'){VN.on=e.target.checked;vnSave()}});
+document.addEventListener('click',e=>{
+  if(e.target.closest('#vn-clear')){VN={txt:'',on:false};$('vn-txt').value='';$('vn-on').checked=false;vnSave()}
+  if(e.target.closest('#vn-conv')){let c={};try{c=JSON.parse(localStorage.getItem(CV_KEY)||'{}')}catch(_){}
+    const t=c.txt||'';if(!t.trim()){$('vn-res').textContent='Todavía no armaste la convocatoria en General.';return}
+    VN.txt=t;VN.on=true;$('vn-txt').value=t;$('vn-on').checked=true;vnSave()}
+});
 /* ---------- cancha ---------- */
 // arma las caras de un puesto según qué opciones están prendidas
 function zoneFaces(k,ip,ap){
-  const ok=p=>!(SHOW.noinj&&p.inj);
+  const ok=p=>!(SHOW.noinj&&p.inj)&&(!VN_IDS||p.ideal==='DT'||VN_IDS.has(p.id));
   const fi=SHOW.i?ip.filter(ok):[],f2=SHOW.a2?ap.filter(p=>p.alt1===k&&ok(p)):[],f3=SHOW.a3?ap.filter(p=>p.alt2===k&&ok(p)):[];
   const av=a=>a.filter(p=>!p.inj).length;
   const html=fi.map(p=>face(p,'ok')).concat(f2.map(p=>face(p,'alt')),f3.map(p=>face(p,'alt3'))).join('');
@@ -1793,6 +1842,7 @@ function zoneFaces(k,ip,ap){
   return {html,nI,txt,any:fi.length+f2.length+f3.length};
 }
 function renderCancha(C){
+  try{if(!renderCancha._i){vnInit();renderCancha._i=1}vnApply()}catch(e){}
   const pitch=$('pitch');pitch.querySelectorAll('.zone').forEach(n=>n.remove());
   // los defensores centrales se muestran en un solo lugar del mapa
   mergedSlots(C).forEach(({k,x,y,ab:hab,label:hs,ip,ap:apAll,need=1,c})=>{
@@ -2172,7 +2222,7 @@ document.addEventListener('mouseover',e=>{const f=e.target.closest('.face');if(f
 document.addEventListener('focusin',e=>{const f=e.target.closest('.face');if(f)showTip(f);else hideTip()});
 document.addEventListener('scroll',hideTip,true);
 /* ---------- app instalable y versiones ---------- */
-const APP_VERSION='3.13.4';
+const APP_VERSION='3.13.5';
 document.getElementById('verchip').textContent='v'+APP_VERSION;
 (function(){
   const w=document.querySelector('.wrap');const v=document.createElement('p');v.className='appver';v.textContent='Martona United · versión '+APP_VERSION;w.appendChild(v);
