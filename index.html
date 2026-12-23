@@ -260,7 +260,8 @@ body:not(.adm) .cf-f[data-cfv]{cursor:default}
 .mc-st{display:flex;align-items:center;gap:12px;margin-top:6px}.mc-st b{font-size:1.15rem}
 .mc-ic{flex:none;width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:1.2rem;color:#0c2618}
 .mc-al{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px;padding:10px 12px;border-radius:12px;background:var(--surface2);border:1px solid var(--line)}
-.fifa-w{display:flex;flex-direction:column;align-items:center;gap:10px}.fifa-w img{width:min(240px,70vw);height:auto;border-radius:16px;filter:drop-shadow(0 10px 20px rgba(0,0,0,.35))}
+.fifa-w{display:flex;align-items:flex-end;justify-content:center;gap:10px;position:relative}.fifa-w img{width:min(170px,48vw);height:auto;border-radius:12px;filter:drop-shadow(0 8px 16px rgba(0,0,0,.35))}
+.fifa-sh{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--accent);color:var(--accent-ink);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;flex:none}
 .en-cat{background:var(--surface2);border:1px solid var(--line);border-radius:14px;padding:10px;margin-top:10px}
 .en-ct{font-weight:700;margin:0 0 8px}
 .en-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(58px,1fr));gap:8px 4px}
@@ -2162,7 +2163,7 @@ async function cartaShare(p){const url=await cartaImg(p);const blob=await (await
   try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'Mi carta · Martona United'});return}}catch(e){if(e&&e.name==='AbortError')return}
   const a=document.createElement('a');a.href=url;a.download=f.name;document.body.appendChild(a);a.click();a.remove()}
 async function renderCarta(box,p,mine){if(!box)return;if(!p||p.ideal==='DT'){box.hidden=true;return}
-  box.hidden=false;const url=await cartaImg(p);box.innerHTML=`<img src="${url}" alt="Carta de ${esc(p.nick||p.name)}"><button type="button" class="btn primary" data-carta="${p.id}">${mine?'Compartir mi carta':'Compartir carta'}</button>`}
+  box.hidden=false;const url=await cartaImg(p);box.innerHTML=`<img src="${url}" alt="Carta de ${esc(p.nick||p.name)}"><button type="button" class="fifa-sh" data-carta="${p.id}" aria-label="${mine?'Compartir mi carta':'Compartir carta'}" title="Compartir"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7"/><path d="M16 6l-4-4-4 4"/><path d="M12 2v13"/></svg></button>`}
 function renderMiCarta(){try{const p=myId&&byId(myId),box=$('micarta');if(!box)return;if(!p||p.ideal==='DT'){box.hidden=true;return}
   if(!asLoaded&&sb){loadAsis().then(()=>renderCarta($('mca-body'),p,true))}renderCarta($('mca-body'),p,true).catch(()=>{});box.hidden=false}catch(_){}}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-carta]');if(b){const p=byId(b.dataset.carta);if(p)cartaShare(p)}});
@@ -2640,7 +2641,7 @@ document.addEventListener('mouseover',e=>{const f=e.target.closest('.face');if(f
 document.addEventListener('focusin',e=>{const f=e.target.closest('.face');if(f)showTip(f);else hideTip()});
 document.addEventListener('scroll',hideTip,true);
 /* ---------- app instalable y versiones ---------- */
-const APP_VERSION='3.23.4';
+const APP_VERSION='3.23.5';
 document.getElementById('verchip').textContent='v'+APP_VERSION;
 (function(){
   const w=document.querySelector('.wrap');const v=document.createElement('p');v.className='appver';v.textContent='Martona United · versión '+APP_VERSION;w.appendChild(v);
