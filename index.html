@@ -1651,6 +1651,7 @@ document.addEventListener('click',async e=>{
   if(e.target.closest('#cv-copy')){const t=$('cv-txt').value;try{await navigator.clipboard.writeText(t)}catch(_){$('cv-txt').select();document.execCommand('copy')}$('cv-ok').hidden=false;setTimeout(()=>$('cv-ok').hidden=true,2500)}});
 function showTab(t){
   if(t==='cancha'&&typeof canCancha==='function'&&!canCancha())t='partidos';
+  if(t==='tesoreria'&&typeof esDTsolo==='function'&&esDTsolo())t='partidos';
   if(t==='general')setTimeout(()=>{renderConv(false);renderCF();renderML()},0);
   if(t==='cancha')setTimeout(vnDefault,0);
   document.querySelectorAll('.tabs button[data-tab]').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===t));
@@ -1762,7 +1763,9 @@ let myId='';try{myId=localStorage.getItem(KEY+'-me')||''}catch(e){}
 function renderMe(){const p=myId&&byId(myId);$('meAv').innerHTML=p?avatar(p,''):'';$('meBtn').classList.toggle('has',!!p);updNav()}
 // la Cancha la ven solo los admin y el DT (el que eligió el perfil de DT)
 const canCancha=()=>{try{if(isAdmin())return true;const p=myId&&byId(myId);return !!(p&&p.ideal==='DT')}catch(_){return false}};
-function updNav(){const ok=canCancha();$('tab-cancha').hidden=!ok;
+const esDTsolo=()=>{try{if(isAdmin())return false;const p=myId&&byId(myId);return !!(p&&p.ideal==='DT')}catch(_){return false}};
+function updNav(){const ok=canCancha(),dt=esDTsolo();$('tab-cancha').hidden=!ok;$('tab-tesoreria').hidden=dt;
+  $('bn-more').style.gridTemplateColumns=`repeat(${dt?4:5},1fr)`;if(dt&&!$('v-tesoreria').hidden)showTab('partidos');
   document.querySelector('.tabs.bnav').style.gridTemplateColumns=`repeat(${ok?5:4},1fr)`;
   const cc=$('cf-cancha');if(cc)cc.hidden=!ok;
   if(!ok&&!$('v-cancha').hidden)showTab('partidos')}
@@ -2423,7 +2426,7 @@ document.addEventListener('mouseover',e=>{const f=e.target.closest('.face');if(f
 document.addEventListener('focusin',e=>{const f=e.target.closest('.face');if(f)showTip(f);else hideTip()});
 document.addEventListener('scroll',hideTip,true);
 /* ---------- app instalable y versiones ---------- */
-const APP_VERSION='3.19.0';
+const APP_VERSION='3.19.1';
 document.getElementById('verchip').textContent='v'+APP_VERSION;
 (function(){
   const w=document.querySelector('.wrap');const v=document.createElement('p');v.className='appver';v.textContent='Martona United · versión '+APP_VERSION;w.appendChild(v);
