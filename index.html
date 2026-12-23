@@ -1372,6 +1372,7 @@ if(document.readyState==='complete')done();else addEventListener('load',done);se
       <div class="panel" id="ml-panel">
         <div class="toolbar"><h2>Mandar la app</h2><span class="sub2" id="ml-sum"></span></div>
         <p class="sub2" style="margin:6px 0 8px">Cada jugador tiene su link: al abrirlo la app ya sabe quién es y le muestra cómo instalarla en su teléfono, paso a paso. El botón abre WhatsApp con el mensaje listo (directo a su chat si tiene el teléfono cargado).</p>
+        <div id="ml-dt" class="sub2" style="margin:0 0 8px"></div>
         <div id="ml-list"></div>
         <details style="margin-top:8px"><summary class="sub2" style="cursor:pointer">Ver el mensaje que se manda</summary><p class="sub2" id="ml-prev" style="white-space:pre-wrap;margin:6px 0 0"></p></details>
       </div>
@@ -1557,7 +1558,7 @@ if(document.readyState==='complete')done();else addEventListener('load',done);se
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="hl-t">
     <button type="button" class="sh-x" id="hl-x" aria-label="Cerrar">✕</button>
     <div style="text-align:center"><span id="hl-av"></span><h2 id="hl-t" style="margin:6px 0 0">¡Hola!</h2><div class="sh-sub" id="hl-sub">Esta es la app del Martona United</div></div>
-    <div id="hl-pick" hidden><p class="sub2" style="margin:0 0 8px;text-align:center">¿Quién sos? Tocá tu cara (es una sola vez y no se puede cambiar)</p><div class="cf-g" id="hl-g"></div><p class="sub2" id="hl-dtnote" style="margin:10px 0 0;text-align:center">¿Sos el DT? Pedile tu link a los admin.</p></div>
+    <div id="hl-pick" hidden><p class="sub2" style="margin:0 0 8px;text-align:center">¿Quién sos? Tocá tu cara (es una sola vez y no se puede cambiar)</p><div class="cf-g" id="hl-g"></div><p class="sub2" id="hl-dtnote" style="margin:10px 0 0;text-align:center">¿Sos el DT? Elegite desde la app instalada.</p></div>
     <div id="hl-and" hidden>
       <button type="button" class="hl-big" id="hl-inst" hidden>Instalar Martona United</button>
       <ol class="hl-st" id="hl-and-st"><li><span>Tocá los <b>tres puntitos ⋮</b> arriba a la derecha</span></li><li><span>Elegí <b>Instalar app</b> o <b>Agregar a pantalla principal</b></span></li><li><span>Tocá <b>Instalar</b>. Listo: el escudo queda en tu pantalla</span></li></ol>
@@ -1657,7 +1658,9 @@ const toRow=p=>({id:p.id,name:p.name,nick:p.nick||null,foot:p.foot||null,cumple:
   inj:!!p.inj,inj_weeks:p.injWeeks||null,inj_since:p.injSince?new Date(p.injSince).toISOString():null});
 const fromRow=r=>({id:r.id,name:r.name,nick:r.nick||'',foot:r.foot||'',bday:r.cumple||'',byear:r.anio_nac||'',talle:OLD_TALLE[r.talle]||r.talle||'',dorso:r.dorso||'',uf:r.uf||'',guest:!!r.invitado,hijo:!!r.hijo,hijoTalle:r.hijo_talle||'',hijoTipo:r.hijo_tipo||'',hijoModelo:r.hijo_modelo||'',hijoNum:r.hijo_num??'',hijoDorso:r.hijo_dorso||'',...(Array.isArray(r.hijos)?{hijos:r.hijos}:{}),num:r.num||'',ideal:r.ideal||'',alt1:r.alt1||'',alt2:r.alt2||'',photo:r.photo||'',
   inj:!!r.inj,injWeeks:r.inj_weeks||0,injSince:r.inj_since?Date.parse(r.inj_since):0});
-async function pull(){
+let pullOk;const PULLED=new Promise(r=>pullOk=r);
+async function pull(){try{await pull0()}finally{pullOk()}}
+async function pull0(){
   if(!sb){setSync('off','Guardado solo en este dispositivo');return}
   const {data,error}=await sb.from('jugadores').select('*').order('name');
   if(error){setSync('off','Sin conexión · mostrando lo último guardado');return}
@@ -1861,9 +1864,19 @@ function openSheet(id){
 }
 // "Mi perfil": cada uno marca cuál es su ficha (queda guardado en su celular)
 let myId='';try{myId=localStorage.getItem(KEY+'-me')||''}catch(e){}
-// el perfil queda fijo una vez elegido (solo los admin lo pueden cambiar); el perfil de DT no se elige de la lista, solo con su link personal
+// el perfil queda fijo una vez elegido (solo los admin lo pueden cambiar); el perfil de DT se elige una sola vez, desde la app instalada (ver dtTomar), o con su link personal
 const meLocked=()=>{try{return !isAdmin()&&!!(myId&&byId(myId))}catch(_){return false}};
 const canPickDT=()=>{try{return isAdmin()}catch(_){return false}};
+// el DT se elige en un solo celular: queda anotado en teso_config, fila 'perfil-dt:<jugador>' data {dev,t}.
+// Solo cuenta la app instalada: en iPhone el navegador y la app no comparten lo guardado, así que abrir el link no ocupa el perfil.
+const DT_PRE='perfil-dt:';let DTC=null; // null = todavía no se pudo consultar
+async function dtCargar(){if(!sb)return false;try{const {data,error}=await sb.from('teso_config').select('id,data').like('id',DT_PRE+'%');if(error)return false;
+  DTC={};(data||[]).forEach(x=>DTC[x.id.slice(DT_PRE.length)]=x.data||{});return true}catch(_){return false}}
+const dtOtro=id=>!!(DTC&&DTC[id]&&DTC[id].dev!==devId());
+// el insert falla si la fila ya existe, así que si dos lo tocan a la vez gana uno solo
+async function dtTomar(id){if(!sb||!devId())return 'error';try{const {error}=await sb.from('teso_config').insert({id:DT_PRE+id,data:{dev:devId(),t:Date.now()}});
+  const ok=await dtCargar();if(!error)return 'ok';return ok&&DTC[id]?(dtOtro(id)?'tomado':'ok'):'error'}catch(_){return 'error'}}
+async function dtLiberar(id){const {error}=await sb.from('teso_config').delete().eq('id',DT_PRE+id);await dtCargar();return !error}
 function renderMe(){const p=myId&&byId(myId);$('meAv').innerHTML=p?avatar(p,''):'';$('meBtn').classList.toggle('has',!!p);updNav()}
 // la Cancha la ven solo Garo y el DT (el que eligió el perfil de DT)
 // Garo (admin con su perfil) y el DT; el resto de los admin no
@@ -2085,8 +2098,14 @@ function waNum(t){let d=String(t||'').replace(/\D/g,'');if(!d)return '';
   if(d.startsWith('549')&&d.length===13)return d;if(d.startsWith('54'))d=d.slice(2);if(d.startsWith('9')&&d.length===11)d=d.slice(1);if(d.startsWith('0'))d=d.slice(1);
   if(d.length===12){for(const n of [2,3,4])if(d.slice(n,n+2)==='15'){d=d.slice(0,n)+d.slice(n+2);break}}
   return d.length===10?'549'+d:''}
+function renderMLdt(){const L=DTC?S.players.filter(p=>p.ideal==='DT'):[];
+  $('ml-dt').innerHTML=L.map(p=>DTC[p.id]?`<b>${esc(cfShort(p))} (DT)</b>: perfil elegido en un celular. <button type="button" class="btn small" data-dtlib="${p.id}">Liberar</button>`:`<b>${esc(cfShort(p))} (DT)</b>: todavía no eligió su perfil en la app.`).join('<br>')}
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-dtlib]');if(!b||!isAdmin())return;
+  if(!confirm('¿Liberar el perfil del DT? Va a poder elegirse de nuevo en otro celular.'))return;b.disabled=true;let ok=false;try{ok=await dtLiberar(b.dataset.dtlib)}catch(_){}
+  renderMLdt();if(!ok)$('ml-dt').insertAdjacentHTML('beforeend',' No se pudo liberar, probá de nuevo.')});
 function renderML(){
   if(!$('ml-panel')||!isAdmin())return;
+  renderMLdt();dtCargar().then(renderMLdt)
   if(USO===null&&sb){loadUso().then(renderML);USO=undefined}
   const tiene=p=>Array.isArray(USO)&&USO.some(v=>v.jugador_id===p.id&&v.modo==='app');
   const L=S.players.slice().sort((a,b)=>tiene(a)-tiene(b)||(a.nick||a.name).localeCompare(b.nick||b.name,'es'));
@@ -2102,9 +2121,11 @@ function hlFor(){const p=myId&&byId(myId);
   const ios=PLAT()==='iPhone',and=/android/i.test(navigator.userAgent);
   $('hl-x').hidden=!!(HL_FORCE&&!p);
   if(!p){$('hl-sub').textContent=HL_FORCE?'Antes de entrar, decinos quién sos':'Esta es la app del Martona United';
-    const L=(canPickDT()?S.players.slice():S.players.filter(x=>x.ideal!=='DT')).sort((a,b)=>(a.ideal==='DT')-(b.ideal==='DT')||(a.nick||a.name).localeCompare(b.nick||b.name,'es'));
-    $('hl-dtnote').hidden=canPickDT();
-    $('hl-g').innerHTML=L.map(x=>cfFace(x,'','data-hlme')).join('');hlShow('hl-pick');return}
+    const app=MODO()==='app',dts=S.players.filter(x=>x.ideal==='DT'),verDT=x=>canPickDT()||(app&&DTC&&!dtOtro(x.id));
+    const L=S.players.filter(x=>x.ideal!=='DT'||verDT(x)).sort((a,b)=>(a.ideal==='DT')-(b.ideal==='DT')||(a.nick||a.name).localeCompare(b.nick||b.name,'es'));
+    $('hl-dtnote').hidden=!dts.length||dts.every(verDT);
+    $('hl-dtnote').textContent=!app?'¿Sos el DT? Elegite desde la app instalada.':DTC?'El perfil del DT ya está elegido en otro celular. Si sos el DT, pediles a los admin que lo liberen.':'¿Sos el DT? Necesitás conexión para elegirte: cerrá la app y volvé a abrirla.';
+    $('hl-g').innerHTML=L.map(x=>cfFace(x.ideal==='DT'?{...x,nick:'DT '+cfShort(x)}:x,'','data-hlme')).join('');hlShow('hl-pick');return}
   if(MODO()==='app'||(!ios&&!and)){$('hl-sub').textContent='';hlShow('hl-done');return}
   $('hl-sub').textContent='Instalá la app en tu teléfono en 3 pasos';
   if(and){hlShow('hl-and');$('hl-inst').hidden=!hlDef;$('hl-and-st').hidden=!!hlDef}
@@ -2117,17 +2138,23 @@ function hlFor(){const p=myId&&byId(myId);
 let hlDef=null,HL_FORCE=false;addEventListener('beforeinstallprompt',e=>{hlDef=e;if(!$('hola').hidden&&!$('hl-and').hidden){$('hl-inst').hidden=false;$('hl-and-st').hidden=true}});
 addEventListener('appinstalled',()=>{if(!$('hola').hidden)hlShow('hl-done')});
 document.addEventListener('click',async e=>{
-  const m=e.target.closest('[data-hlme]');if(m&&!meLocked()){myId=m.dataset.hlme;try{localStorage.setItem(KEY+'-me',myId)}catch(_){};if(typeof renderMe==='function')renderMe();regVisita();hlFor();return}
+  const m=e.target.closest('[data-hlme]');if(m&&!meLocked()){
+    const q=byId(m.dataset.hlme);if(q&&q.ideal==='DT'&&!canPickDT()){if(m.disabled||!confirm('¿Sos el DT? El perfil queda fijo en este celular y nadie más lo va a poder elegir.'))return;
+      m.disabled=true;const r=await dtTomar(q.id);if(r!=='ok'){hlFor();$('hl-dtnote').hidden=false;if(r==='error')$('hl-dtnote').textContent='No se pudo guardar. Revisá la conexión y probá de nuevo.';return}}
+    myId=m.dataset.hlme;try{localStorage.setItem(KEY+'-me',myId)}catch(_){};if(typeof renderMe==='function')renderMe();regVisita();hlFor();return}
   if(e.target.closest('#hl-inst')&&hlDef){hlDef.prompt();const r=await hlDef.userChoice.catch(()=>({}));hlDef=null;if(r&&r.outcome==='accepted')hlShow('hl-done');else{$('hl-inst').hidden=true;$('hl-and-st').hidden=false}return}
   if(e.target.closest('#hl-copy,#hl-copy2')){try{await navigator.clipboard.writeText(location.origin+location.pathname+(myId?'?hola='+myId:''));e.target.textContent='copiado ✓ · pegalo en Safari'}catch(_){}return}
   if(e.target.closest('#hl-x')||e.target.closest('#hl-ok')||(e.target.id==='hola'&&!(HL_FORCE&&!myId))){$('hola').hidden=true}
 });
 setTimeout(function(){try{const q=new URLSearchParams(location.search),id=q.get('hola');if(q.has('prueba-encuesta')){q.delete('prueba-encuesta');history.replaceState(null,'',location.pathname+(q.toString()?'?'+q:'')+location.hash)}
-  const go=f=>{const t=()=>S.players.length?f():setTimeout(t,300);setTimeout(t,300)};
+  // espera la lista real del plantel (la primera vez el celular solo tiene la de arranque, sin apodos ni jugadores nuevos)
+  const go=f=>Promise.race([Promise.all([PULLED,dtCargar()]),new Promise(r=>setTimeout(r,6000))]).then(()=>{const t=()=>S.players.length?f():setTimeout(t,300);t()});
   if(q.has('hola')){q.delete('hola');history.replaceState(null,'',location.pathname+(q.toString()?'?'+q:'')+location.hash);
     go(()=>{if(id&&byId(id)&&(!meLocked()||myId===id)){myId=id;try{localStorage.setItem(KEY+'-me',myId)}catch(_){};if(typeof renderMe==='function')renderMe()}hlFor()});}
   // app recién instalada y todavía no sabe quién es: se lo pregunta una vez
   else if(MODO()==='app'&&!myId&&!q.has('venis'))go(()=>{if(!myId&&!byId(myId)){HL_FORCE=true;hlFor()}});
+  // si el perfil de DT quedó tomado en otro celular, este lo pierde y vuelve a preguntar
+  else if(MODO()==='app'&&!isAdmin())go(()=>{const p=byId(myId);if(p&&p.ideal==='DT'&&dtOtro(p.id)){myId='';try{localStorage.setItem(KEY+'-me','')}catch(_){};renderMe();HL_FORCE=true;hlFor()}});
 }catch(e){console.warn(e)}},0);
 
 /* ---------- Mi cuota (Inicio): cada jugador ve solo la suya ---------- */
@@ -2746,7 +2773,7 @@ document.addEventListener('mouseover',e=>{const f=e.target.closest('.face');if(f
 document.addEventListener('focusin',e=>{const f=e.target.closest('.face');if(f)showTip(f);else hideTip()});
 document.addEventListener('scroll',hideTip,true);
 /* ---------- app instalable y versiones ---------- */
-const APP_VERSION='3.28.1';
+const APP_VERSION='3.28.2';
 document.getElementById('verchip').textContent='v'+APP_VERSION;
 (function(){
   const w=document.querySelector('.wrap');const v=document.createElement('p');v.className='appver';v.textContent='Martona United · versión '+APP_VERSION;w.appendChild(v);
@@ -3651,7 +3678,7 @@ $('nodni-list').addEventListener('click',e=>{const b=e.target.closest('.ndrow');
 $('nodni-copy').onclick=async()=>{const L=incompletos();
   const t=`Martona United · perfiles incompletos (${L.length}). Necesitamos nombre y apellido, DNI, teléfono, mail y fecha de nacimiento (para autorizarnos en los clubes):\n${L.map(({p,f})=>'• '+p.name+' — falta: '+f.join(', ')).join('\n')}\n\nSe carga en la app: Plantel → tocá tu nombre → Editar ficha.`;
   try{await navigator.clipboard.writeText(t);$('nodni-msg').textContent='Copiado ✓'}catch(_){$('nodni-msg').textContent='No se pudo copiar'}setTimeout(()=>$('nodni-msg').textContent='',2500)};
-function render(){hideTip();renderMe();if(typeof renderEncuesta==='function'){renderEncuesta();renderVitrina()}if(typeof renderMiCarta==='function')renderMiCarta();renderNoDni();if(typeof renderDniBox==='function')renderDniBox();renderPartidos();renderQ();renderCamisetas();renderTally();renderTemas();if(typeof renderTeso==='function')renderTeso();if(!$('v-general').hidden&&typeof renderGeneral==='function')renderGeneral();if(typeof renderTorneo==='function'&&!$('v-torneo').hidden&&!(document.activeElement&&document.activeElement.closest&&document.activeElement.closest('#v-torneo')))renderTorneo();const C=counts();renderCancha(C);renderTabla(C);renderPlantel()}
+function render(){hideTip();renderMe();if(!myId&&!$('hola').hidden&&!$('hl-pick').hidden)hlFor();if(typeof renderEncuesta==='function'){renderEncuesta();renderVitrina()}if(typeof renderMiCarta==='function')renderMiCarta();renderNoDni();if(typeof renderDniBox==='function')renderDniBox();renderPartidos();renderQ();renderCamisetas();renderTally();renderTemas();if(typeof renderTeso==='function')renderTeso();if(!$('v-general').hidden&&typeof renderGeneral==='function')renderGeneral();if(typeof renderTorneo==='function'&&!$('v-torneo').hidden&&!(document.activeElement&&document.activeElement.closest&&document.activeElement.closest('#v-torneo')))renderTorneo();const C=counts();renderCancha(C);renderTabla(C);renderPlantel()}
 let t0='partidos';try{t0=sessionStorage.getItem(KEY+'-tab')||'partidos'}catch(e){}
 prev();tReset();mReset();loadContacts();if(!['cancha','partidos','plantel','temas','camisetas','tesoreria','torneo','general','instalar'].includes(t0))t0='partidos';showTab(t0);pull();pullT2();pullM();pullTS();pullTN();loadCEst();loadAvisos();listen();setTimeout(regVisita,1500);setTimeout(async()=>{try{await loadAsis()}catch(_){}loadVot()},1800);document.addEventListener('visibilitychange',()=>{if(!document.hidden)loadAvisos()});
 </script>
