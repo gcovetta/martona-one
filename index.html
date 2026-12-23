@@ -258,6 +258,7 @@ body:not(.adm) .cf-f[data-cfv]{cursor:default}
 .mc-st{display:flex;align-items:center;gap:12px;margin-top:6px}.mc-st b{font-size:1.15rem}
 .mc-ic{flex:none;width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:1.2rem;color:#0c2618}
 .mc-al{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px;padding:10px 12px;border-radius:12px;background:var(--surface2);border:1px solid var(--line)}
+.fifa-w{display:flex;flex-direction:column;align-items:center;gap:10px}.fifa-w img{width:min(240px,70vw);height:auto;border-radius:16px;filter:drop-shadow(0 10px 20px rgba(0,0,0,.35))}
 .cf-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(66px,1fr));gap:12px 8px}
 .cf-f{background:none;border:0;color:var(--ink);display:flex;flex-direction:column;align-items:center;gap:4px;font:inherit;cursor:pointer;padding:0;min-width:0}
 .cf-f .av{width:48px;height:48px;position:relative}
@@ -839,6 +840,10 @@ if(document.readyState==='complete')done();else addEventListener('load',done);se
         <div class="toolbar"><h2>Mi cuota</h2><span class="sub2" id="mc-mes"></span></div>
         <div id="mc-body"></div>
         <input type="file" id="mc-file" accept="image/*,application/pdf" hidden>
+      </div>
+      <div class="panel" id="micarta" hidden>
+        <div class="toolbar"><h2>Tu carta</h2><span class="sub2">se actualiza con cada partido</span></div>
+        <div id="mca-body" class="fifa-w"></div>
       </div>
       <div class="panel bdnews" id="bdnews">
         <div class="toolbar"><h2>Cumpleaños</h2><span class="sub2" id="bdnews-m"></span></div>
@@ -1507,6 +1512,7 @@ if(document.readyState==='complete')done();else addEventListener('load',done);se
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sh-name">
     <button type="button" class="sh-x" id="sh-x" aria-label="Cerrar">✕</button>
     <div id="sh-card"></div>
+    <div id="sh-fifa" class="fifa-w" hidden></div>
     <div class="sh-head" id="sh-head"><span id="sh-av"></span><div style="min-width:0"><h2 id="sh-name"></h2><div id="sh-sub" class="sh-sub"></div></div></div>
     <div class="sh-chips" id="sh-chips"></div>
     <div id="sh-shirt"></div>
@@ -1731,6 +1737,7 @@ function openSheet(id){
   $('sh-av').innerHTML=avatar(p,p.ideal?'ok':'');
   $('sh-name').textContent=p.name;
   $('sh-sub').textContent=[p.nick?`“${p.nick}”`:'',p.num?`N° ${p.num}`:''].filter(Boolean).join(' · ')||'Sin apodo ni número';
+  if(typeof renderCarta==='function'){if(!asLoaded&&sb)loadAsis().then(()=>{if(sheetId===id)renderCarta($('sh-fifa'),p,id===myId)});renderCarta($('sh-fifa'),p,id===myId)}
   const row=(k,v)=>`<dt>${k}</dt><dd>${v}</dd>`;
   $('sh-list').innerHTML=(p.ideal==='DT'?row('Rol','DT (director técnico)'):row('Ideal',p.ideal?POS[p.ideal].n:'Sin definir')+row('2ª opción',p.alt1?POS[p.alt1].n:'—')+row('3ª opción',p.alt2?POS[p.alt2].n:'—'))
     +row('Pierna',p.foot&&FOOT[p.foot]?`<span class="footv">${feet(p.foot,22)}</span>`:'Sin definir')+row('UF',p.guest?'Invitado':p.uf?esc(p.uf):'Sin cargar')+contactRows(p.id,row)+row('Cumpleaños',p.bday?bdayTxt(p.bday)+(p.byear?` de ${p.byear} · ${ageOf(p)} años`:''):(p.byear?`Año ${p.byear} · ${ageOf(p)} años`:'Sin cargar'))+row('Estado',p.inj?`<b style="color:#ff8a80">${injTxt(p)}</b>`:'Disponible')+(p.ideal!=='DT'?row('Goles',golesDe(p.id)?`⚽ ${golesDe(p.id)} en amistosos`:'0'):'');
@@ -2079,6 +2086,61 @@ document.addEventListener('change',e=>{if(e.target.id!=='mc-file')return;const f
     const {error}=await sb.from('teso_pagos').insert(pTo(x));
     if(error){$('mc-msg').textContent='No se pudo subir, probá de nuevo';return}
     TS.pagos.push({...x,foto:''});renderMiCuota()})});
+
+/* ---------- carta de jugador (estilo FIFA): se dibuja en un canvas para poder compartirla como imagen ---------- */
+const FIFA_POS={ARQ:'ARQ',DFI:'LI',DFC:'DFC',DFD:'LD',MI:'MI',MC:'MC',MD:'MD',ENG:'EN',DLI:'EI',DCN:'DC',DLD:'ED'};
+const BOOT_UP='M2.2 14.6c-.4-2.6.6-4.6 2.6-5.8l6.6-4.3c1.4-.9 3-.6 3.7.8l1.2 2.4c.6 1.1 1.7 1.8 3 2l6.4 1c2.4.4 3.9 1.9 3.9 3.8v.9H2.9c-.4 0-.7-.4-.7-.8z';
+function cartaStats(p){
+  const MS=M.filter(played);let pj=0,no=0,g=0,e=0,d=0;
+  MS.forEach(m=>{const v=(AS[m.id]||{})[p.id];if(v==='si'){pj++;const a=+m.gf,b=+m.gc;if(a>b)g++;else if(a===b)e++;else d++}else if(v==='no')no++});
+  return {pj,goles:golesDe(p.id),pres:pj+no?Math.round(pj/(pj+no)*100)+'%':'—',gep:`${g}-${e}-${d}`};
+}
+const cartaCache={};
+async function cartaImg(p){
+  const st=cartaStats(p),key=JSON.stringify([p.id,p.num,p.nick,p.name,p.ideal,p.foot,(p.photo||'').length,st]);
+  if(cartaCache[p.id]&&cartaCache[p.id].key===key)return cartaCache[p.id].url;
+  try{await Promise.all(['800 128px "Barlow Condensed"','700 40px "Barlow Condensed"','600 28px "Barlow Condensed"','italic 800 72px "Barlow Condensed"'].map(f=>document.fonts.load(f)))}catch(_){}
+  const W=600,H=900,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
+  const load=src=>new Promise(r=>{if(!src)return r(null);const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=src});
+  const [ph,cr]=await Promise.all([load(p.photo),load(document.querySelector('img.crest')?.src)]);
+  const rr=(X,Y,w,h,r)=>{x.beginPath();x.roundRect(X,Y,w,h,r)};
+  // fondo dorado
+  const gr=x.createLinearGradient(0,0,W,H);gr.addColorStop(0,'#f6dc6a');gr.addColorStop(.45,'#e9b949');gr.addColorStop(1,'#c9952a');
+  rr(4,4,W-8,H-8,[44,44,120,120]);x.fillStyle=gr;x.fill();x.lineWidth=8;x.strokeStyle='#fff3c4';x.stroke();
+  rr(22,22,W-44,H-44,[32,32,100,100]);x.lineWidth=4;x.strokeStyle='rgba(29,21,3,.35)';x.stroke();
+  // foto
+  if(ph){x.save();rr(212,44,360,400,[180,180,24,24]);x.clip();const k=Math.max(360/ph.width,400/ph.height),w=ph.width*k,h=ph.height*k;x.drawImage(ph,212+(360-w)/2,44+(400-h)/3,w,h);
+    const f=x.createLinearGradient(0,330,0,444);f.addColorStop(0,'rgba(226,177,70,0)');f.addColorStop(1,'rgba(224,175,68,1)');x.fillStyle=f;x.fillRect(212,330,360,120);x.restore()}
+  const ink='#1d1503';x.fillStyle=ink;x.textAlign='center';x.textBaseline='alphabetic';
+  x.font='800 128px "Barlow Condensed",sans-serif';x.fillText(p.num!=null&&p.num!==''?String(p.num):'',108,172);
+  x.font='700 44px "Barlow Condensed",sans-serif';x.fillText(FIFA_POS[p.ideal]||'',108,224);
+  if(cr)x.drawImage(cr,66,244,84,84);
+  // botines: el hábil en verde y relleno, el otro solo el contorno (izquierdo mirando a la izquierda)
+  const boot=(cx,flip,on)=>{x.save();x.translate(cx,346);x.scale(flip?-2.1:2.1,2.1);x.translate(-16,0);const b=new Path2D(BOOT_UP),col=on?'#13502b':ink;
+    x.lineJoin='round';x.lineCap='round';if(on){x.fillStyle=col;x.fill(b)}x.strokeStyle=col;x.lineWidth=1.2;x.stroke(b);
+    x.beginPath();x.moveTo(3,16.4);x.lineTo(29.6,16.4);x.lineWidth=1.4;x.stroke();x.fillStyle=col;[4.5,9,19.5,25].forEach(sx=>{x.beginPath();x.roundRect(sx,17,2.2,2,.6);x.fill()});
+    x.strokeStyle=on?'#f6dc6a':col;x.lineWidth=.9;[[9.6,6.4,11.2,8.6],[11.6,5.2,13.2,7.4],[13.4,4.6,14.8,6.8]].forEach(([a,b2,c2,d2])=>{x.beginPath();x.moveTo(a,b2);x.lineTo(c2,d2);x.stroke()});x.restore()};
+  if(p.foot){boot(72,true,p.foot==='I'||p.foot==='A');boot(144,false,p.foot==='D'||p.foot==='A')}
+  // nombre
+  x.font='italic 800 72px "Barlow Condensed",sans-serif';x.fillText((p.nick||p.name.split(' ')[0]).toUpperCase(),W/2,524,520);
+  x.globalAlpha=.8;x.font='600 28px "Barlow Condensed",sans-serif';x.fillText((p.name+' · Martona United').toUpperCase(),W/2,562,520);x.globalAlpha=1;
+  x.fillStyle='rgba(29,21,3,.35)';x.fillRect(68,586,W-136,4);x.fillStyle=ink;
+  // números
+  // cada dato en su mitad de la carta, achicado si no entra
+  const stat=(X,Y,v,l)=>{x.textAlign='left';let k=1;const fit=()=>{x.font=`800 ${50*k}px "Barlow Condensed",sans-serif`;const a=x.measureText(v).width;x.font=`700 ${34*k}px "Barlow Condensed",sans-serif`;return a+x.measureText(' '+l).width};
+    while(fit()>215&&k>.6)k-=.05;x.font=`800 ${50*k}px "Barlow Condensed",sans-serif`;x.fillText(v,X,Y);const w=x.measureText(v).width;x.font=`700 ${34*k}px "Barlow Condensed",sans-serif`;x.fillText(' '+l,X+w,Y)};
+  stat(72,668,String(st.pj),'PJ');stat(318,668,String(st.goles),'GOLES');stat(72,746,st.pres,'PRES');stat(318,746,st.gep,'G-E-P');
+  x.textAlign='center';x.globalAlpha=.75;x.font='700 24px "Barlow Condensed",sans-serif';x.fillText('MÁS 40 · SENIOR B · ADUES',W/2,822);x.globalAlpha=1;
+  const url=c.toDataURL('image/png');cartaCache[p.id]={key,url};return url;
+}
+async function cartaShare(p){const url=await cartaImg(p);const blob=await (await fetch(url)).blob(),f=new File([blob],`carta-${(p.nick||p.name).replace(/\s+/g,'-').toLowerCase()}.png`,{type:'image/png'});
+  try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'Mi carta · Martona United'});return}}catch(e){if(e&&e.name==='AbortError')return}
+  const a=document.createElement('a');a.href=url;a.download=f.name;document.body.appendChild(a);a.click();a.remove()}
+async function renderCarta(box,p,mine){if(!box)return;if(!p||p.ideal==='DT'){box.hidden=true;return}
+  box.hidden=false;const url=await cartaImg(p);box.innerHTML=`<img src="${url}" alt="Carta de ${esc(p.nick||p.name)}"><button type="button" class="btn primary" data-carta="${p.id}">${mine?'Compartir mi carta':'Compartir carta'}</button>`}
+function renderMiCarta(){try{const p=myId&&byId(myId),box=$('micarta');if(!box)return;if(!p||p.ideal==='DT'){box.hidden=true;return}
+  if(!asLoaded&&sb){loadAsis().then(()=>renderCarta($('mca-body'),p,true))}renderCarta($('mca-body'),p,true).catch(()=>{});box.hidden=false}catch(_){}}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-carta]');if(b){const p=byId(b.dataset.carta);if(p)cartaShare(p)}});
 /* ---------- los que vienen (cancha) ---------- */
 const VN_KEY=KEY+'-vienen';
 // "Ver en cancha" desde ¿Quién viene?: guarda los ids confirmados y la cancha muestra solo a esos
@@ -2483,7 +2545,7 @@ document.addEventListener('mouseover',e=>{const f=e.target.closest('.face');if(f
 document.addEventListener('focusin',e=>{const f=e.target.closest('.face');if(f)showTip(f);else hideTip()});
 document.addEventListener('scroll',hideTip,true);
 /* ---------- app instalable y versiones ---------- */
-const APP_VERSION='3.21.1';
+const APP_VERSION='3.22.0';
 document.getElementById('verchip').textContent='v'+APP_VERSION;
 (function(){
   const w=document.querySelector('.wrap');const v=document.createElement('p');v.className='appver';v.textContent='Martona United · versión '+APP_VERSION;w.appendChild(v);
@@ -3388,7 +3450,7 @@ $('nodni-list').addEventListener('click',e=>{const b=e.target.closest('.ndrow');
 $('nodni-copy').onclick=async()=>{const L=incompletos();
   const t=`Martona United · perfiles incompletos (${L.length}). Necesitamos nombre y apellido, DNI, teléfono, mail y fecha de nacimiento (para autorizarnos en los clubes):\n${L.map(({p,f})=>'• '+p.name+' — falta: '+f.join(', ')).join('\n')}\n\nSe carga en la app: Plantel → tocá tu nombre → Editar ficha.`;
   try{await navigator.clipboard.writeText(t);$('nodni-msg').textContent='Copiado ✓'}catch(_){$('nodni-msg').textContent='No se pudo copiar'}setTimeout(()=>$('nodni-msg').textContent='',2500)};
-function render(){hideTip();renderMe();renderNoDni();if(typeof renderDniBox==='function')renderDniBox();renderPartidos();renderQ();renderCamisetas();renderTally();renderTemas();if(typeof renderTeso==='function')renderTeso();if(!$('v-general').hidden&&typeof renderGeneral==='function')renderGeneral();if(typeof renderTorneo==='function'&&!$('v-torneo').hidden&&!(document.activeElement&&document.activeElement.closest&&document.activeElement.closest('#v-torneo')))renderTorneo();const C=counts();renderCancha(C);renderTabla(C);renderPlantel()}
+function render(){hideTip();renderMe();if(typeof renderMiCarta==='function')renderMiCarta();renderNoDni();if(typeof renderDniBox==='function')renderDniBox();renderPartidos();renderQ();renderCamisetas();renderTally();renderTemas();if(typeof renderTeso==='function')renderTeso();if(!$('v-general').hidden&&typeof renderGeneral==='function')renderGeneral();if(typeof renderTorneo==='function'&&!$('v-torneo').hidden&&!(document.activeElement&&document.activeElement.closest&&document.activeElement.closest('#v-torneo')))renderTorneo();const C=counts();renderCancha(C);renderTabla(C);renderPlantel()}
 let t0='partidos';try{t0=sessionStorage.getItem(KEY+'-tab')||'partidos'}catch(e){}
 prev();tReset();mReset();loadContacts();if(!['cancha','partidos','plantel','temas','camisetas','tesoreria','torneo','general','instalar'].includes(t0))t0='partidos';showTab(t0);pull();pullT2();pullM();pullTS();pullTN();loadCEst();loadAvisos();listen();setTimeout(regVisita,1500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)loadAvisos()});
 </script>
