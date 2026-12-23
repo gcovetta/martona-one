@@ -871,6 +871,10 @@ if(document.readyState==='complete')done();else addEventListener('load',done);se
   <!-- TEMAS VARIOS -->
   <section id="v-temas" class="view" hidden>
     <div style="display:flex;flex-direction:column;gap:16px">
+      <div class="panel">
+        <div class="toolbar"><h2>Pendientes</h2><span class="sub2" id="t-pend-n"></span></div>
+        <div class="tasks" id="t-pend"></div>
+      </div>
       <form class="panel" id="tform" autocomplete="off">
         <h2 id="tformTitle">Nuevo tema</h2>
         <label for="t-title">Qué hay que hacer<input id="t-title" required maxlength="80" placeholder="Ej: Conseguir cancha para el sábado"></label>
@@ -886,10 +890,6 @@ if(document.readyState==='complete')done();else addEventListener('load',done);se
           <button class="btn danger" type="button" id="t-del" hidden>Borrar</button>
         </div>
       </form>
-      <div class="panel">
-        <div class="toolbar"><h2>Pendientes</h2><span class="sub2" id="t-pend-n"></span></div>
-        <div class="tasks" id="t-pend"></div>
-      </div>
       <div class="panel">
         <button type="button" class="toolbar tdone-h" id="t-done-tg" aria-expanded="false"><h2>Terminados</h2><span class="sub2" id="t-done-n"></span></button>
         <div class="tasks" id="t-done" hidden></div>
@@ -2400,7 +2400,7 @@ function renderTemas(){
   const pend=T.filter(t=>!t.done&&tq(t)).sort((a,b)=>a.created-b.created),done=T.filter(t=>t.done&&tq(t)).sort((a,b)=>b.doneAt-a.doneAt);
   $('tcount').textContent=pend.length||'';
   $('t-pend-n').textContent=pend.length?`${pend.length} por hacer`:'';
-  $('t-pend').innerHTML=(tErr?`<p class="err" style="margin:0 0 8px">${esc(tErr)}</p>`:'')+(pend.length?pend.map(taskRow).join(''):'<p class="empty">No hay nada pendiente. Agregá un tema con el formulario de arriba.</p>');
+  $('t-pend').innerHTML=(tErr?`<p class="err" style="margin:0 0 8px">${esc(tErr)}</p>`:'')+(pend.length?pend.map(taskRow).join(''):'<p class="empty">No hay nada pendiente. Agregá un tema con el formulario de abajo.</p>');
   $('t-done-n').textContent=done.length?`${done.length}`:'';
   $('t-done').innerHTML=done.length?done.map(taskRow).join(''):'<p class="empty">Todavía no se terminó ningún tema.</p>';
 }
@@ -2430,7 +2430,7 @@ document.addEventListener('mouseover',e=>{const f=e.target.closest('.face');if(f
 document.addEventListener('focusin',e=>{const f=e.target.closest('.face');if(f)showTip(f);else hideTip()});
 document.addEventListener('scroll',hideTip,true);
 /* ---------- app instalable y versiones ---------- */
-const APP_VERSION='3.19.2';
+const APP_VERSION='3.19.3';
 document.getElementById('verchip').textContent='v'+APP_VERSION;
 (function(){
   const w=document.querySelector('.wrap');const v=document.createElement('p');v.className='appver';v.textContent='Martona United · versión '+APP_VERSION;w.appendChild(v);
