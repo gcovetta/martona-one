@@ -249,6 +249,11 @@ td.names .a{color:var(--muted)}
 .hl-big{width:100%;padding:16px;font-size:1.2rem;font-weight:700;border-radius:16px;border:0;background:var(--accent);color:var(--accent-ink);font-family:inherit;cursor:pointer}
 .ml-row{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}.ml-row .av{width:38px;height:38px;flex:none}
 .ml-row .nm{flex:1;min-width:0}.ml-row .nm small{display:block;color:var(--muted)}
+body:not(.adm) #v-general > div > :not(#cf){display:none!important}
+body:not(.adm) .cf-adm{display:none!important}
+body.adm .cf-pub{display:none!important}
+body:not(.adm) #cf-cancha{grid-column:1/-1}
+body:not(.adm) .cf-f[data-cfv]{cursor:default}
 .cf-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(66px,1fr));gap:12px 8px}
 .cf-f{background:none;border:0;color:var(--ink);display:flex;flex-direction:column;align-items:center;gap:4px;font:inherit;cursor:pointer;padding:0;min-width:0}
 .cf-f .av{width:48px;height:48px;position:relative}
@@ -741,7 +746,7 @@ if(document.readyState==='complete')done();else addEventListener('load',done);se
     <button role="tab" id="tab-plantel" aria-selected="false" data-tab="plantel">Plantel</button>
     <button role="tab" id="tab-tesoreria" aria-selected="false" data-tab="tesoreria">Tesorería</button>
     <button role="tab" id="tab-torneo" aria-selected="false" data-tab="torneo">Estadísticas</button>
-    <button role="tab" id="tab-general" aria-selected="false" data-tab="general" hidden>General</button>
+    <button role="tab" id="tab-general" aria-selected="false" data-tab="general">General</button>
     <button role="tab" id="tab-temas" aria-selected="false" data-tab="temas">Temas <span class="tcount" id="tcount"></span></button>
     <button role="tab" id="tab-instalar" aria-selected="false" data-tab="instalar">Instalar</button>
     <button role="tab" id="tab-camisetas" aria-selected="false" data-tab="camisetas">Camisetas</button>
@@ -1195,26 +1200,28 @@ if(document.readyState==='complete')done();else addEventListener('load',done);se
     <div style="display:flex;flex-direction:column;gap:16px">
       <div class="panel" id="cf">
         <div class="toolbar"><h2>¿Quién viene?</h2><span class="sub2">confirmación del partido</span></div>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:end;margin:8px 0">
+        <p class="sub2 cf-pub" id="cf-fechat" style="margin:6px 0 10px"></p>
+        <div class="cf-adm" style="display:flex;gap:8px;flex-wrap:wrap;align-items:end;margin:8px 0">
           <label style="flex:1;min-width:140px">Partido del<input type="date" id="cf-fecha"></label>
           <button type="button" class="btn" id="cf-ref" aria-label="Actualizar">↻</button>
         </div>
         <div class="cf-k" aria-live="polite"><button type="button" data-cfk="si"><b id="cf-si" style="color:var(--ok)">0</b><span class="sub2">Vienen</span></button><button type="button" data-cfk="duda"><b id="cf-du" style="color:var(--alt)">0</b><span class="sub2">Duda</span></button><button type="button" data-cfk="no"><b id="cf-no" style="color:var(--bad)">0</b><span class="sub2">No</span></button><button type="button" data-cfk="nr"><b id="cf-nr">0</b><span class="sub2">Sin resp.</span></button></div>
         <div id="cf-fl" hidden style="margin-top:10px;background:var(--surface2);border:1px solid var(--line);border-radius:12px;padding:10px 12px"><div style="display:flex;justify-content:space-between;gap:8px;align-items:baseline"><b id="cf-flt"></b><button type="button" id="cf-flx" style="background:none;border:0;color:var(--muted);font:inherit;font-size:.85rem;cursor:pointer;text-decoration:underline">Ver todos</button></div><p id="cf-fln" style="margin:6px 0 0;font-size:.9rem"></p></div>
         <p id="cf-alert" style="margin:10px 0 0;font-size:.9rem;color:var(--alt)"></p>
-        <p class="sub2" style="margin:10px 0 6px">Tocá una cara para marcarla: <b style="color:var(--ok)">Viene</b> → <b style="color:var(--bad)">No</b> → <b style="color:var(--alt)">Duda</b> → <b style="color:#8fa3b8">Lesionado</b> → sin responder.</p>
+        <p class="sub2 cf-adm" style="margin:10px 0 6px">Tocá una cara para marcarla: <b style="color:var(--ok)">Viene</b> → <b style="color:var(--bad)">No</b> → <b style="color:var(--alt)">Duda</b> → <b style="color:#8fa3b8">Lesionado</b> → sin responder.</p>
         <div class="cf-g" id="cf-g"></div>
-        <div id="cf-auxw" style="margin-top:14px;border-top:1px dashed var(--line);padding-top:10px">
+        <div id="cf-auxw" class="cf-adm" style="margin-top:14px;border-top:1px dashed var(--line);padding-top:10px">
           <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><b>Rueda de auxilio</b><span class="sub2">solo si los necesitamos</span></div>
           <div class="cf-g" id="cf-aux" style="margin-top:8px"></div>
           <details style="margin-top:8px"><summary class="sub2" style="cursor:pointer">Cambiar quiénes son</summary><div id="cf-auxed" style="display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:8px"></div></details>
         </div>
         <p class="sub2" id="cf-err" hidden style="color:#ff8a80"></p>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px">
-          <button type="button" class="btn" id="cf-link">Copiar link para jugadores</button>
-          <a class="btn" id="cf-wa" target="_blank" rel="noopener" style="text-align:center">Estado al grupo</a>
+          <button type="button" class="btn cf-pub" id="cf-mine" style="grid-column:1/-1">Confirmar mi asistencia</button>
+          <button type="button" class="btn cf-adm" id="cf-link">Copiar link para jugadores</button>
+          <a class="btn cf-adm" id="cf-wa" target="_blank" rel="noopener" style="text-align:center">Estado al grupo</a>
           <button type="button" class="btn" id="cf-cancha">Ver en cancha</button>
-          <button type="button" class="btn" id="cf-conv">Armar convocatoria</button>
+          <button type="button" class="btn cf-adm" id="cf-conv">Armar convocatoria</button>
         </div>
         <p class="sub2" id="cf-ok" hidden style="color:var(--ok)"></p>
       </div>
@@ -1627,7 +1634,6 @@ document.addEventListener('click',async e=>{
   if(e.target.closest('#cv-reset')){const c=cvLoad();c.nAuto=true;cvSave(c);cvRebuild();return}
   if(e.target.closest('#cv-copy')){const t=$('cv-txt').value;try{await navigator.clipboard.writeText(t)}catch(_){$('cv-txt').select();document.execCommand('copy')}$('cv-ok').hidden=false;setTimeout(()=>$('cv-ok').hidden=true,2500)}});
 function showTab(t){
-  if(t==='general'&&!isAdmin())t='partidos';
   if(t==='general')setTimeout(()=>{renderConv(false);renderCF();renderML()},0);
   if(t==='cancha')setTimeout(vnDefault,0);
   document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===t));
@@ -1872,21 +1878,23 @@ const CF_FLN={si:'Vienen',duda:'En duda',no:'No vienen',nr:'Sin responder'};
 function renderCF(){
   if(!$('cf'))return;
   if(!CF.loaded){cfLoad().then(()=>{$('cf-fecha').value=CF.fecha;renderCF()});return}
-  const L=cfPlayers(),M=cfMain(),A=L.filter(cfIsAux),c=k=>L.filter(p=>cfState(p)===k).length,si=c('si');
+  const adm=isAdmin(),L=cfPlayers(),A=L.filter(cfIsAux),M=adm?cfMain():cfMain().concat(A.filter(p=>cfState(p))),c=k=>L.filter(p=>cfState(p)===k).length,si=c('si');
+  $('cf-fechat').textContent='Partido del '+cfDia(CF.fecha);document.body.classList.toggle('adm',adm);
   const nrL=M.filter(p=>!cfState(p));
   $('cf-si').textContent=si;$('cf-du').textContent=c('duda');$('cf-no').textContent=c('no');$('cf-nr').textContent=nrL.length;
   const al=[];if(si<11)al.push(`Faltan ${11-si} para llegar a 11`);else al.push(si>11?`Somos ${si}: ${si-11} para los cambios`:'Llegamos a 11');
   const conf=L.filter(p=>cfState(p)==='si');if(si&&!conf.some(p=>p.ideal==='ARQ'))al.push('no hay arquero confirmado');
-  if(si<11&&A.some(p=>!cfState(p)))al.push('podés llamar a la rueda de auxilio');
+  if(adm&&si<11&&A.some(p=>!cfState(p)))al.push('podés llamar a la rueda de auxilio');
   $('cf-alert').textContent=al.join(' · ');
   const f=CF.flt,match=p=>!f||(f==='nr'?!cfState(p):cfState(p)===f);
   document.querySelectorAll('[data-cfk]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.cfk===f?'true':'false'));
   $('cf-fl').hidden=!f;
-  if(f){const lst=(f==='nr'?nrL:L.filter(match));$('cf-flt').textContent=`${CF_FLN[f]} (${lst.length})`;$('cf-fln').textContent=lst.map(p=>cfShort(p)+(cfIsAux(p)?' (auxilio)':'')).join(', ')||'Nadie'}
+  if(f){const lst=(f==='nr'?nrL:L.filter(match));$('cf-flt').textContent=`${CF_FLN[f]} (${lst.length})`;$('cf-fln').textContent=lst.map(p=>cfShort(p)+(adm&&cfIsAux(p)?' (auxilio)':'')).join(', ')||'Nadie'}
   const RK={si:0,duda:1,no:2,les:3},hd=t=>`<span class="sub2" style="grid-column:1/-1;font-weight:600;margin-top:4px">${t}</span>`;
   const V=M.filter(match),ya=V.filter(p=>cfState(p)).sort((a,b)=>RK[cfState(a)]-RK[cfState(b)]),fa=V.filter(p=>!cfState(p));
-  $('cf-g').innerHTML=(!f&&ya.length&&fa.length?hd(`Ya respondieron (${ya.length})`):'')+ya.map(p=>cfFace(p,cfState(p),'data-cf')).join('')
-    +(!f&&ya.length&&fa.length?hd(`Falta responder (${fa.length})`):'')+fa.map(p=>cfFace(p,cfState(p),'data-cf')).join('')
+  const at=adm?'data-cf':'data-cfv';
+  $('cf-g').innerHTML=(!f&&ya.length&&fa.length?hd(`Ya respondieron (${ya.length})`):'')+ya.map(p=>cfFace(p,cfState(p),at)).join('')
+    +(!f&&ya.length&&fa.length?hd(`Falta responder (${fa.length})`):'')+fa.map(p=>cfFace(p,cfState(p),at)).join('')
     ||(f?'<span class="sub2" style="grid-column:1/-1">Nadie en el plantel</span>':'');
   $('cf-aux').innerHTML=A.filter(p=>f!=='nr'&&match(p)).map(p=>cfFace(p,cfState(p),'data-cf')).join('')||'<span class="sub2" style="grid-column:1/-1">'+(A.length?(f==='nr'?'No se cuentan como sin responder':'Nadie con este estado'):'Nadie')+'</span>';
   $('cf-auxed').innerHTML=L.map(p=>`<label style="display:flex;gap:6px;align-items:center;font-size:.9rem"><input type="checkbox" data-cfaux="${p.id}" ${cfIsAux(p)?'checked':''}>${esc(cfShort(p))}</label>`).join('');
@@ -1894,8 +1902,9 @@ function renderCF(){
 }
 function cfOk(t){const e=$('cf-ok');e.textContent=t;e.hidden=false;clearTimeout(cfOk.t);cfOk.t=setTimeout(()=>e.hidden=true,3000)}
 document.addEventListener('click',async e=>{
+  if(e.target.closest('#cf-mine')){openVenis();return}
   const f=e.target.closest('[data-cf]');
-  if(f){const p=byId(f.dataset.cf);if(!p)return;const cur=CF.res[p.id];const nx=CF_ORD[(CF_ORD.indexOf(cur)+1)%CF_ORD.length];
+  if(f&&isAdmin()){const p=byId(f.dataset.cf);if(!p)return;const cur=CF.res[p.id];const nx=CF_ORD[(CF_ORD.indexOf(cur)+1)%CF_ORD.length];
     const err=await cfSet(p.id,nx,'admin');$('cf-err').hidden=!err;if(err)$('cf-err').textContent='No se pudo guardar: '+err.message;renderCF();return}
   const k=e.target.closest('[data-cfk]');if(k){CF.flt=CF.flt===k.dataset.cfk?'':k.dataset.cfk;renderCF();return}
   if(e.target.closest('#cf-flx')){CF.flt='';renderCF();return}
@@ -2390,7 +2399,7 @@ document.addEventListener('mouseover',e=>{const f=e.target.closest('.face');if(f
 document.addEventListener('focusin',e=>{const f=e.target.closest('.face');if(f)showTip(f);else hideTip()});
 document.addEventListener('scroll',hideTip,true);
 /* ---------- app instalable y versiones ---------- */
-const APP_VERSION='3.16.3';
+const APP_VERSION='3.17.0';
 document.getElementById('verchip').textContent='v'+APP_VERSION;
 (function(){
   const w=document.querySelector('.wrap');const v=document.createElement('p');v.className='appver';v.textContent='Martona United · versión '+APP_VERSION;w.appendChild(v);
@@ -3220,7 +3229,7 @@ const isAdmin=()=>{try{return localStorage.getItem(KEY+'-admin')==='1'}catch(e){
 let adminOpen=false,adminErr='';
 async function sha(t){const d=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));return [...new Uint8Array(d)].map(x=>x.toString(16).padStart(2,'0')).join('')}
 function renderAdmin(){
-  const on=isAdmin();$('tab-general').hidden=!on;if(!on&&!$('v-general').hidden)showTab('partidos');$('mform').hidden=!on;
+  const on=isAdmin();document.body.classList.toggle('adm',on);$('tab-general').hidden=false;$('mform').hidden=!on;if(!$('v-general').hidden)renderCF();
   document.querySelectorAll('.match').forEach(m=>{m.classList.toggle('ro',!on);m.tabIndex=on?0:-1;if(on)m.removeAttribute('aria-disabled');else m.setAttribute('aria-disabled','true')});
   $('adminbox').innerHTML=on
     ?`<span class="sub2">Modo admin activo: podés cargar y editar partidos.</span><button type="button" class="linkbtn" id="adm-out">Salir</button>`
