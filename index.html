@@ -271,6 +271,10 @@ body:not(.adm) .cf-f[data-cfv]{cursor:default}
 .en-f[aria-pressed="true"] .av{box-shadow:0 0 0 3px var(--gold)}.en-f[aria-pressed="true"] span.n{color:var(--gold);font-weight:700}
 .vi-row{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}.vi-row .av{width:38px;height:38px;flex:none}
 .vi-tr{margin-left:auto;display:flex;gap:8px;font-weight:700;white-space:nowrap}
+.mca-row{display:flex;gap:10px;align-items:stretch}.mca-row #mca-body{flex:none;flex-direction:column;align-items:center}.mca-row #mca-body img{width:min(140px,38vw)}
+.mca-row #mca-vit{flex:1;min-width:0;display:flex}.mca-row .vshelf{flex:1;display:flex;flex-direction:column}.mca-row .vs-row{flex:1;align-content:flex-end}.mca-row #mca-body .fifa-sh{position:absolute;right:-6px;bottom:-6px;width:38px;height:38px}.mca-row #mca-body{position:relative}
+.vshelf.mini h3{font-size:.85rem}.vshelf.mini .vs-row{flex-wrap:wrap;gap:6px 2px;min-height:0}.vshelf.mini .vs-row>div{width:31%}.vshelf.mini .vs-note{display:none}
+.vshelf.mini .vs-cob{min-height:120px}.vshelf.mini .vs-web{width:48px;height:48px}.vshelf.mini .vs-empt{font-size:.78rem;text-align:center;padding:0 8px}
 .vs-cob{position:relative;justify-content:center;align-items:center;min-height:90px}.vs-web{position:absolute;top:0;left:0;color:var(--muted);opacity:.55}.vs-web.r{left:auto;right:0;transform:scaleX(-1)}
 .vs-empt{font-style:italic;color:var(--muted);font-size:.9rem}
 .vshelf{background:var(--surface2);border:1px solid var(--line);border-radius:14px;padding:10px 12px 12px}
@@ -868,8 +872,8 @@ if(document.readyState==='complete')done();else addEventListener('load',done);se
         <div id="en-body"></div>
       </div>
       <div class="panel" id="micarta" hidden>
-        <div class="toolbar"><h2>Tu carta</h2><span class="sub2">se actualiza con cada partido</span></div>
-        <div id="mca-body" class="fifa-w"></div>
+        <div class="toolbar"><h2>Tu carta y tu vitrina</h2></div>
+        <div class="mca-row"><div id="mca-body" class="fifa-w"></div><div id="mca-vit" hidden></div></div>
       </div>
       <div class="panel bdnews" id="bdnews">
         <div class="toolbar"><h2>Cumpleaños</h2><span class="sub2" id="bdnews-m"></span></div>
@@ -2200,7 +2204,7 @@ async function cartaShare(p){const url=await cartaImg(p);const blob=await (await
 async function renderCarta(box,p,mine){if(!box)return;if(!p||p.ideal==='DT'){box.hidden=true;return}
   box.hidden=false;const url=await cartaImg(p);box.innerHTML=`<img src="${url}" alt="Carta de ${esc(p.nick||p.name)}"><button type="button" class="fifa-sh" data-carta="${p.id}" aria-label="${mine?'Compartir mi carta':'Compartir carta'}" title="Compartir"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7"/><path d="M16 6l-4-4-4 4"/><path d="M12 2v13"/></svg></button>`}
 function renderMiCarta(){try{const p=myId&&byId(myId),box=$('micarta');if(!box)return;if(!p||p.ideal==='DT'){box.hidden=true;return}
-  if(!asLoaded&&sb){loadAsis().then(()=>renderCarta($('mca-body'),p,true))}renderCarta($('mca-body'),p,true).catch(()=>{});box.hidden=false}catch(_){}}
+  if(!asLoaded&&sb){loadAsis().then(()=>{renderCarta($('mca-body'),p,true);renderShelf($('mca-vit'),p,true)})}renderCarta($('mca-body'),p,true).catch(()=>{});renderShelf($('mca-vit'),p,true);box.hidden=false}catch(_){}}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-carta]');if(b){const p=byId(b.dataset.carta);if(p)cartaShare(p)}});
 
 /* ---------- encuesta post partido y trofeos ----------
@@ -2263,11 +2267,11 @@ function renderVitrina(){const el=$('vi-list');if(!el)return;try{
     <div class="btns" style="margin-top:6px">${est==='abierta'?`<button type="button" class="btn small" data-vcfg="cerrada">Cerrar ahora</button>`:`<button type="button" class="btn small" data-vcfg="abierta">Abrir ahora</button>`}${isAdmin()&&myId===GARO_ID&&!vTestOn()?`<button type="button" class="btn small" data-vtest="on">🧪 Probar la encuesta (solo yo)</button>`:''}${est==='cerrada'&&n?`<a class="btn small primary" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(vMsg(m))}">Resultados al grupo</a>`:''}</div>`}
   }catch(_){}}
 const cupSvg=(k,w)=>`<svg width="${w}" height="${Math.round(w*4/3)}" role="img" aria-label="Copa ${k}"><use href="#cup-${k}"/></svg>`;
-function renderShelf(box,p){if(!box)return;if(!p||p.ideal==='DT'){box.hidden=true;return}
+function renderShelf(box,p,mini){if(!box)return;if(!p||p.ideal==='DT'){box.hidden=true;return}
   let t={};try{t=trofeos()[p.id]||{}}catch(_){}
   const won=VCATS.filter(([k])=>t[k]);
-  box.innerHTML=`<div class="vshelf${won.length?'':' vs-empty'}"><h3>Vitrina de ${esc(p.nick||p.name.split(' ')[0])}</h3>`+(won.length
-    ?`<div class="vs-row">${won.map(([k,,n])=>`<div title="${esc(n)}">${cupSvg(k,46)}<span class="vs-c">x${t[k]}</span></div>`).join('')}</div><div class="vs-wood"></div><p class="vs-note">${won.map(([,,n])=>n.replace(/ del partido| o el gol de la fecha/,'')).join(' · ')}</p>`
+  box.innerHTML=`<div class="vshelf${won.length?'':' vs-empty'}${mini?' mini':''}"><h3>${mini?'Vitrina':'Vitrina de '+esc(p.nick||p.name.split(' ')[0])}</h3>`+(won.length
+    ?`<div class="vs-row">${won.map(([k,,n])=>`<div title="${esc(n)}">${cupSvg(k,mini?34:46)}<span class="vs-c">x${t[k]}</span></div>`).join('')}</div><div class="vs-wood"></div><p class="vs-note">${won.map(([,,n])=>n.replace(/ del partido| o el gol de la fecha/,'')).join(' · ')}</p>`
     :`<div class="vs-row vs-cob"><svg class="vs-web" width="70" height="70" viewBox="0 0 70 70" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width=".9"><path d="M0 0L70 70M0 0L70 30M0 0L30 70M0 0L70 0M0 0L0 70"/><path d="M14 0Q12 7 0 14M28 0Q24 13 0 28M44 0Q38 20 0 44M60 0Q52 27 0 60"/><path d="M14 0Q13 4 9 7M28 0Q26 9 18 14"/></g></svg><span class="vs-empt">Vitrina vacía… por ahora</span><svg class="vs-web r" width="70" height="70" viewBox="0 0 70 70" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width=".9"><path d="M0 0L70 70M0 0L70 30M0 0L30 70M0 0L70 0M0 0L0 70"/><path d="M14 0Q12 7 0 14M28 0Q24 13 0 28M44 0Q38 20 0 44M60 0Q52 27 0 60"/><path d="M14 0Q13 4 9 7M28 0Q26 9 18 14"/></g></svg></div><div class="vs-wood"></div><p class="vs-note">Las copas se ganan en la votación después de cada partido</p>`)+`</div>`;box.hidden=false}
 function vMsg(m){const cs=vCats(m),r=vResultados(m.id,cs),nm=id=>{const p=byId(id);return p?(p.nick||p.name.split(' ')[0]):''};
   return `🏆 *Los ganadores vs ${m.rival} (${m.gf}-${m.gc})*\n\n`+cs.map(([k,ic,t])=>`${ic} ${t}: *${r[k].map(nm).join(' y ')||'vacante'}*`).join('\n')+`\n\nMirá la vitrina en la app 👉 ${location.origin+location.pathname}`}
@@ -2689,7 +2693,7 @@ document.addEventListener('mouseover',e=>{const f=e.target.closest('.face');if(f
 document.addEventListener('focusin',e=>{const f=e.target.closest('.face');if(f)showTip(f);else hideTip()});
 document.addEventListener('scroll',hideTip,true);
 /* ---------- app instalable y versiones ---------- */
-const APP_VERSION='3.26.0';
+const APP_VERSION='3.26.1';
 document.getElementById('verchip').textContent='v'+APP_VERSION;
 (function(){
   const w=document.querySelector('.wrap');const v=document.createElement('p');v.className='appver';v.textContent='Martona United · versión '+APP_VERSION;w.appendChild(v);
