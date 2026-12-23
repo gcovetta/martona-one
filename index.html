@@ -230,6 +230,12 @@ td.names .a{color:var(--muted)}
 .zone.extra .zl{background:rgba(8,28,17,.5);border:1px dashed var(--chalk)}
 .zone.extra .zl i{background:rgba(255,255,255,.25);color:#fff}
 .zone.extra .hole2{opacity:.6}
+.tact{flex:1 1 100%;min-width:0;display:flex;flex-direction:column;gap:6px}
+.tact-r{display:flex;gap:6px;flex-wrap:wrap}
+.tact-r button{min-height:44px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:transparent;color:var(--ink);font:800 1.05rem var(--display);cursor:pointer}
+.tact-r button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink,#06200d);border-color:var(--accent)}
+.zone.eq{width:24%;gap:3px}.zone.eq .zl{max-width:100%;text-transform:none;font-size:.72rem;padding:2px 6px}.zone.eq .zl span{overflow:hidden;text-overflow:ellipsis}
+.zone.eq .zp{font:700 .6rem var(--display);color:#fff;opacity:.85;text-transform:uppercase}
 .note{margin:0;padding:10px 12px;border-left:3px solid var(--gold);background:var(--surface);border-radius:0 10px 10px 0;font-size:.9rem;color:var(--ink);font-style:italic}
 .tally{display:flex;flex-wrap:wrap;gap:6px 16px;justify-content:center;font-size:.88rem;color:var(--muted);margin-top:-6px}
 .tally .bad,.tally .bad b{color:var(--bad)}
@@ -830,8 +836,8 @@ if(document.readyState==='complete')done();else addEventListener('load',done);se
         <div class="lines" id="lines"></div>
       </div>
       <div class="toolbar">
-        <label for="formSel" style="flex:1;min-width:170px">Táctica<select id="formSel"></select></label>
-        <div class="showset" role="group" aria-label="Qué opciones mostrar">
+        <div class="tact" role="group" aria-label="Elegí la táctica"><b>Elegí la táctica</b><div class="tact-r" id="tact"></div></div>
+        <div class="showset" id="showset" role="group" aria-label="Qué opciones mostrar">
           <button type="button" class="shw" id="shw-i" data-k="i"><i style="background:var(--ok)"></i>Ideal</button>
           <button type="button" class="shw" id="shw-2" data-k="a2"><i style="background:var(--alt)"></i>2ª opción</button>
           <button type="button" class="shw" id="shw-3" data-k="a3"><i style="background:var(--alt3)"></i>3ª opción</button>
@@ -842,7 +848,7 @@ if(document.readyState==='complete')done();else addEventListener('load',done);se
         <span><b>Solo los confirmados</b> <span class="sub2" id="vn-sum"></span></span>
         <button type="button" class="btn" id="vn-all">Ver todos</button>
       </div>
-      <p class="note">Esto es meramente para que el DT tenga una primera mirada de en qué posición se siente más cómodo cada uno.</p>
+      <p class="note" id="cn-note">Esto es meramente para que el DT tenga una primera mirada de en qué posición se siente más cómodo cada uno.</p>
       <div class="pitch" id="pitch">
         <svg viewBox="0 0 68 100" preserveAspectRatio="none" aria-hidden="true">
           <g fill="none" stroke="var(--chalk)" stroke-width=".4">
@@ -861,12 +867,13 @@ if(document.readyState==='complete')done();else addEventListener('load',done);se
         <span><i class="dot" style="background:var(--ok)"></i>Posición ideal</span>
         <span><i class="dot" style="background:var(--alt)"></i>2ª opción</span>
         <span><i class="dot" style="background:var(--alt3)"></i>3ª opción</span>
+        <span id="lg-out" hidden><i class="dot" style="background:var(--muted)"></i>Fuera de su puesto</span>
         <span><span class="av" style="width:16px;height:16px;box-shadow:none;background:none"><span class="inj" style="left:0;top:0;width:16px;height:16px"></span></span>Lesionado</span>
         <span><span class="av" style="width:17px;height:17px;box-shadow:none;background:none"><span class="foot" style="left:0;bottom:0">D</span></span><span class="av" style="width:17px;height:17px;box-shadow:none;background:none"><span class="foot fI" style="left:0;bottom:0">I</span></span><span class="av" style="width:17px;height:17px;box-shadow:none;background:none"><span class="foot fA" style="left:0;bottom:0">A</span></span>Pierna hábil</span>
       </div>
-      <p style="margin:0;color:var(--muted);font-size:.85rem">Los puestos con borde punteado no están en la táctica elegida, pero se muestran para ver quién los eligió. El número de cada puesto se pinta <b style="color:var(--bad)">rojo</b> si faltan, <b style="color:var(--ok)">verde</b> si está cubierto y <b style="color:var(--alt)">amarillo</b> si sobran. Tocá una cara para ver la ficha del jugador.</p>
+      <p id="cn-help" style="margin:0;color:var(--muted);font-size:.85rem">Los puestos con borde punteado no están en la táctica elegida, pero se muestran para ver quién los eligió. El número de cada puesto se pinta <b style="color:var(--bad)">rojo</b> si faltan, <b style="color:var(--ok)">verde</b> si está cubierto y <b style="color:var(--alt)">amarillo</b> si sobran. Tocá una cara para ver la ficha del jugador.</p>
       <div class="panel">
-        <div id="outWrap" style="display:flex;flex-direction:column;gap:8px" hidden><h2>Fuera de esta táctica</h2><div class="faces" id="outFaces" style="justify-content:flex-start"></div>
+        <div id="outWrap" style="display:flex;flex-direction:column;gap:8px" hidden><h2>Suplentes</h2><div class="faces" id="outFaces" style="justify-content:flex-start"></div>
         <span style="color:var(--muted);font-size:.85rem" id="outTxt"></span></div>
         <div class="strip"><h2>DT</h2><div class="faces" id="dtFaces"></div></div>
         <div id="noPosW" style="display:flex;flex-direction:column;gap:8px;border-top:1px solid var(--line);padding-top:12px"><h2>Sin posición cargada</h2><div class="faces" id="noPos" style="justify-content:flex-start"></div>
@@ -1627,6 +1634,8 @@ const FORMS={
   '433':{n:'4-3-3',s:[...BACK4,['MI',22,47],['MC',50,52],['MD',78,47],['DLI',16,21],['DCN',50,15],['DLD',84,21]]},
   '4231':{n:'4-2-3-1',s:[...BACK4,['MC',30,56],['MC',70,56],['MI',14,33],['ENG',50,35],['MD',86,33],['DCN',50,13]]},
   '352':{n:'3-5-2',s:[['ARQ',50,89],['DFC',22,72,'DCI','DCI'],['DFC',50,75,'DFC','Def. cent.'],['DFC',78,72,'DCD','DCD'],['MI',12,47],['MC',35,54],['MC',65,54],['MD',88,47],['ENG',50,35],['DLI',32,15],['DLD',68,15]]},
+  '532':{n:'5-3-2',s:[['ARQ',50,89],['DFI',11,60],['DFC',30,73,'DCI','DCI'],['DFC',50,76,'DFC','Def. cent.'],['DFC',70,73,'DCD','DCD'],['DFD',89,60],['MI',20,44],['MC',50,49],['MD',80,44],['DLI',30,20],['DLD',70,20]]},
+  '343':{n:'3-4-3',s:[['ARQ',50,89],['DFC',22,72,'DCI','DCI'],['DFC',50,75,'DFC','Def. cent.'],['DFC',78,72,'DCD','DCD'],['MI',12,46],['MC',36,52],['MC',64,52],['MD',88,46],['DLI',18,22],['DCN',50,16],['DLD',82,22]]},
   '451':{n:'4-5-1',s:[...BACK4,['MI',12,42],['MC',31,50],['ENG',50,38],['MC',69,50],['MD',88,42],['DCN',50,14]]}
 };
 let FORM='4312';try{const v=localStorage.getItem('martona40-form2');if(v&&FORMS[v])FORM=v}catch(e){}
@@ -1767,8 +1776,13 @@ function showTab(t){
   try{sessionStorage.setItem(KEY+'-tab',t)}catch(e){}
   render();
 }
-$('formSel').innerHTML=Object.entries(FORMS).map(([k,v])=>`<option value="${k}">${v.n}</option>`).join('');$('formSel').value=FORM;
-$('formSel').onchange=e=>{FORM=e.target.value;try{localStorage.setItem('martona40-form2',FORM)}catch(_){};applyForm();render()};
+// EQ=true: la cancha arma los 11 en la táctica elegida; EQ=false: todas las opciones de cada puesto
+let EQ=false;try{EQ=localStorage.getItem(KEY+'-eq')==='1'}catch(e){}
+function syncTact(){$('tact').innerHTML=['442','433','4312','4231','352','451','532','343'].map(k=>`<button type="button" data-tact="${k}" aria-pressed="${EQ&&k===FORM}">${FORMS[k].n}</button>`).join('')+`<button type="button" data-tact="" aria-pressed="${!EQ}">Todas las opciones</button>`;
+  $('showset').hidden=$('cn-note').hidden=$('cn-help').hidden=EQ;$('lg-out').hidden=!EQ}
+$('tact').onclick=e=>{const b=e.target.closest('[data-tact]');if(!b)return;const k=b.dataset.tact;EQ=!!k;if(k)FORM=k;
+  try{localStorage.setItem(KEY+'-eq',EQ?'1':'0');localStorage.setItem('martona40-form2',FORM)}catch(_){};applyForm();syncTact();render()};
+syncTact();
 // qué opciones se ven en la cancha: ideal, 2ª y 3ª (las tres prendidas = todos)
 const SHOW={i:true,a2:true,a3:true,noinj:false};
 try{SHOW.noinj=localStorage.getItem(KEY+'-noinj')==='1'}catch(e){}
@@ -2392,9 +2406,43 @@ function zoneFaces(k,ip,ap){
   const txt=SHOW.i?`${nI}${nA?'+'+nA:''}`:`${nA}`;
   return {html,nI,txt,any:fi.length+f2.length+f3.length};
 }
+/* ---------- los 11 en la táctica elegida ---------- */
+// puestos parecidos: a quién se puede correr cuando nadie tiene ese puesto cargado
+const CERCA={DFI:['MI','DFC'],DFD:['MD','DFC'],DFC:['DFI','DFD','MC'],MI:['DFI','DLI','MC'],MD:['DFD','DLD','MC'],MC:['ENG','DFC','MI','MD'],ENG:['MC','DCN','DLI','DLD'],DLI:['DCN','DLD','MI','ENG'],DLD:['DCN','DLI','MD','ENG'],DCN:['DLI','DLD','ENG'],ARQ:[]};
+const EQ_HUECO=1000; // más caro que cualquier jugador de campo: solo queda vacío si no hay a quién poner
+function eqCosto(p,[k,x]){
+  const pie=(x<45&&p.foot==='D')||(x>55&&p.foot==='I')?1:0;
+  if(p.ideal===k)return pie;if(p.alt1===k)return 10+pie;if(p.alt2===k)return 16+pie;
+  if(k==='ARQ'||p.ideal==='ARQ')return 5000; // al arco (o fuera de él) solo quien lo eligió
+  if(!p.ideal)return 120;
+  const c=CERCA[k].indexOf(p.ideal);if(c>=0)return 40+c*4+pie;
+  return (POS[p.ideal].l===POS[k].l?60:90)+pie}
+// asignación óptima (método húngaro): devuelve el jugador de cada puesto, o null
+function eqArmar(slots,L){
+  const n=slots.length,m=L.length+n,INF=1e9,u=Array(n+1).fill(0),v=Array(m+1).fill(0),q=Array(m+1).fill(0),way=Array(m+1).fill(0);
+  const cost=(i,j)=>j<L.length?eqCosto(L[j],slots[i]):EQ_HUECO;
+  for(let i=1;i<=n;i++){q[0]=i;let j0=0;const mn=Array(m+1).fill(INF),us=Array(m+1).fill(false);
+    do{us[j0]=true;const i0=q[j0];let d=INF,j1=0;
+      for(let j=1;j<=m;j++)if(!us[j]){const c=cost(i0-1,j-1)-u[i0]-v[j];if(c<mn[j]){mn[j]=c;way[j]=j0}if(mn[j]<d){d=mn[j];j1=j}}
+      for(let j=0;j<=m;j++)if(us[j]){u[q[j]]+=d;v[j]-=d}else mn[j]-=d;
+      j0=j1}while(q[j0]!==0);
+    do{const j1=way[j0];q[j0]=q[j1];j0=j1}while(j0)}
+  const out=Array(n).fill(null);for(let j=1;j<=L.length;j++)if(q[j])out[q[j]-1]=L[j-1];return out}
+function renderEquipo(pitch){
+  const L=cfPlayers().filter(p=>!VN_IDS||VN_IDS.has(p.id)),slots=FORMS[FORM].s,T=eqArmar(slots,L.filter(p=>!p.inj));
+  slots.forEach(([k,x,y,ab],i)=>{const p=T[i],z=document.createElement('div');z.className='zone eq';z.style.left=x+'%';z.style.top=y+'%';
+    const f=p?(p.ideal===k?'ok':p.alt1===k?'alt':p.alt2===k?'alt3':''):'';
+    z.innerHTML=`<div class="faces">${p?face(p,f):`<span class="hole2">${ab||POS[k].ab}</span>`}</div><span class="zl"><span>${p?esc(cfShort(p)):'Falta'}</span></span><span class="zp">${ab||POS[k].ab}</span>`;
+    pitch.appendChild(z)});
+  const en=new Set(T.filter(Boolean).map(p=>p.id)),sup=L.filter(p=>!en.has(p.id)),fuera=T.filter((p,i)=>p&&![p.ideal,p.alt1,p.alt2].includes(slots[i][0])),falta=T.filter(p=>!p).length;
+  $('outWrap').hidden=false;$('outFaces').innerHTML=sup.map(p=>`<span style="display:flex;flex-direction:column;align-items:center;gap:3px;width:60px">${face(p,'')}<small style="max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(cfShort(p))}</small></span>`).join('')||'<span class="sub2">No queda nadie afuera</span>';
+  $('outTxt').textContent=[falta?`Falta${falta>1?'n':''} ${falta} para completar los 11.`:'',fuera.length?`Fuera de su puesto: ${fuera.map(cfShort).join(', ')}.`:'','Los lesionados no entran en los 11.'].filter(Boolean).join(' ');
+}
 function renderCancha(C){
   try{vnApply()}catch(e){}
   const pitch=$('pitch');pitch.querySelectorAll('.zone').forEach(n=>n.remove());
+  $('outWrap').hidden=true;
+  if(EQ)renderEquipo(pitch);else{
   // los defensores centrales se muestran en un solo lugar del mapa
   mergedSlots(C).forEach(({k,x,y,ab:hab,label:hs,ip,ap:apAll,need=1,c})=>{
     const v=POS[k],F=zoneFaces(k,ip,apAll);
@@ -2411,8 +2459,7 @@ function renderCancha(C){
     z.innerHTML=`<div class="faces">${F.any?F.html:`<span class="hole2">${v.ab}</span>`}</div>
       <span class="zl" title="Este puesto no está en la táctica elegida">${v.s}<i>${F.txt}</i></span>`;
     pitch.appendChild(z);
-  });
-  $('outWrap').hidden=true;
+  });}
   const dt=zoneFaces('DT',C.idealP.DT,C.altP.DT);
   $('dtFaces').innerHTML=dt.any?dt.html:'<span style="color:var(--muted);font-size:.9rem">Todavía sin elegir</span>';
   const np=sorted().filter(p=>!p.ideal);
@@ -2773,7 +2820,7 @@ document.addEventListener('mouseover',e=>{const f=e.target.closest('.face');if(f
 document.addEventListener('focusin',e=>{const f=e.target.closest('.face');if(f)showTip(f);else hideTip()});
 document.addEventListener('scroll',hideTip,true);
 /* ---------- app instalable y versiones ---------- */
-const APP_VERSION='3.28.2';
+const APP_VERSION='3.29.0';
 document.getElementById('verchip').textContent='v'+APP_VERSION;
 (function(){
   const w=document.querySelector('.wrap');const v=document.createElement('p');v.className='appver';v.textContent='Martona United · versión '+APP_VERSION;w.appendChild(v);
