@@ -250,6 +250,7 @@ td.names .a{color:var(--muted)}
 .ml-row{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}.ml-row .av{width:38px;height:38px;flex:none}
 .ml-row .nm{flex:1;min-width:0}.ml-row .nm small{display:block;color:var(--muted)}
 body:not(.adm) #v-general > div > :not(#cf){display:none!important}
+.camclosed>summary{cursor:pointer;list-style:none}.camclosed>summary::-webkit-details-marker{display:none}.camclosed>summary::after{content:' ▾';color:var(--muted)}.camclosed[open]>summary::after{content:' ▴'}
 body:not(.adm) .cf-adm{display:none!important}
 body.adm .cf-pub{display:none!important}
 body:not(.adm) #cf-cancha{grid-column:1/-1}
@@ -853,7 +854,7 @@ if(document.readyState==='complete')done();else addEventListener('load',done);se
         <h2>Partidos</h2>
         <div class="mlist" id="m-list"></div>
       </div>
-      <div class="panel">
+      <div class="panel" hidden>
         <h2>Sponsors</h2>
         <ul class="sponsors">
           <li class="sponsor sp-t1"><img src="sponsors/theone.webp?v=3" alt="The One" loading="lazy"></li>
@@ -902,6 +903,25 @@ if(document.readyState==='complete')done();else addEventListener('load',done);se
   <section id="v-camisetas" class="view" hidden>
     <div style="display:flex;flex-direction:column;gap:16px">
       <div class="panel">
+        <h2>Indumentaria</h2>
+        <div class="kits">
+          <figure class="kit"><a href="kits/nobg/kit-titular.webp?v=2" data-img="kits/nobg/kit-titular.webp?v=2" aria-label="Ver en grande"><img alt="Equipo titular de Martona United: camiseta blanca con franja verde y amarilla y short verde, de frente, de perfil y de espalda" src="kits/nobg/kit-titular.webp?v=2" loading="lazy" width="1142" height="383"></a><figcaption>Titular</figcaption></figure>
+          <figure class="kit"><a href="kits/nobg/kit-suplente.webp?v=2" data-img="kits/nobg/kit-suplente.webp?v=2" aria-label="Ver en grande"><img alt="Equipo suplente de Martona United: camiseta verde petróleo con franja crema y amarilla y short crudo, de frente, de perfil y de espalda" src="kits/nobg/kit-suplente.webp?v=2" loading="lazy" width="1150" height="392"></a><figcaption>Suplente</figcaption></figure>
+          <figure class="kit"><a href="kits/nobg/kit-arquero.webp?v=2" data-img="kits/nobg/kit-arquero.webp?v=2" aria-label="Ver en grande"><img alt="Conjunto de arquero de Martona United, violeta, de frente, de perfil y de espalda" src="kits/nobg/kit-arquero.webp?v=2" loading="lazy" width="1433" height="619"></a><figcaption>Arquero</figcaption></figure>
+          <figure class="kit"><a href="kits/nobg/kit-cuerpo-tecnico.webp?v=2" data-img="kits/nobg/kit-cuerpo-tecnico.webp?v=2" aria-label="Ver en grande"><img alt="Remera amarilla del cuerpo técnico de Martona United, de frente y de espalda con la leyenda Cuerpo Técnico" src="kits/nobg/kit-cuerpo-tecnico.webp?v=2" loading="lazy" width="1333" height="634"></a><figcaption>DT</figcaption></figure>
+        </div>
+      </div>
+      <details class="camclosed">
+        <summary class="panel"><h2 style="display:inline">Pedido cerrado</h2> <span class="sub2">números, talles, pagos de los hijos y pedido (ya se pidieron)</span></summary>
+        <div style="display:flex;flex-direction:column;gap:16px;margin-top:16px">
+      <div class="panel" id="hpag-panel">
+        <div class="toolbar"><h2>Pagos camisetas de los hijos</h2><button class="btn small primary" type="button" id="hpag-copy">Copiar para WhatsApp</button></div>
+        <p class="sub2" style="margin:0 0 6px">Se paga 50% de adelanto y 50% al entregar. Camiseta <b>$36.000</b> · Conjunto <b>$50.000</b> · Short <b>$30.000</b>.</p>
+        <div class="alias"><span>Transferir al alias</span><b id="hpag-alias">Nachopastore10</b><button class="btn small" type="button" id="hpag-acopy">Copiar alias</button></div>
+        <div class="tbl"><table class="relev hpag"><thead><tr><th>Jugador</th><th class="n">Adelanto 50%</th><th class="n">Resta</th><th class="n">Total</th></tr></thead><tbody id="hpag-body"></tbody><tfoot id="hpag-foot"></tfoot></table></div>
+        <p class="sub2" id="hpag-msg" aria-live="polite" style="margin:6px 0 0"></p>
+      </div>
+      <div class="panel">
         <p class="sub2" style="margin:0">Cada uno completa su número, el nombre que quiere en la espalda (apodo, apellido o lo que quiera) y su talle. Las camisetas de los jugadores las pagan los sponsors. Si querés algo para tu hijo/a, marcá <b>Hijos/as</b>, elegí cuántos (podés cargar más de uno) y para cada uno el talle, si la querés <b>titular (blanca)</b>, <b>suplente (verde)</b> o <b>de arquero (violeta)</b>, y si es solo camiseta (<b>$36.000</b>) el conjunto con pantalón (<b>$50.000</b>) o solo el short (<b>$30.000</b>). Se guarda solo al cambiar cada dato.</p>
         <div class="search"><label for="cam-q" class="sr">Filtrar camisetas</label>
           <svg class="sico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
@@ -916,26 +936,12 @@ if(document.readyState==='complete')done();else addEventListener('load',done);se
         <div class="toolbar"><h2>Camisetas relevadas</h2><span class="sub2" id="cam-relev-n"></span></div>
         <div class="tbl"><table class="relev"><thead><tr><th>N° · espalda</th><th>Jugador</th><th>Talle</th><th class="n">A pagar</th><th><span class="sr">Editar</span></th></tr></thead><tbody id="cam-relev"></tbody></table></div>
       </div>
-      <div class="panel" id="hpag-panel">
-        <div class="toolbar"><h2>Pagos camisetas de los hijos</h2><button class="btn small primary" type="button" id="hpag-copy">Copiar para WhatsApp</button></div>
-        <p class="sub2" style="margin:0 0 6px">Se paga 50% de adelanto y 50% al entregar. Camiseta <b>$36.000</b> · Conjunto <b>$50.000</b> · Short <b>$30.000</b>.</p>
-        <div class="alias"><span>Transferir al alias</span><b id="hpag-alias">Nachopastore10</b><button class="btn small" type="button" id="hpag-acopy">Copiar alias</button></div>
-        <div class="tbl"><table class="relev hpag"><thead><tr><th>Jugador</th><th class="n">Adelanto 50%</th><th class="n">Resta</th><th class="n">Total</th></tr></thead><tbody id="hpag-body"></tbody><tfoot id="hpag-foot"></tfoot></table></div>
-        <p class="sub2" id="hpag-msg" aria-live="polite" style="margin:6px 0 0"></p>
-      </div>
       <div class="panel">
         <div class="toolbar"><h2>Pedido de camisetas</h2><button class="btn small" type="button" id="cam-copy">Copiar pedido</button></div>
         <div class="camsum" id="cam-sum"></div>
       </div>
-      <div class="panel">
-        <h2>Indumentaria</h2>
-        <div class="kits">
-          <figure class="kit"><a href="kits/nobg/kit-titular.webp?v=2" data-img="kits/nobg/kit-titular.webp?v=2" aria-label="Ver en grande"><img alt="Equipo titular de Martona United: camiseta blanca con franja verde y amarilla y short verde, de frente, de perfil y de espalda" src="kits/nobg/kit-titular.webp?v=2" loading="lazy" width="1142" height="383"></a><figcaption>Titular</figcaption></figure>
-          <figure class="kit"><a href="kits/nobg/kit-suplente.webp?v=2" data-img="kits/nobg/kit-suplente.webp?v=2" aria-label="Ver en grande"><img alt="Equipo suplente de Martona United: camiseta verde petróleo con franja crema y amarilla y short crudo, de frente, de perfil y de espalda" src="kits/nobg/kit-suplente.webp?v=2" loading="lazy" width="1150" height="392"></a><figcaption>Suplente</figcaption></figure>
-          <figure class="kit"><a href="kits/nobg/kit-arquero.webp?v=2" data-img="kits/nobg/kit-arquero.webp?v=2" aria-label="Ver en grande"><img alt="Conjunto de arquero de Martona United, violeta, de frente, de perfil y de espalda" src="kits/nobg/kit-arquero.webp?v=2" loading="lazy" width="1433" height="619"></a><figcaption>Arquero</figcaption></figure>
-          <figure class="kit"><a href="kits/nobg/kit-cuerpo-tecnico.webp?v=2" data-img="kits/nobg/kit-cuerpo-tecnico.webp?v=2" aria-label="Ver en grande"><img alt="Remera amarilla del cuerpo técnico de Martona United, de frente y de espalda con la leyenda Cuerpo Técnico" src="kits/nobg/kit-cuerpo-tecnico.webp?v=2" loading="lazy" width="1333" height="634"></a><figcaption>DT</figcaption></figure>
         </div>
-      </div>
+      </details>
       <div class="panel">
         <details class="talles" open>
           <summary>Tabla de talles (cómo medirse)</summary>
@@ -1085,7 +1091,7 @@ if(document.readyState==='complete')done();else addEventListener('load',done);se
         <div id="sp-movs"></div>
       </div>
 
-      <div class="panel jugview">
+      <div class="panel jugview" hidden>
         <div class="toolbar"><h2>Vista del jugador</h2><span class="tag">Vista previa</span></div>
         <p class="sub2" style="margin:0">Así lo va a ver cada jugador cuando lo abramos. Por ahora los jugadores no ven si deben o no.</p>
         <label for="jv-who">Ver como<select id="jv-who"></select></label>
@@ -1166,7 +1172,7 @@ if(document.readyState==='complete')done();else addEventListener('load',done);se
         <div id="hr-list"></div>
       </div>
 
-      <div class="panel">
+      <div class="panel" id="tn-fx">
         <div class="toolbar"><h2>Fixture</h2><span class="sub2" id="fx-n"></span></div>
         <div id="fx-list"></div>
         <details class="spcomp tnadm" id="fx-adm" hidden><summary id="fx-sum">Agregar fecha</summary>
@@ -1184,14 +1190,14 @@ if(document.readyState==='complete')done();else addEventListener('load',done);se
         </details>
       </div>
 
-      <div class="panel">
+      <div class="panel" id="tn-tb">
         <div class="toolbar"><h2>Posiciones</h2><button type="button" class="btn small" id="tb-edit" hidden>Editar tabla</button></div>
         <div class="tblwrap"><table class="postbl" id="tb-tbl"></table></div>
         <p class="sub2" id="tb-note" style="margin:0"></p>
         <div class="btns" id="tb-btns" hidden><button type="button" class="btn small" id="tb-add">+ Equipo</button><button type="button" class="btn small primary" id="tb-save">Guardar tabla</button><button type="button" class="btn small" id="tb-cancel">Cancelar</button></div>
       </div>
 
-      <div class="panel">
+      <div class="panel" id="tn-rv">
         <div class="toolbar"><h2>Rivales</h2><span class="sub2" id="rv-n"></span></div>
         <div id="rv-list"></div>
         <details class="spcomp tnadm" id="rv-adm" hidden><summary id="rv-sum">Agregar rival</summary>
@@ -1283,6 +1289,9 @@ if(document.readyState==='complete')done();else addEventListener('load',done);se
           <button class="btn danger" type="button" id="m-del" hidden>Borrar</button>
         </div>
       </form>
+      <details class="camclosed" id="gen-tools">
+        <summary class="panel"><h2 style="display:inline">Herramientas</h2> <span class="sub2">avisos, mandar la app, uso, DNI y autorizaciones</span></summary>
+        <div style="display:flex;flex-direction:column;gap:16px;margin-top:16px">
       <div class="panel" id="aviso-admin" hidden>
         <h2>Mandar aviso importante</h2>
         <p class="sub2" style="margin:2px 0 10px">Le llega como notificación a todos los que la activaron y queda arriba de todo en Inicio.</p>
@@ -1339,6 +1348,8 @@ if(document.readyState==='complete')done();else addEventListener('load',done);se
         <p class="sub2" style="margin:0">Para autorizar al plantel en los partidos de visitante. Solo la ven los admin.</p>
         <div class="btns"><button type="button" class="btn small primary" id="dni-copy">Copiar lista</button><span class="sub2" id="dni-msg" aria-live="polite"></span></div>
         <div id="dni-list"></div>
+      </details>
+        </div>
       </details>
     </div>
   </section>
@@ -1660,7 +1671,7 @@ function showTab(t){
   ['cancha','partidos','plantel','temas','camisetas','tesoreria','torneo','general','instalar'].forEach(v=>$('v-'+v).hidden=v!==t);
   if(typeof renderBday==='function')renderBday();
   // en Inicio no van el buscador ni los conteos del plantel
-  const ini=t==='partidos',noQ=ini||t==='torneo';$('tally').hidden=noQ;$('qbox').hidden=noQ;if(noQ){$('qres').hidden=true}
+  const noQ=t!=='plantel';$('tally').hidden=noQ;$('qbox').hidden=noQ;if(noQ){$('qres').hidden=true;if(Q){Q='';const qi=$('q');if(qi)qi.value=''}}
 
   try{sessionStorage.setItem(KEY+'-tab',t)}catch(e){}
   render();
@@ -1768,7 +1779,7 @@ function renderMe(){const p=myId&&byId(myId);$('meAv').innerHTML=p?avatar(p,''):
 // la Cancha la ven solo los admin y el DT (el que eligió el perfil de DT)
 const canCancha=()=>{try{if(isAdmin())return true;const p=myId&&byId(myId);return !!(p&&p.ideal==='DT')}catch(_){return false}};
 const esDTsolo=()=>{try{if(isAdmin())return false;const p=myId&&byId(myId);return !!(p&&p.ideal==='DT')}catch(_){return false}};
-function updNav(){const ok=canCancha(),dt=esDTsolo();$('tab-cancha').hidden=!ok;$('tab-tesoreria').hidden=dt;
+function updNav(){const ok=canCancha(),dt=esDTsolo();$('tab-instalar').hidden=MODO()==='app'&&!isAdmin();$('tab-cancha').hidden=!ok;$('tab-tesoreria').hidden=dt;
   $('bn-more').style.gridTemplateColumns=`repeat(${dt?4:5},1fr)`;if(dt&&!$('v-tesoreria').hidden)showTab('partidos');
   document.querySelector('.tabs.bnav').style.gridTemplateColumns=`repeat(${ok?5:4},1fr)`;
   const cc=$('cf-cancha');if(cc)cc.hidden=!ok;
@@ -2431,7 +2442,7 @@ document.addEventListener('mouseover',e=>{const f=e.target.closest('.face');if(f
 document.addEventListener('focusin',e=>{const f=e.target.closest('.face');if(f)showTip(f);else hideTip()});
 document.addEventListener('scroll',hideTip,true);
 /* ---------- app instalable y versiones ---------- */
-const APP_VERSION='3.19.4';
+const APP_VERSION='3.20.0';
 document.getElementById('verchip').textContent='v'+APP_VERSION;
 (function(){
   const w=document.querySelector('.wrap');const v=document.createElement('p');v.className='appver';v.textContent='Martona United · versión '+APP_VERSION;w.appendChild(v);
@@ -3054,7 +3065,9 @@ function renderHistRiv(){const el=$('hr-list');if(!el)return;
 }
 function renderTorneo(){
   renderGoleadores();renderAsis();loadAsis();renderHistRiv();
-  const adm=isAdmin();['fx-adm','rv-adm'].forEach(id=>$(id).hidden=!adm);$('tb-edit').hidden=!adm||tbEditing;$('tn-adminnote').hidden=adm;
+  const adm=isAdmin();['fx-adm','rv-adm'].forEach(id=>$(id).hidden=!adm);
+  // hasta que arranque el torneo, el plantel no ve fixture, posiciones ni rivales vacíos
+  $('tn-fx').hidden=!adm&&!TN.fixture.length;$('tn-tb').hidden=!adm&&!TN.tabla.length;$('tn-rv').hidden=!adm&&!TN.fixture.length;$('tb-edit').hidden=!adm||tbEditing;$('tn-adminnote').hidden=adm||!TN.fixture.length;
   // fixture
   const F=TN.fixture.slice().sort((a,b)=>(+a.num||0)-(+b.num||0)||(a.dia||'').localeCompare(b.dia||''));
   const hoy=new Date().toISOString().slice(0,10),prox=F.find(x=>x.dia&&x.dia>=hoy&&(x.gf===''||x.gf==null));
@@ -3154,7 +3167,8 @@ const vidCard=v=>v?`<a class="avi-vid" href="${esc(v.url)}" target="_blank" rel=
 var AVISOS_FIJOS=[{id:3.6,titulo:'🔥 Se cierra el año bien a lo United',texto:'Asado · Sábado 26/12 · Ya somos 16 confirmados',imagen:'https://gcovetta.github.io/martona-one/placas/asado-26-12.jpg?v=2',creado:'2026-12-21T04:50:00Z'},{id:3.5,video:'m3',titulo:'🧤 Empatamos 0-0 con Laguna Azul',texto:'Sábado 19/12 · ¡Valla invicta ante un equipo de Primera A!',imagen:'https://gcovetta.github.io/martona-one/placas/resultado-laguna-0-0.jpg',creado:'2026-12-19T21:00:00Z'},{id:2.6,titulo:'🏆 ¡Ganamos 3-1 a Los Talas Bordo!',texto:'Sábado 12/12 · Goles de Kevin, Gonza y Mati',imagen:'https://gcovetta.github.io/martona-one/placas/resultado-talas-3-1.jpg',creado:'2026-12-12T21:00:00Z'}]; // 1: próximo partido vs St. Thomas (se reemplazó por rival sorpresa)
 function renderAvisos(){const box=$('avisos');if(!box)return;const recientes=AVISOS.filter(a=>Date.now()-Date.parse(a.creado)<14*864e5);
   const leido=avLeido();
-  $('avisos-list').innerHTML=recientes.map(a=>`<div class="avi${a.id>leido?' nuevo':''}"><b>${esc(a.titulo)}</b>${a.texto?`<p>${esc(a.texto)}</p>`:''}${a.imagen&&/^https:\/\//.test(a.imagen)?`<button type="button" class="avi-img" data-img="${esc(a.imagen)}" aria-label="Ver imagen en grande"><img src="${esc(a.imagen)}" alt="" loading="lazy"></button>`:''}${a.video?vidCard(VIDEOS[a.video]):''}<small>${new Date(a.creado).toLocaleString('es-AR',{weekday:'short',day:'numeric',month:'numeric',hour:'2-digit',minute:'2-digit'})}</small></div>`).join('');
+  recientes.sort((x,y)=>Date.parse(y.creado)-Date.parse(x.creado));const avR=a=>`<div class="avi${a.id>leido?' nuevo':''}"><b>${esc(a.titulo)}</b>${a.texto?`<p>${esc(a.texto)}</p>`:''}${a.imagen&&/^https:\/\//.test(a.imagen)?`<button type="button" class="avi-img" data-img="${esc(a.imagen)}" aria-label="Ver imagen en grande"><img src="${esc(a.imagen)}" alt="" loading="lazy"></button>`:''}${a.video?vidCard(VIDEOS[a.video]):''}<small>${new Date(a.creado).toLocaleString('es-AR',{weekday:'short',day:'numeric',month:'numeric',hour:'2-digit',minute:'2-digit'})}</small></div>`;
+  $('avisos-list').innerHTML=recientes.slice(0,2).map(avR).join('')+(recientes.length>2?`<details class="avold"><summary class="sub2" style="cursor:pointer;margin-top:8px">Ver anteriores (${recientes.length-2})</summary>${recientes.slice(2).map(avR).join('')}</details>`:'');
   const nuevos=recientes.filter(a=>a.id>leido).length;$('avisos-n').textContent=nuevos?`${nuevos} nuevo${nuevos>1?'s':''}`:'';
   renderPushCta();box.hidden=!probador()||(!recientes.length&&$('push-cta').hidden); // MODO PRUEBA: solo Garo
   if(recientes.length&&!$('v-partidos').hidden)setTimeout(()=>{try{localStorage.setItem(KEY+'-aviso',String(recientes[0].id))}catch(_){}},4000);
