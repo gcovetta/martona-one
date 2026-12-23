@@ -2226,7 +2226,7 @@ function vTodos(m){try{const {vot}=vPadron(m),R=VOT.rows[m.id]||{};return vot.si
 function vEstado(m){if(m.id==='prueba')return VTEST_FIN?'cerrada':'abierta';const c=VOT.cfg[m.id];if(c==='abierta'||c==='cerrada')return c;const [,z]=vWin(m);return Date.now()<z&&!vTodos(m)?'abierta':'cerrada'}
 const vLastReal=()=>M.filter(played).sort((a,b)=>b.date.localeCompare(a.date))[0];
 // PRUEBA (solo Garo): ?prueba-encuesta abre una encuesta de mentira con el último partido; no suma trofeos
-let VTEST=false,VTEST_FIN=false;try{if(/[?&]prueba-encuesta/.test(location.search))localStorage.setItem(KEY+'-vtest','1');VTEST=localStorage.getItem(KEY+'-vtest')==='1'}catch(_){}
+let VTEST=false,VTEST_FIN=false;try{if(/[?&]prueba-encuesta/.test(location.search))localStorage.setItem(KEY+'-vtest','1');VTEST=localStorage.getItem(KEY+'-vtest')==='1';VTEST_FIN=VTEST&&localStorage.getItem(KEY+'-vtestfin')==='1'}catch(_){}
 const vTestOn=()=>VTEST&&myId===GARO_ID;
 const vLast=()=>{const m=vLastReal();if(!m||!vTestOn())return m;return {...m,id:'prueba',asId:m.id}};
 // quién juega y quién vota: los que vinieron votan y pueden ser votados; los lesionados que fueron y el DT solo votan
@@ -2284,8 +2284,8 @@ document.addEventListener('click',async e=>{
     if(error){$('en-msg').textContent='No se pudo guardar, probá de nuevo';return}(VOT.rows[m.id]=VOT.rows[m.id]||{})[p.id]=data;enSel={};renderEncuesta();renderVitrina();return}
   const vt0=e.target.closest('[data-vtest="on"]');if(vt0&&isAdmin()&&myId===GARO_ID){VTEST=true;VTEST_FIN=false;try{localStorage.setItem(KEY+'-vtest','1')}catch(_){};showTab('partidos');renderEncuesta();renderVitrina();setTimeout(()=>$('encuesta').scrollIntoView({block:'start'}),60);return}
   const vt=e.target.closest('[data-vtest]');if(vt&&vTestOn()){const a=vt.dataset.vtest;
-    if(a==='fin'){VTEST_FIN=true;setTimeout(()=>{try{renderMiCarta()}catch(_){}},0)}else if(a==='volver'){VTEST_FIN=false;setTimeout(()=>{try{renderMiCarta()}catch(_){}},50);if(VOT.rows.prueba)delete VOT.rows.prueba[myId];await sb.from('teso_config').delete().eq('id',`vot:prueba:${myId}`)}
-    else if(a==='borrar'){setTimeout(()=>{try{renderMiCarta()}catch(_){}},50);await sb.from('teso_config').delete().like('id','vot:prueba:%');delete VOT.rows.prueba;VTEST=false;VTEST_FIN=false;try{localStorage.removeItem(KEY+'-vtest')}catch(_){}}
+    if(a==='fin'){VTEST_FIN=true;try{localStorage.setItem(KEY+'-vtestfin','1')}catch(_){};setTimeout(()=>{try{renderMiCarta()}catch(_){}},0)}else if(a==='volver'){VTEST_FIN=false;try{localStorage.removeItem(KEY+'-vtestfin')}catch(_){};setTimeout(()=>{try{renderMiCarta()}catch(_){}},50);if(VOT.rows.prueba)delete VOT.rows.prueba[myId];await sb.from('teso_config').delete().eq('id',`vot:prueba:${myId}`)}
+    else if(a==='borrar'){setTimeout(()=>{try{renderMiCarta()}catch(_){}},50);await sb.from('teso_config').delete().like('id','vot:prueba:%');delete VOT.rows.prueba;VTEST=false;VTEST_FIN=false;try{localStorage.removeItem(KEY+'-vtest');localStorage.removeItem(KEY+'-vtestfin')}catch(_){}}
     renderEncuesta();renderVitrina();return}
   const c=e.target.closest('[data-vcfg]');if(c&&isAdmin()){const m=vLastReal();if(!m)return;VOT.cfg[m.id]=c.dataset.vcfg;await sb.from('teso_config').upsert({id:'vot-cfg',data:VOT.cfg});renderEncuesta();renderVitrina()}
 });
@@ -2693,7 +2693,7 @@ document.addEventListener('mouseover',e=>{const f=e.target.closest('.face');if(f
 document.addEventListener('focusin',e=>{const f=e.target.closest('.face');if(f)showTip(f);else hideTip()});
 document.addEventListener('scroll',hideTip,true);
 /* ---------- app instalable y versiones ---------- */
-const APP_VERSION='3.26.1';
+const APP_VERSION='3.26.2';
 document.getElementById('verchip').textContent='v'+APP_VERSION;
 (function(){
   const w=document.querySelector('.wrap');const v=document.createElement('p');v.className='appver';v.textContent='Martona United · versión '+APP_VERSION;w.appendChild(v);
