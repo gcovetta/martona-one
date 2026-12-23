@@ -243,6 +243,12 @@ td.names .a{color:var(--muted)}
 .fx{font-size:.75rem;color:var(--muted);font-style:italic}
 .editwarn{background:rgba(247,168,35,.14);border:1px solid var(--alt);border-radius:10px;padding:10px 12px;font-size:.92rem}
 .linkbtn{background:none;border:0;padding:0;color:var(--gold);font:inherit;font-weight:700;text-decoration:underline;cursor:pointer}
+.hl-st{display:grid;gap:10px;margin:0;padding:0;list-style:none;counter-reset:hl}
+.hl-st li{display:flex;gap:12px;align-items:center;background:var(--surface2);border:1px solid var(--line);border-radius:14px;padding:12px;font-size:1.08rem;line-height:1.35}
+.hl-st li::before{counter-increment:hl;content:counter(hl);flex:none;width:34px;height:34px;border-radius:50%;background:var(--accent);color:var(--accent-ink);display:flex;align-items:center;justify-content:center;font-weight:800}
+.hl-big{width:100%;padding:16px;font-size:1.2rem;font-weight:700;border-radius:16px;border:0;background:var(--accent);color:var(--accent-ink);font-family:inherit;cursor:pointer}
+.ml-row{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}.ml-row .av{width:38px;height:38px;flex:none}
+.ml-row .nm{flex:1;min-width:0}.ml-row .nm small{display:block;color:var(--muted)}
 .cf-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(66px,1fr));gap:12px 8px}
 .cf-f{background:none;border:0;color:var(--ink);display:flex;flex-direction:column;align-items:center;gap:4px;font:inherit;cursor:pointer;padding:0;min-width:0}
 .cf-f .av{width:48px;height:48px;position:relative}
@@ -1305,6 +1311,12 @@ if(document.readyState==='complete')done();else addEventListener('load',done);se
         <p class="sub2" id="aviso-msg" aria-live="polite" style="margin:8px 0 0"></p><p class="sub2" id="aviso-diag" style="margin:6px 0 0;opacity:.75;font-size:12px"></p><button type="button" class="btn small" id="sw-force" hidden style="margin-top:6px">Forzar actualización del celular</button><details style="margin-top:6px" ontoggle="avisoDiag()"><summary class="sub2" style="font-size:12px">Registro de notificaciones</summary><pre id="aviso-log" style="white-space:pre-wrap;font-size:11px;margin:6px 0 0;user-select:text"></pre><button type="button" class="btn small" id="aviso-log-copy">Copiar registro</button></details>
         <details class="fold" style="margin-top:8px"><summary>Quiénes tienen los avisos activados <span id="subs-n"></span></summary><div id="subs-list" class="sub2" style="margin-top:6px"></div></details>
       </div>
+      <div class="panel" id="ml-panel">
+        <div class="toolbar"><h2>Mandar la app</h2><span class="sub2" id="ml-sum"></span></div>
+        <p class="sub2" style="margin:6px 0 8px">Cada jugador tiene su link: al abrirlo la app ya sabe quién es y le muestra cómo instalarla en su teléfono, paso a paso. El botón abre WhatsApp con el mensaje listo (directo a su chat si tiene el teléfono cargado).</p>
+        <div id="ml-list"></div>
+        <details style="margin-top:8px"><summary class="sub2" style="cursor:pointer">Ver el mensaje que se manda</summary><p class="sub2" id="ml-prev" style="white-space:pre-wrap;margin:6px 0 0"></p></details>
+      </div>
       <div class="panel" id="uso-panel" hidden>
         <div class="ph"><h2>Uso de la app</h2><select id="uso-dias" aria-label="Período"><option value="7">Últimos 7 días</option><option value="30">Últimos 30 días</option><option value="3650">Desde el inicio</option></select></div>
         <div id="uso-out"><p class="empty">Cargando…</p></div>
@@ -1458,6 +1470,22 @@ if(document.readyState==='complete')done();else addEventListener('load',done);se
 
 <div class="upd" id="upd" role="status" hidden><span>Hay una versión nueva de la app.</span><button type="button" class="btn small primary" id="upd-go">Actualizar</button></div>
 <div class="ioshint" id="ioshint" hidden><span>Instalá la app: tocá <b>Compartir</b> <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7"/><path d="M16 6l-4-4-4 4"/><path d="M12 2v13"/></svg> y después <b>Agregar a inicio</b>.</span><button type="button" class="qx" id="ioshint-x" aria-label="Cerrar aviso">✕</button></div>
+<div class="sheet-bg" id="hola" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="hl-t">
+    <button type="button" class="sh-x" id="hl-x" aria-label="Cerrar">✕</button>
+    <div style="text-align:center"><span id="hl-av"></span><h2 id="hl-t" style="margin:6px 0 0">¡Hola!</h2><div class="sh-sub" id="hl-sub">Esta es la app del Martona United</div></div>
+    <div id="hl-pick" hidden><p class="sub2" style="margin:0 0 8px;text-align:center">¿Quién sos? Tocá tu cara (es una sola vez)</p><div class="cf-g" id="hl-g"></div></div>
+    <div id="hl-and" hidden>
+      <button type="button" class="hl-big" id="hl-inst" hidden>Instalar Martona United</button>
+      <ol class="hl-st" id="hl-and-st"><li><span>Tocá los <b>tres puntitos ⋮</b> arriba a la derecha</span></li><li><span>Elegí <b>Instalar app</b> o <b>Agregar a pantalla principal</b></span></li><li><span>Tocá <b>Instalar</b>. Listo: el escudo queda en tu pantalla</span></li></ol>
+    </div>
+    <div id="hl-ios" hidden>
+      <ol class="hl-st"><li><span>Tocá el botón <b>Compartir</b> <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7"/><path d="M16 6l-4-4-4 4"/><path d="M12 2v13"/></svg> <span id="hl-ios-w">abajo en el medio</span></span></li><li><span>Bajá y tocá <b>Agregar a inicio</b></span></li><li><span>Tocá <b>Agregar</b> arriba a la derecha. Listo: el escudo queda en tu pantalla</span></li></ol>
+      <p class="sub2" id="hl-ios-x" style="margin:10px 0 0">¿No ves el botón Compartir? Abrí este link en <b>Safari</b>: <button type="button" id="hl-copy" style="background:none;border:0;color:var(--ink);text-decoration:underline;font:inherit;padding:0;cursor:pointer">copiar link</button></p>
+    </div>
+    <div id="hl-done" hidden><p style="margin:0;text-align:center;font-size:1.1rem">✅ Ya está, la app es tuya. Acá vas a confirmar si venís a los partidos.</p><button type="button" class="hl-big" id="hl-ok" style="margin-top:12px">Entrar</button></div>
+  </div>
+</div>
 <div class="sheet-bg" id="venis" hidden>
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="vs-t">
     <button type="button" class="sh-x" id="vs-x" aria-label="Cerrar">✕</button>
@@ -1635,7 +1663,7 @@ document.addEventListener('click',async e=>{
   if(e.target.closest('#cv-copy')){const t=$('cv-txt').value;try{await navigator.clipboard.writeText(t)}catch(_){$('cv-txt').select();document.execCommand('copy')}$('cv-ok').hidden=false;setTimeout(()=>$('cv-ok').hidden=true,2500)}});
 function showTab(t){
   if(t==='general'&&!isAdmin())t='partidos';
-  if(t==='general')setTimeout(()=>{renderConv(false);renderCF()},0);
+  if(t==='general')setTimeout(()=>{renderConv(false);renderCF();renderML()},0);
   document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===t));
   ['cancha','partidos','plantel','temas','camisetas','tesoreria','torneo','general','instalar'].forEach(v=>$('v-'+v).hidden=v!==t);
   if(typeof renderBday==='function')renderBday();
@@ -1941,6 +1969,51 @@ document.addEventListener('click',async e=>{
 });
 (function(){try{const q=new URLSearchParams(location.search);if(q.has('venis')){q.delete('venis');history.replaceState(null,'',location.pathname+(q.toString()?'?'+q:'')+location.hash);
   const go=()=>S.players.length?openVenis():setTimeout(go,300);setTimeout(go,300)}}catch(_){}})();
+
+/* ---------- mandar la app: link personal ?hola=<jugador> ---------- */
+const hlLink=p=>location.origin+location.pathname+'?hola='+encodeURIComponent(p.id);
+const hlMsg=p=>`¡Hola ${cfShort(p)}! 👋 Te paso la app del Martona United: ahí confirmás si venís a los partidos y ves la cancha, el plantel y las estadísticas.\n\nTocá este link y seguí los pasos (es un minuto):\n${hlLink(p)}`;
+function waNum(t){let d=String(t||'').replace(/\D/g,'');if(!d)return '';
+  if(d.startsWith('549')&&d.length===13)return d;if(d.startsWith('54'))d=d.slice(2);if(d.startsWith('9')&&d.length===11)d=d.slice(1);if(d.startsWith('0'))d=d.slice(1);
+  if(d.length===12){for(const n of [2,3,4])if(d.slice(n,n+2)==='15'){d=d.slice(0,n)+d.slice(n+2);break}}
+  return d.length===10?'549'+d:''}
+function renderML(){
+  if(!$('ml-panel')||!isAdmin())return;
+  if(USO===null&&sb){loadUso().then(renderML);USO=undefined}
+  const tiene=p=>Array.isArray(USO)&&USO.some(v=>v.jugador_id===p.id&&v.modo==='app');
+  const L=S.players.slice().sort((a,b)=>tiene(a)-tiene(b)||(a.nick||a.name).localeCompare(b.nick||b.name,'es'));
+  const n=L.filter(tiene).length;$('ml-sum').textContent=Array.isArray(USO)?`${n} de ${L.length} ya la tienen`:'';
+  $('ml-list').innerHTML=L.map(p=>{const num=waNum((CONT[p.id]||{}).tel),ok=tiene(p);
+    return `<div class="ml-row">${avatar({...p,inj:false},'')}<div class="nm"><b>${esc(cfShort(p))}</b><small>${ok?'✅ Ya tiene la app':num?'Sin la app · tiene teléfono':'Sin la app'}</small></div>
+    <a class="btn small" target="_blank" rel="noopener" href="https://wa.me/${num}?text=${encodeURIComponent(hlMsg(p))}">${ok?'Reenviar':'WhatsApp'}</a></div>`}).join('');
+  const ej=L[0];$('ml-prev').textContent=ej?hlMsg(ej):'';
+}
+function hlShow(id){$('hola').hidden=false;['hl-pick','hl-and','hl-ios','hl-done'].forEach(x=>$(x).hidden=x!==id)}
+function hlFor(){const p=myId&&byId(myId);
+  $('hl-av').innerHTML=p?avatar({...p,inj:false},''):'';$('hl-t').textContent=p?`¡Hola ${cfShort(p)}!`:'¡Hola!';
+  const ios=PLAT()==='iPhone',and=/android/i.test(navigator.userAgent);
+  if(!p){$('hl-sub').textContent='Esta es la app del Martona United';$('hl-g').innerHTML=cfPlayers().map(x=>cfFace(x,'','data-hlme')).join('');hlShow('hl-pick');return}
+  if(MODO()==='app'||(!ios&&!and)){$('hl-sub').textContent='';hlShow('hl-done');return}
+  $('hl-sub').textContent='Instalá la app en tu teléfono en 3 pasos';
+  if(and){hlShow('hl-and');$('hl-inst').hidden=!hlDef;$('hl-and-st').hidden=!!hlDef}
+  else{hlShow('hl-ios');const cr=/CriOS/.test(navigator.userAgent);$('hl-ios-w').textContent=cr?'arriba a la derecha':'abajo en el medio'}
+}
+let hlDef=null;addEventListener('beforeinstallprompt',e=>{hlDef=e;if(!$('hola').hidden&&!$('hl-and').hidden){$('hl-inst').hidden=false;$('hl-and-st').hidden=true}});
+addEventListener('appinstalled',()=>{if(!$('hola').hidden)hlShow('hl-done')});
+document.addEventListener('click',async e=>{
+  const m=e.target.closest('[data-hlme]');if(m){myId=m.dataset.hlme;try{localStorage.setItem(KEY+'-me',myId)}catch(_){};if(typeof renderMe==='function')renderMe();regVisita();hlFor();return}
+  if(e.target.closest('#hl-inst')&&hlDef){hlDef.prompt();const r=await hlDef.userChoice.catch(()=>({}));hlDef=null;if(r&&r.outcome==='accepted')hlShow('hl-done');else{$('hl-inst').hidden=true;$('hl-and-st').hidden=false}return}
+  if(e.target.closest('#hl-copy')){try{await navigator.clipboard.writeText(location.origin+location.pathname+(myId?'?hola='+myId:''));e.target.textContent='copiado ✓ · pegalo en Safari'}catch(_){}return}
+  if(e.target.closest('#hl-x')||e.target.closest('#hl-ok')||e.target.id==='hola'){$('hola').hidden=true}
+});
+setTimeout(function(){try{const q=new URLSearchParams(location.search),id=q.get('hola');
+  const go=f=>{const t=()=>S.players.length?f():setTimeout(t,300);setTimeout(t,300)};
+  if(q.has('hola')){q.delete('hola');history.replaceState(null,'',location.pathname+(q.toString()?'?'+q:'')+location.hash);
+    go(()=>{if(id&&byId(id)){myId=id;try{localStorage.setItem(KEY+'-me',myId)}catch(_){};if(typeof renderMe==='function')renderMe()}hlFor()});}
+  // app recién instalada y todavía no sabe quién es: se lo pregunta una vez
+  else if(MODO()==='app'&&!myId&&!q.has('venis')){let asked=false;try{asked=localStorage.getItem(KEY+'-hlask')==='1'}catch(_){}
+    if(!asked)go(()=>{if(!myId){try{localStorage.setItem(KEY+'-hlask','1')}catch(_){};hlFor()}})}
+}catch(e){console.warn(e)}},0);
 /* ---------- los que vienen (cancha) ---------- */
 const VN_KEY=KEY+'-vienen';
 // "Ver en cancha" desde ¿Quién viene?: guarda los ids confirmados y la cancha muestra solo a esos
@@ -2341,7 +2414,7 @@ document.addEventListener('mouseover',e=>{const f=e.target.closest('.face');if(f
 document.addEventListener('focusin',e=>{const f=e.target.closest('.face');if(f)showTip(f);else hideTip()});
 document.addEventListener('scroll',hideTip,true);
 /* ---------- app instalable y versiones ---------- */
-const APP_VERSION='3.14.3';
+const APP_VERSION='3.15.0';
 document.getElementById('verchip').textContent='v'+APP_VERSION;
 (function(){
   const w=document.querySelector('.wrap');const v=document.createElement('p');v.className='appver';v.textContent='Martona United · versión '+APP_VERSION;w.appendChild(v);
