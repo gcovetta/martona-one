@@ -261,7 +261,7 @@ body:not(.adm) .cf-f[data-cfv]{cursor:default}
 .mc-ic{flex:none;width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:1.2rem;color:#0c2618}
 .mc-al{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px;padding:10px 12px;border-radius:12px;background:var(--surface2);border:1px solid var(--line)}
 .fifa-w{display:flex;align-items:flex-end;justify-content:center;gap:10px;position:relative}.fifa-w img{width:min(170px,48vw);height:auto;border-radius:12px;filter:drop-shadow(0 8px 16px rgba(0,0,0,.35))}
-.fifa-sh{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--accent);color:var(--accent-ink);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;flex:none}
+.fifa-sh{width:32px;height:32px;border-radius:50%;border:1px solid var(--line);background:var(--accent);color:var(--accent-ink);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;flex:none}
 .en-cat{background:var(--surface2);border:1px solid var(--line);border-radius:14px;padding:10px;margin-top:10px}
 .en-ct{font-weight:700;margin:0 0 8px}
 .en-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(58px,1fr));gap:8px 4px}
@@ -271,8 +271,8 @@ body:not(.adm) .cf-f[data-cfv]{cursor:default}
 .en-f[aria-pressed="true"] .av{box-shadow:0 0 0 3px var(--gold)}.en-f[aria-pressed="true"] span.n{color:var(--gold);font-weight:700}
 .vi-row{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}.vi-row .av{width:38px;height:38px;flex:none}
 .vi-tr{margin-left:auto;display:flex;gap:8px;font-weight:700;white-space:nowrap}
-.mca-row{display:flex;gap:10px;align-items:stretch}.mca-row #mca-body{flex:none;flex-direction:column;align-items:center}.mca-row #mca-body img{width:min(140px,38vw)}
-.mca-row #mca-vit{flex:1;min-width:0;display:flex}.mca-row .vshelf{flex:1;display:flex;flex-direction:column}.mca-row .vs-row{flex:1;align-content:flex-end}.mca-row #mca-body .fifa-sh{position:absolute;right:-6px;bottom:-6px;width:38px;height:38px}.mca-row #mca-body{position:relative}
+.mca-row{display:flex;gap:10px;align-items:stretch}.mca-row .fifa-w{flex:none;flex-direction:column;align-items:center;position:relative}.mca-row .fifa-w img{width:min(140px,38vw)}
+.mca-row .vit-w{flex:1;min-width:0;display:flex}.mca-row .vshelf{flex:1;display:flex;flex-direction:column;justify-content:flex-end}.mca-row .fifa-w .fifa-sh{position:absolute;right:-4px;bottom:-4px;width:30px;height:30px}
 .vshelf.mini h3{font-size:.85rem}.vshelf.mini .vs-row{flex-wrap:wrap;gap:6px 2px;min-height:0}.vshelf.mini .vs-row>div{width:31%}.vshelf.mini .vs-note{display:none}
 .vshelf.mini .vs-cob{min-height:120px}.vshelf.mini .vs-web{width:48px;height:48px}.vshelf.mini .vs-empt{font-size:.78rem;text-align:center;padding:0 8px}
 .vs-cob{overflow:hidden}.vs-web{color:var(--muted);opacity:.6}
@@ -286,9 +286,13 @@ body:not(.adm) .cf-f[data-cfv]{cursor:default}
 .vs-l4 .vs-empt,.vs-l5 .vs-empt,.vs-l6 .vs-empt{margin-bottom:34px;position:relative;z-index:1}.vs-can{position:absolute;bottom:0;right:10%}.vs-bot{position:absolute;bottom:0;left:38%;transform:rotate(-4deg)}
 .vs-wood.sucia{background:linear-gradient(#6b4a2b,#3f2a15);filter:saturate(.6)}
 @media (prefers-reduced-motion:reduce){.vs-spider,.vs-fly,.vs-rat{animation:none}}
+.vs-on{min-height:0!important;padding:6px 2px 0!important;align-items:flex-end;justify-content:space-evenly!important}.vs-on>div{position:relative;width:auto!important;line-height:0}.vs-on svg{display:block}
+.vs-on .vs-c{position:absolute;top:-4px;right:-8px;margin:0;line-height:1.3;background:var(--gold);color:#231a00;border-radius:9px;padding:0 5px;font-size:.68rem}
+.vs-on+.vs-wood{margin-bottom:6px}
 .vs-cob{position:relative;justify-content:center;align-items:center;min-height:90px}.vs-web{position:absolute;top:0;left:0;color:var(--muted);opacity:.55}.vs-web.r{left:auto;right:0;transform:scaleX(-1)}
 .vs-empt{font-style:italic;color:var(--muted);font-size:.9rem}
 .vshelf{background:var(--surface2);border:1px solid var(--line);border-radius:14px;padding:10px 12px 12px}
+.vs-h{display:flex;align-items:center;justify-content:space-between;gap:6px}.vs-sh{width:28px!important;height:28px!important}
 .vshelf h3{margin:0 0 4px;font:italic 800 1rem var(--display);letter-spacing:.04em;text-transform:uppercase}
 .vs-row{display:flex;justify-content:space-around;align-items:flex-end;padding:4px 4px 0;min-height:84px}
 .vs-row>div{text-align:center}.vs-row .off{opacity:.22;filter:grayscale(1)}
@@ -884,7 +888,7 @@ if(document.readyState==='complete')done();else addEventListener('load',done);se
       </div>
       <div class="panel" id="micarta" hidden>
         <div class="toolbar"><h2>Tu carta y tu vitrina</h2></div>
-        <div class="mca-row"><div id="mca-body" class="fifa-w"></div><div id="mca-vit" hidden></div></div>
+        <div class="mca-row"><div id="mca-body" class="fifa-w"></div><div id="mca-vit" class="vit-w" hidden></div></div>
       </div>
       <div class="panel bdnews" id="bdnews">
         <div class="toolbar"><h2>Cumpleaños</h2><span class="sub2" id="bdnews-m"></span></div>
@@ -1581,8 +1585,7 @@ if(document.readyState==='complete')done();else addEventListener('load',done);se
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sh-name">
     <button type="button" class="sh-x" id="sh-x" aria-label="Cerrar">✕</button>
     <div id="sh-card"></div>
-    <div id="sh-fifa" class="fifa-w" hidden></div>
-    <div id="sh-vit" hidden></div>
+    <div class="mca-row"><div id="sh-fifa" class="fifa-w" hidden></div><div id="sh-vit" class="vit-w" hidden></div></div>
     <div class="sh-head" id="sh-head"><span id="sh-av"></span><div style="min-width:0"><h2 id="sh-name"></h2><div id="sh-sub" class="sh-sub"></div></div></div>
     <div class="sh-chips" id="sh-chips"></div>
     <div id="sh-shirt"></div>
@@ -1807,7 +1810,7 @@ function openSheet(id){
   $('sh-av').innerHTML=avatar(p,p.ideal?'ok':'');
   $('sh-name').textContent=p.name;
   $('sh-sub').textContent=[p.nick?`“${p.nick}”`:'',p.num?`N° ${p.num}`:''].filter(Boolean).join(' · ')||'Sin apodo ni número';
-  if(typeof renderCarta==='function'){if(!asLoaded&&sb)loadAsis().then(()=>{if(sheetId===id){renderCarta($('sh-fifa'),p,id===myId);renderShelf($('sh-vit'),p)}});renderCarta($('sh-fifa'),p,id===myId);renderShelf($('sh-vit'),p)}
+  if(typeof renderCarta==='function'){if(!asLoaded&&sb)loadAsis().then(()=>{if(sheetId===id){renderCarta($('sh-fifa'),p,id===myId);renderShelf($('sh-vit'),p,true)}});renderCarta($('sh-fifa'),p,id===myId);renderShelf($('sh-vit'),p,true)}
   const row=(k,v)=>`<dt>${k}</dt><dd>${v}</dd>`;
   $('sh-list').innerHTML=(p.ideal==='DT'?row('Rol','DT (director técnico)'):row('Ideal',p.ideal?POS[p.ideal].n:'Sin definir')+row('2ª opción',p.alt1?POS[p.alt1].n:'—')+row('3ª opción',p.alt2?POS[p.alt2].n:'—'))
     +row('Pierna',p.foot&&FOOT[p.foot]?`<span class="footv">${feet(p.foot,22)}</span>`:'Sin definir')+row('UF',p.guest?'Invitado':p.uf?esc(p.uf):'Sin cargar')+contactRows(p.id,row)+row('Cumpleaños',p.bday?bdayTxt(p.bday)+(p.byear?` de ${p.byear} · ${ageOf(p)} años`:''):(p.byear?`Año ${p.byear} · ${ageOf(p)} años`:'Sin cargar'))+row('Estado',p.inj?`<b style="color:#ff8a80">${injTxt(p)}</b>`:'Disponible')+(p.ideal!=='DT'?row('Goles',golesDe(p.id)?`⚽ ${golesDe(p.id)} en amistosos`:'0'):'');
@@ -2164,11 +2167,17 @@ document.addEventListener('change',e=>{if(e.target.id!=='mc-file')return;const f
 /* ---------- carta de jugador (estilo FIFA): se dibuja en un canvas para poder compartirla como imagen ---------- */
 const FIFA_POS={ARQ:'ARQ',DFI:'LI',DFC:'DFC',DFD:'LD',MI:'MI',MC:'MC',MD:'MD',ENG:'EN',DLI:'EI',DCN:'DC',DLD:'ED'};
 const BOOT_UP='M2.2 14.6c-.4-2.6.6-4.6 2.6-5.8l6.6-4.3c1.4-.9 3-.6 3.7.8l1.2 2.4c.6 1.1 1.7 1.8 3 2l6.4 1c2.4.4 3.9 1.9 3.9 3.8v.9H2.9c-.4 0-.7-.4-.7-.8z';
+// copa como imagen (para dibujarla en canvas): arma un SVG suelto con los degradés y el dibujo del símbolo
+const cupCache={};
+function cupImg(k){if(cupCache[k])return cupCache[k];const sym=document.getElementById('cup-'+k);if(!sym)return Promise.resolve(null);
+  const defs=[...document.querySelectorAll('linearGradient[id^="cg"]')].map(g=>g.outerHTML).join('');
+  const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 60 80" width="120" height="160"><defs>${defs}</defs>${sym.innerHTML}</svg>`;
+  return cupCache[k]=new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg)})}
 function cartaStats(p){
   const MS=M.filter(played);let pj=0,no=0,g=0,e=0,d=0;
   MS.forEach(m=>{const v=(AS[m.id]||{})[p.id];if(v==='si'){pj++;const a=+m.gf,b=+m.gc;if(a>b)g++;else if(a===b)e++;else d++}else if(v==='no')no++});
   let tr={};try{tr=trofeos()[p.id]||{}}catch(_){}
-  return {pj,goles:golesDe(p.id),pres:pj+no?Math.round(pj/(pj+no)*100)+'%':'—',gep:`${g}-${e}-${d}`,tr:VCATS.filter(([k])=>tr[k]).map(([k,ic])=>ic+tr[k]).join('   ')};
+  return {pj,goles:golesDe(p.id),pres:pj+no?Math.round(pj/(pj+no)*100)+'%':'—',gep:`${g}-${e}-${d}`,tr:VCATS.filter(([k])=>tr[k]).map(([k])=>[k,tr[k]])};
 }
 const cartaCache={};
 async function cartaImg(p){
@@ -2205,15 +2214,35 @@ async function cartaImg(p){
   const stat=(X,Y,v,l)=>{x.textAlign='left';let k=1;const fit=()=>{x.font=`800 ${50*k}px "Barlow Condensed",sans-serif`;const a=x.measureText(v).width;x.font=`700 ${34*k}px "Barlow Condensed",sans-serif`;return a+x.measureText(' '+l).width};
     while(fit()>215&&k>.6)k-=.05;x.font=`800 ${50*k}px "Barlow Condensed",sans-serif`;x.fillText(v,X,Y);const w=x.measureText(v).width;x.font=`700 ${34*k}px "Barlow Condensed",sans-serif`;x.fillText(' '+l,X+w,Y)};
   stat(72,668,String(st.pj),'PJ');stat(318,668,String(st.goles),'GOLES');stat(72,746,st.pres,'PRES');stat(318,746,st.gep,'G-E-P');
-  x.textAlign='center';if(st.tr){x.font='700 34px "Barlow Condensed",sans-serif';x.fillText(st.tr,W/2,800,520)}
-  x.globalAlpha=.75;x.font='700 24px "Barlow Condensed",sans-serif';x.fillText('MÁS 40 · SENIOR B · ADUES',W/2,st.tr?846:822);x.globalAlpha=1;
+  x.textAlign='center';if(st.tr.length){const imgs=await Promise.all(st.tr.map(([k])=>cupImg(k))),n=st.tr.length,cw=Math.min(54,480/n),ch=cw*4/3,x0=W/2-n*cw/2;
+    x.font='800 26px "Barlow Condensed",sans-serif';st.tr.forEach(([k,c],i)=>{const im=imgs[i],cx=x0+i*cw;if(im)x.drawImage(im,cx+4,762,cw-8,(cw-8)*4/3);if(c>1){x.fillStyle='#13502b';x.fillText('x'+c,cx+cw/2,762+(cw-8)*4/3+20);x.fillStyle=ink}})}
+  x.globalAlpha=.75;x.font='700 24px "Barlow Condensed",sans-serif';x.fillText('MÁS 40 · SENIOR B · ADUES',W/2,st.tr.length?864:822);x.globalAlpha=1;
   const url=c.toDataURL('image/png');cartaCache[p.id]={key,url};return url;
 }
+async function vitrinaImg(p){
+  try{await document.fonts.load('italic 800 44px "Barlow Condensed"')}catch(_){}
+  let t={};try{t=trofeos()[p.id]||{}}catch(_){}const won=VCATS.filter(([k])=>t[k]);
+  const W=600,rows=Math.max(1,Math.ceil(won.length/5)),H=won.length?200+rows*150:300,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
+  x.fillStyle='#0c2618';x.fillRect(0,0,W,H);x.beginPath();x.roundRect(16,16,W-32,H-32,28);x.fillStyle='#f3ead9';x.fill();
+  const ink='#13261a';x.fillStyle=ink;x.textAlign='left';x.font='italic 800 44px "Barlow Condensed",sans-serif';x.fillText(('Vitrina de '+(p.nick||p.name.split(' ')[0])).toUpperCase(),44,76,440);
+  const cr=document.querySelector('img.crest');if(cr)x.drawImage(cr,W-104,30,64,64);
+  const plank=y=>{const g=x.createLinearGradient(0,y,0,y+18);g.addColorStop(0,'#8a5a2b');g.addColorStop(1,'#5e3a17');x.fillStyle=g;x.beginPath();x.roundRect(40,y,W-80,18,4);x.fill();x.fillStyle='#3d250e';x.fillRect(44,y+18,W-88,6)};
+  if(won.length){const imgs=await Promise.all(won.map(([k])=>cupImg(k)));for(let r=0;r<rows;r++){const y0=104+r*150,base=y0+112;plank(base);
+      won.slice(r*5,r*5+5).forEach(([k],col)=>{const i=r*5+col,inRow=Math.min(5,won.length-r*5),cw=100,x0=W/2-inRow*cw/2+col*cw;if(imgs[i])x.drawImage(imgs[i],x0+16,base-91,68,91);
+        if(t[k]>1){x.fillStyle='#f2c318';x.beginPath();x.roundRect(x0+cw-34,base-98,34,24,12);x.fill();x.fillStyle='#231a00';x.textAlign='center';x.font='800 20px "Barlow Condensed",sans-serif';x.fillText('x'+t[k],x0+cw-17,base-80)}})}}
+  else{x.textAlign='center';x.fillStyle='#6b7a68';x.font='italic 700 30px "Barlow Condensed",sans-serif';const n=vCerradas();x.fillText(n?'🕸️  Vitrina vacía… '+n+' fecha'+(n>1?'s':'')+' sin copas  🕷️':'Vitrina vacía… por ahora',W/2,160)}
+  if(!won.length)plank(H-104);
+  x.textAlign='center';x.fillStyle='#6b7a68';x.font='700 24px "Barlow Condensed",sans-serif';x.fillText('MARTONA UNITED · MÁS 40',W/2,H-46);
+  return c.toDataURL('image/png')}
+async function shareImg(url,name,title){const blob=await (await fetch(url)).blob(),f=new File([blob],name,{type:'image/png'});
+  try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title});return}}catch(e){if(e&&e.name==='AbortError')return}
+  const a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove()}
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-vshare]');if(!b)return;const p=byId(b.dataset.vshare);if(!p)return;shareImg(await vitrinaImg(p),`vitrina-${(p.nick||p.name).replace(/\s+/g,'-').toLowerCase()}.png`,'Mi vitrina · Martona United')});
 async function cartaShare(p){const url=await cartaImg(p);const blob=await (await fetch(url)).blob(),f=new File([blob],`carta-${(p.nick||p.name).replace(/\s+/g,'-').toLowerCase()}.png`,{type:'image/png'});
   try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'Mi carta · Martona United'});return}}catch(e){if(e&&e.name==='AbortError')return}
   const a=document.createElement('a');a.href=url;a.download=f.name;document.body.appendChild(a);a.click();a.remove()}
 async function renderCarta(box,p,mine){if(!box)return;if(!p||p.ideal==='DT'){box.hidden=true;return}
-  box.hidden=false;const url=await cartaImg(p);box.innerHTML=`<img src="${url}" alt="Carta de ${esc(p.nick||p.name)}"><button type="button" class="fifa-sh" data-carta="${p.id}" aria-label="${mine?'Compartir mi carta':'Compartir carta'}" title="Compartir"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7"/><path d="M16 6l-4-4-4 4"/><path d="M12 2v13"/></svg></button>`}
+  box.hidden=false;const url=await cartaImg(p);box.innerHTML=`<img src="${url}" alt="Carta de ${esc(p.nick||p.name)}"><button type="button" class="fifa-sh" data-carta="${p.id}" aria-label="${mine?'Compartir mi carta':'Compartir carta'}" title="Compartir"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7"/><path d="M16 6l-4-4-4 4"/><path d="M12 2v13"/></svg></button>`}
 function renderMiCarta(){try{const p=myId&&byId(myId),box=$('micarta');if(!box)return;if(!p||p.ideal==='DT'){box.hidden=true;return}
   if(!asLoaded&&sb){loadAsis().then(()=>{renderCarta($('mca-body'),p,true);renderShelf($('mca-vit'),p,true)})}renderCarta($('mca-body'),p,true).catch(()=>{});renderShelf($('mca-vit'),p,true);box.hidden=false}catch(_){}}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-carta]');if(b){const p=byId(b.dataset.carta);if(p)cartaShare(p)}});
@@ -2293,8 +2322,8 @@ function vVacia(n,mini){const L=Math.min(n,6),sz=(mini?40:56)+L*(mini?7:10);
 function renderShelf(box,p,mini){if(!box)return;if(!p||p.ideal==='DT'){box.hidden=true;return}
   let t={};try{t=trofeos()[p.id]||{}}catch(_){}
   const won=VCATS.filter(([k])=>t[k]);
-  box.innerHTML=`<div class="vshelf${won.length?'':' vs-empty'}${mini?' mini':''}"><h3>${mini?'Vitrina':'Vitrina de '+esc(p.nick||p.name.split(' ')[0])}</h3>`+(won.length
-    ?`<div class="vs-row">${won.map(([k,,n])=>`<div title="${esc(n)}">${cupSvg(k,mini?34:46)}<span class="vs-c">x${t[k]}</span></div>`).join('')}</div><div class="vs-wood"></div><p class="vs-note">${won.map(([,,n])=>n.replace(/ del partido| o el gol de la fecha/,'')).join(' · ')}</p>`
+  box.innerHTML=`<div class="vshelf${won.length?'':' vs-empty'}${mini?' mini':''}"><div class="vs-h"><h3>${mini?'Vitrina':'Vitrina de '+esc(p.nick||p.name.split(' ')[0])}</h3><button type="button" class="fifa-sh vs-sh" data-vshare="${p.id}" aria-label="Compartir vitrina" title="Compartir vitrina"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7"/><path d="M16 6l-4-4-4 4"/><path d="M12 2v13"/></svg></button></div>`+(won.length
+    ?Array.from({length:Math.ceil(won.length/(mini?3:5))},(_,r)=>won.slice(r*(mini?3:5),(r+1)*(mini?3:5))).map(row=>`<div class="vs-row vs-on">${row.map(([k,,n])=>`<div title="${esc(n)}">${cupSvg(k,mini?34:46)}${t[k]>1?`<span class="vs-c">x${t[k]}</span>`:''}</div>`).join('')}</div><div class="vs-wood"></div>`).join('')+`<p class="vs-note">${won.map(([,,n])=>n.replace(/ del partido| o el gol de la fecha/,'')).join(' · ')}</p>`
     :vVacia(vCerradas(),mini))+`</div>`;box.hidden=false}
 function vMsg(m){const cs=vCats(m),r=vResultados(m.id,cs),nm=id=>{const p=byId(id);return p?(p.nick||p.name.split(' ')[0]):''};
   return `🏆 *Los ganadores vs ${m.rival} (${m.gf}-${m.gc})*\n\n`+cs.map(([k,ic,t])=>`${ic} ${t}: *${r[k].map(nm).join(' y ')||'vacante'}*`).join('\n')+`\n\nMirá la vitrina en la app 👉 ${location.origin+location.pathname}`}
@@ -2716,7 +2745,7 @@ document.addEventListener('mouseover',e=>{const f=e.target.closest('.face');if(f
 document.addEventListener('focusin',e=>{const f=e.target.closest('.face');if(f)showTip(f);else hideTip()});
 document.addEventListener('scroll',hideTip,true);
 /* ---------- app instalable y versiones ---------- */
-const APP_VERSION='3.27.1';
+const APP_VERSION='3.28.0';
 document.getElementById('verchip').textContent='v'+APP_VERSION;
 (function(){
   const w=document.querySelector('.wrap');const v=document.createElement('p');v.className='appver';v.textContent='Martona United · versión '+APP_VERSION;w.appendChild(v);
