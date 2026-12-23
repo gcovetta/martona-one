@@ -1173,6 +1173,7 @@ if(document.readyState==='complete')done();else addEventListener('load',done);se
         <details class="spcomp tnadm" id="as-adm" hidden><summary>Cargar asistencia</summary>
           <div class="tsform"><label for="as-m" class="full">Partido<select id="as-m"></select></label></div>
           <div class="btns" style="margin:8px 0"><button type="button" class="btn small" id="as-all">Los que faltan cargar: vinieron (lesionados aparte)</button></div>
+          <p id="as-pre" hidden style="margin:8px 0;padding:10px 12px;border-radius:12px;background:var(--surface2);border:1px solid var(--line);font-size:.9rem">📋 Precargado con lo que respondieron en <b>¿Quién viene?</b> Revisá si alguno al final no vino. <button type="button" class="btn small" id="as-pre-ok">Ya lo revisé</button></p>
           <div id="as-edit"></div>
           <p class="err" id="as-err" hidden></p>
         </details>
@@ -2421,7 +2422,7 @@ document.addEventListener('mouseover',e=>{const f=e.target.closest('.face');if(f
 document.addEventListener('focusin',e=>{const f=e.target.closest('.face');if(f)showTip(f);else hideTip()});
 document.addEventListener('scroll',hideTip,true);
 /* ---------- app instalable y versiones ---------- */
-const APP_VERSION='3.15.3';
+const APP_VERSION='3.16.0';
 document.getElementById('verchip').textContent='v'+APP_VERSION;
 (function(){
   const w=document.querySelector('.wrap');const v=document.createElement('p');v.className='appver';v.textContent='Martona United · versión '+APP_VERSION;w.appendChild(v);
@@ -2989,7 +2990,19 @@ function renderGoleadores(){const g={};GOLES_AMISTOSOS.forEach(p=>Object.entries
 
 // ---- asistencia: se guarda en teso_config (id 'asistencia'): {partidoId:{jugadorId:'si'|'no'|'les'}} ----
 let AS={},asLoaded=false,asSel='',asT=null;
-async function loadAsis(){if(!sb||asLoaded)return;asLoaded=true;const {data,error}=await sb.from('teso_config').select('data').eq('id','asistencia').maybeSingle();if(!error&&data&&data.data)AS=data.data;renderAsis()}
+async function loadAsis(){if(!sb||asLoaded)return;asLoaded=true;const {data,error}=await sb.from('teso_config').select('data').eq('id','asistencia').maybeSingle();if(!error&&data&&data.data)AS=data.data;renderAsis();if(!error&&isAdmin())asPrefill()}
+// partidos jugados sin asistencia cargada: se precarga con lo que respondieron en ¿Quién viene? (vino / no vino / lesionado)
+async function asPrefill(){
+  const MS=M.filter(played).filter(m=>m.date&&!(AS[m.id]&&Object.keys(AS[m.id]).length));if(!MS.length)return;
+  let aux=[];try{const {data:ax}=await sb.from('teso_config').select('data').eq('id','conf-aux').maybeSingle();if(ax&&ax.data&&Array.isArray(ax.data.ids))aux=ax.data.ids}catch(_){}
+  let hizo=false;
+  for(const m of MS){const {data,error}=await sb.from('teso_config').select('id,data').like('id',`conf:${m.date}:%`);if(error||!data||!data.length)continue;
+    const r={};data.forEach(x=>{const id=x.id.split(':').slice(2).join(':');if(x.data&&x.data.r)r[id]=x.data.r});
+    const a={};S.players.filter(p=>p.ideal!=='DT').forEach(p=>{const v=r[p.id];
+      if(v==='si')a[p.id]='si';else if(v==='no')a[p.id]='no';else if(v==='les'||(!v&&p.inj))a[p.id]='les';else if(!v&&aux.includes(p.id))a[p.id]='nop'});
+    if(Object.keys(a).length){AS[m.id]=a;AS._pre=AS._pre||{};AS._pre[m.id]=true;hizo=true}}
+  if(hizo){saveAsis();renderAsis()}
+}
 function saveAsis(){clearTimeout(asT);asT=setTimeout(async()=>{if(!sb)return;const {error}=await sb.from('teso_config').upsert({id:'asistencia',data:AS});const e=$('as-err');if(e){e.hidden=!error;e.textContent=error?'No se pudo guardar: '+error.message:''}},400)}
 function renderAsis(){
   const tb=$('as-tbl');if(!tb)return;
@@ -3004,12 +3017,14 @@ function renderAsis(){
   if(!asSel||!MS.some(m=>m.id===asSel))asSel=MS.length?MS[MS.length-1].id:'';
   $('as-m').innerHTML=MS.slice().reverse().map(m=>`<option value="${esc(m.id)}"${m.id===asSel?' selected':''}>${m.date.slice(8,10)}/${m.date.slice(5,7)} · vs ${esc(m.rival)} (${m.gf}-${m.gc})</option>`).join('');
   const cur=AS[asSel]||{};
+  $('as-pre').hidden=!(AS._pre&&AS._pre[asSel]);
   $('as-edit').innerHTML=pl.slice().sort((a,b)=>nm(a).localeCompare(nm(b),'es')).map(p=>`<div class="asrow"><span>${who(p)}${p.inj?'<small class="asl">✚ lesionado</small>':''}</span><div class="segs" role="group" aria-label="Asistencia de ${nm(p)}">${[['si','Vino','✓'],['no','No vino','✗'],['les','Lesionado','✚'],['nop','No estaba en el plantel','○']].map(([v,t,i])=>`<button type="button" class="seg asb" data-as="${esc(p.id)}" data-v="${v}" aria-pressed="${cur[p.id]===v}" aria-label="${t}: ${nm(p)}" title="${t}">${i}</button>`).join('')}</div></div>`).join('');
 }
 document.addEventListener('click',e=>{const b=e.target.closest('[data-as]');if(b){const pid=b.dataset.as,v=b.dataset.v;AS[asSel]=AS[asSel]||{};if(AS[asSel][pid]===v)delete AS[asSel][pid];else AS[asSel][pid]=v;saveAsis();renderAsis();return}
   if(e.target.closest('#as-all')){AS[asSel]=AS[asSel]||{};S.players.filter(p=>p.ideal!=='DT').forEach(p=>{if(!AS[asSel][p.id])AS[asSel][p.id]=p.inj?'les':'si'});saveAsis();renderAsis()}});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-gol]');if(b)openSheet(b.dataset.gol)});
 document.addEventListener('change',e=>{if(e.target.id==='as-m'){asSel=e.target.value;renderAsis()}});
+document.addEventListener('click',e=>{if(e.target.closest('#as-pre-ok')&&AS._pre){delete AS._pre[asSel];saveAsis();renderAsis()}});
 
 // historial contra cada rival (a partir de los partidos jugados)
 function renderHistRiv(){const el=$('hr-list');if(!el)return;
