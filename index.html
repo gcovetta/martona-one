@@ -2052,6 +2052,9 @@ const MC_DESDE='2026-12';
 function renderMiCuota(){const box=$('micuota');if(!box)return;
   const p=myId&&byId(myId);
   if(!p||p.ideal==='DT'||(TS.cfg.exentos||[]).includes(p.id)){box.hidden=true;return}
+  // la rueda de auxilio tampoco ve su cuota
+  if(CF.aux===null){box.hidden=true;if(sb&&!renderMiCuota.ax){renderMiCuota.ax=1;sb.from('teso_config').select('data').eq('id','conf-aux').maybeSingle().then(({data})=>{if(CF.aux===null)CF.aux=data&&data.data&&Array.isArray(data.data.ids)?data.data.ids:[];renderMiCuota()})}return}
+  if(CF.aux.includes(p.id)){box.hidden=true;return}
   if(!isAdmin()&&!TS.pubLoaded){box.hidden=true;pullTSPub();return}
   const hoy=ym(new Date()),meses=[];for(let m=MC_DESDE;m<=hoy;m=mesAdd(m,1))meses.push(m);
   const st=m=>{const x=pagoDe(p.id,m);return x?(x.estado==='ok'?'ok':'rev'):'no'};
@@ -2480,7 +2483,7 @@ document.addEventListener('mouseover',e=>{const f=e.target.closest('.face');if(f
 document.addEventListener('focusin',e=>{const f=e.target.closest('.face');if(f)showTip(f);else hideTip()});
 document.addEventListener('scroll',hideTip,true);
 /* ---------- app instalable y versiones ---------- */
-const APP_VERSION='3.21.0';
+const APP_VERSION='3.21.1';
 document.getElementById('verchip').textContent='v'+APP_VERSION;
 (function(){
   const w=document.querySelector('.wrap');const v=document.createElement('p');v.className='appver';v.textContent='Martona United · versión '+APP_VERSION;w.appendChild(v);
