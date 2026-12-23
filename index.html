@@ -255,6 +255,8 @@ body:not(.adm) .cf-adm{display:none!important}
 body.adm .cf-pub{display:none!important}
 body:not(.adm) #cf-cancha{grid-column:1/-1}
 body:not(.adm) .cf-f[data-cfv]{cursor:default}
+.mc-mini{padding:10px 14px!important}.mc-mini .toolbar{display:none}
+.mc-line{display:flex;align-items:center;gap:8px;font-size:.92rem}.mc-dot{width:22px;height:22px;border-radius:50%;background:var(--ok);color:#0c2618;display:inline-flex;align-items:center;justify-content:center;font-weight:800;font-size:.8rem;flex:none}
 .mc-st{display:flex;align-items:center;gap:12px;margin-top:6px}.mc-st b{font-size:1.15rem}
 .mc-ic{flex:none;width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:1.2rem;color:#0c2618}
 .mc-al{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px;padding:10px 12px;border-radius:12px;background:var(--surface2);border:1px solid var(--line)}
@@ -2088,6 +2090,8 @@ function renderMiCuota(){const box=$('micuota');if(!box)return;
   $('mc-mes').textContent=mesTxt(m);
   const al=TS.cfg.alias?`<div class="mc-al"><span class="sub2">Transferí al alias</span><b id="mc-alias">${esc(TS.cfg.alias)}</b><button type="button" class="btn small" id="mc-copy">Copiar</button></div>`:'<p class="sub2" style="margin:10px 0 0">Pedile el alias a los tesoreros (Agus, Garo o Javi).</p>';
   let h='';
+  const mini=s0==='ok'&&!deben.length;box.classList.toggle('mc-mini',mini);
+  if(mini){$('mc-body').innerHTML=`<div class="mc-line"><span class="mc-dot">✓</span><span>Cuota de ${mesTxt(m).split(' ')[0].toLowerCase()}: <b>${x&&+x.monto===0?'compensada':'pagada'}</b></span></div>`;box.hidden=false;return}
   if(s0==='ok')h=`<div class="mc-st"><span class="mc-ic" style="background:var(--ok)">✓</span><div><b>${x&&+x.monto===0?'Compensada':'Pagada'}</b><div class="sub2">${x&&+x.monto===0?'Se descontó de otro pago':'Gracias, estás al día'}</div></div></div>`;
   else if(s0==='rev')h=`<div class="mc-st"><span class="mc-ic" style="background:var(--alt)">⏳</span><div><b>Comprobante enviado</b><div class="sub2">Falta que lo confirme un tesorero</div></div></div>`;
   else h=`<div class="mc-st"><span class="mc-ic" style="background:var(--bad);color:#fff">!</span><div><b>Pendiente · ${window._plata(cuotaP(p.id,m))}</b><div class="sub2">Cuando transfieras, subí el comprobante acá</div></div></div>${al}<button type="button" class="btn primary" id="mc-up" style="width:100%;margin-top:10px">Subir comprobante</button>`;
@@ -2626,7 +2630,7 @@ document.addEventListener('mouseover',e=>{const f=e.target.closest('.face');if(f
 document.addEventListener('focusin',e=>{const f=e.target.closest('.face');if(f)showTip(f);else hideTip()});
 document.addEventListener('scroll',hideTip,true);
 /* ---------- app instalable y versiones ---------- */
-const APP_VERSION='3.23.1';
+const APP_VERSION='3.23.2';
 document.getElementById('verchip').textContent='v'+APP_VERSION;
 (function(){
   const w=document.querySelector('.wrap');const v=document.createElement('p');v.className='appver';v.textContent='Martona United · versión '+APP_VERSION;w.appendChild(v);
