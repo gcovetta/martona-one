@@ -2171,15 +2171,17 @@ let VOT={rows:{},cfg:{},loaded:false},enSel={};
 async function loadVot(){if(!sb)return;const [a,b]=await Promise.all([sb.from('teso_config').select('id,data').like('id','vot:%'),sb.from('teso_config').select('data').eq('id','vot-cfg').maybeSingle()]);
   VOT.rows={};(a.data||[]).forEach(r=>{const [,mid,...rest]=r.id.split(':');const vid=rest.join(':');(VOT.rows[mid]=VOT.rows[mid]||{})[vid]=r.data||{}});
   VOT.cfg=(b.data&&b.data.data)||{};VOT.loaded=true;renderEncuesta();renderVitrina();try{renderMiCarta()}catch(_){}}
-const vWin=m=>{const d=new Date(m.date+'T09:00:00');const a=new Date(d.getTime()+864e5),z=new Date(d.getTime()+3*864e5);return [a.getTime(),z.getTime()]};
-function vEstado(m){const c=VOT.cfg[m.id];if(c==='abierta'||c==='cerrada')return c;const [a,z]=vWin(m),n=Date.now();return n<a?'antes':n<z?'abierta':'cerrada'}
+// se abre apenas se carga el resultado y cierra el día siguiente a las 19 hs, o antes si ya respondieron todos
+const vWin=m=>{const d=new Date(m.date+'T19:00:00');return [new Date(m.date+'T00:00:00').getTime(),d.getTime()+864e5]};
+function vTodos(m){try{const {vot}=vPadron(m),R=VOT.rows[m.id]||{};return vot.size>0&&[...vot].every(id=>R[id])}catch(_){return false}}
+function vEstado(m){const c=VOT.cfg[m.id];if(c==='abierta'||c==='cerrada')return c;const [,z]=vWin(m);return Date.now()<z&&!vTodos(m)?'abierta':'cerrada'}
 const vLast=()=>M.filter(played).sort((a,b)=>b.date.localeCompare(a.date))[0];
 // quién juega y quién vota: los que vinieron votan y pueden ser votados; los lesionados que fueron y el DT solo votan
 function vPadron(m){const A=AS[m.id]||{},jug=S.players.filter(p=>p.ideal!=='DT');
   let can=jug.filter(p=>A[p.id]==='si');if(!can.length)can=jug.filter(p=>!p.inj);
   const vot=new Set([...can.map(p=>p.id),...jug.filter(p=>A[p.id]==='les'||p.inj).map(p=>p.id),...S.players.filter(p=>p.ideal==='DT').map(p=>p.id)]);
   return {can,vot}}
-function vResultados(mid){const R=VOT.rows[mid]||{},out={};VCATS.forEach(([k])=>{const c={};Object.values(R).forEach(v=>{if(v[k])c[v[k]]=(c[v[k]]||0)+1});const mx=Math.max(0,...Object.values(c));out[k]=mx?Object.keys(c).filter(id=>c[id]===mx):[]});return out}
+function vResultados(mid){const R=VOT.rows[mid]||{},out={};VCATS.forEach(([k])=>{const c={};Object.values(R).forEach(v=>{if(v[k]&&!v.novi)c[v[k]]=(c[v[k]]||0)+1});const mx=Math.max(0,...Object.values(c));out[k]=mx?Object.keys(c).filter(id=>c[id]===mx):[]});return out}
 function trofeos(){const t={};M.filter(played).forEach(m=>{if(vEstado(m)!=='cerrada'||!VOT.rows[m.id])return;const r=vResultados(m.id);VCATS.forEach(([k])=>r[k].forEach(id=>{t[id]=t[id]||{};t[id][k]=(t[id][k]||0)+1}))});return t}
 function renderEncuesta(){const box=$('encuesta');if(!box)return;try{
   const m=vLast(),p=myId&&byId(myId);if(!m||!VOT.loaded){box.hidden=true;return}
@@ -2188,10 +2190,11 @@ function renderEncuesta(){const box=$('encuesta');if(!box)return;try{
   if(est==='abierta'){
     if(!p||!vot.has(p.id)){box.hidden=true;return}
     $('en-t').textContent='Votá la fecha';const [,z]=vWin(m);$('en-sub').innerHTML=vs;
-    if(yo){$('en-body').innerHTML=`<p style="margin:6px 0 0">✅ Ya votaste. Los ganadores se ven cuando cierre la encuesta${VOT.cfg[m.id]==='abierta'?'':` (el ${new Date(z).toLocaleDateString('es-AR',{weekday:'long'})} a las 9)`}.</p>`;box.hidden=false;return}
+    if(yo&&yo.novi){$('en-body').innerHTML=`<p style="margin:6px 0 0">👀 Marcaste que no viste el partido. Los ganadores se ven cuando voten todos o el ${new Date(z).toLocaleDateString('es-AR',{weekday:'long'})} a las 19.</p>`;box.hidden=false;return}
+    if(yo){$('en-body').innerHTML=`<p style="margin:6px 0 0">✅ Ya votaste. Los ganadores se ven cuando voten todos${VOT.cfg[m.id]==='abierta'?'':` o el ${new Date(z).toLocaleDateString('es-AR',{weekday:'long'})} a las 19`}.</p>`;box.hidden=false;return}
     const opts=can.filter(x=>x.id!==p.id).sort((a,b)=>(a.nick||a.name).localeCompare(b.nick||b.name,'es'));
     $('en-body').innerHTML=`<p class="sub2" style="margin:4px 0 0">Votan los que fueron y el DT · no te podés votar a vos</p>`+VCATS.map(([k,ic,t,sub])=>`<div class="en-cat"><p class="en-ct">${ic} ${t}${sub?` <span class="sub2" style="font-weight:400">· ${sub}</span>`:''}</p><div class="en-g">${opts.map(x=>`<button type="button" class="en-f" data-env="${k}" data-pid="${x.id}" aria-pressed="${enSel[k]===x.id}">${avatar({...x,inj:false},'')}<span class="n">${esc(x.nick||x.name.split(' ')[0])}</span></button>`).join('')}</div></div>`).join('')
-      +`<button type="button" class="btn primary" id="en-send" style="width:100%;margin-top:12px">Mandar mi voto</button><p class="sub2" id="en-msg" style="margin:6px 0 0;text-align:center" aria-live="polite"></p>`;
+      +`<button type="button" class="btn primary" id="en-send" style="width:100%;margin-top:12px">Mandar mi voto</button><button type="button" class="btn" id="en-novi" style="width:100%;margin-top:8px">No vi el partido</button><p class="sub2" id="en-msg" style="margin:6px 0 0;text-align:center" aria-live="polite"></p>`;
     box.hidden=false;return}
   if(est==='cerrada'&&VOT.rows[m.id]&&Date.now()-vWin(m)[1]<4*864e5){
     const r=vResultados(m.id);$('en-t').textContent='Los ganadores de la fecha';$('en-sub').innerHTML=vs;
@@ -2202,16 +2205,17 @@ function renderVitrina(){const el=$('vi-list');if(!el)return;try{
   ids.sort((a,b)=>(t[b].figura||0)-(t[a].figura||0)||tot(b)-tot(a));
   $('vi-n').textContent=ids.length?`${ids.reduce((a,id)=>a+tot(id),0)} trofeos`:'';
   el.innerHTML=ids.length?ids.map((id,i)=>{const p=byId(id);return `<div class="vi-row"><span class="sub2" style="width:16px">${i+1}</span>${avatar({...p,inj:false},'')}<span>${esc(p.nick||p.name)}</span><span class="vi-tr">${VCATS.filter(([k])=>t[id][k]).map(([k,ic])=>`<span title="${k}">${ic}${t[id][k]}</span>`).join('')}</span></div>`}).join('')
-    :'<p class="empty">Todavía no hay trofeos. El día después de cada partido se abre la votación: figura, muralla, pulmón y la jugada de la fecha.</p>';
+    :'<p class="empty">Todavía no hay trofeos. Cuando se carga el resultado de un partido se abre la votación (figura, muralla, pulmón y la jugada de la fecha) hasta el día siguiente a las 19.</p>';
   // control para Garo/admin
   const m=vLast(),va=$('vi-adm');if(va&&m){const est=vEstado(m),n=Object.keys(VOT.rows[m.id]||{}).length,{vot}=vPadron(m);
-    va.innerHTML=`<div class="sub2">Encuesta vs ${esc(m.rival)} (${m.date.slice(8,10)}/${m.date.slice(5,7)}): <b>${est==='abierta'?'abierta':est==='antes'?'se abre mañana':'cerrada'}</b> · ${n} de ${vot.size} votaron</div>
+    va.innerHTML=`<div class="sub2">Encuesta vs ${esc(m.rival)} (${m.date.slice(8,10)}/${m.date.slice(5,7)}): <b>${est==='abierta'?'abierta':'cerrada'}</b> · ${n} de ${vot.size} respondieron · cierra ${new Date(vWin(m)[1]).toLocaleDateString('es-AR',{weekday:'long',day:'numeric',month:'numeric'})} 19 hs o cuando respondan todos</div>
     <div class="btns" style="margin-top:6px">${est==='abierta'?`<button type="button" class="btn small" data-vcfg="cerrada">Cerrar ahora</button>`:`<button type="button" class="btn small" data-vcfg="abierta">Abrir ahora</button>`}${est==='cerrada'&&n?`<a class="btn small primary" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(vMsg(m))}">Resultados al grupo</a>`:''}</div>`}
   }catch(_){}}
 function vMsg(m){const r=vResultados(m.id),nm=id=>{const p=byId(id);return p?(p.nick||p.name.split(' ')[0]):''};
   return `🏆 *Los ganadores vs ${m.rival} (${m.gf}-${m.gc})*\n\n`+VCATS.map(([k,ic,t])=>`${ic} ${t}: *${r[k].map(nm).join(' y ')||'-'}*`).join('\n')+`\n\nMirá la vitrina en la app 👉 ${location.origin+location.pathname}`}
 document.addEventListener('click',async e=>{
   const b=e.target.closest('[data-env]');if(b){enSel[b.dataset.env]=b.dataset.pid;document.querySelectorAll(`[data-env="${b.dataset.env}"]`).forEach(x=>x.setAttribute('aria-pressed',x===b?'true':'false'));const mm=$('en-msg');if(mm)mm.textContent='';return}
+  if(e.target.closest('#en-novi')){const m=vLast(),p=myId&&byId(myId);if(!m||!p||!sb)return;const data={novi:true,t:Date.now()};const {error}=await sb.from('teso_config').upsert({id:`vot:${m.id}:${p.id}`,data});if(error){$('en-msg').textContent='No se pudo guardar, probá de nuevo';return}(VOT.rows[m.id]=VOT.rows[m.id]||{})[p.id]=data;enSel={};renderEncuesta();renderVitrina();return}
   if(e.target.closest('#en-send')){const m=vLast(),p=myId&&byId(myId);if(!m||!p||!sb)return;const falt=VCATS.filter(([k])=>!enSel[k]).length;
     if(falt){$('en-msg').textContent=`Te falta${falt>1?'n':''} ${falt} categoría${falt>1?'s':''}`;return}
     $('en-msg').textContent='Guardando…';const data={...enSel,t:Date.now()};const {error}=await sb.from('teso_config').upsert({id:`vot:${m.id}:${p.id}`,data});
@@ -2622,7 +2626,7 @@ document.addEventListener('mouseover',e=>{const f=e.target.closest('.face');if(f
 document.addEventListener('focusin',e=>{const f=e.target.closest('.face');if(f)showTip(f);else hideTip()});
 document.addEventListener('scroll',hideTip,true);
 /* ---------- app instalable y versiones ---------- */
-const APP_VERSION='3.23.0';
+const APP_VERSION='3.23.1';
 document.getElementById('verchip').textContent='v'+APP_VERSION;
 (function(){
   const w=document.querySelector('.wrap');const v=document.createElement('p');v.className='appver';v.textContent='Martona United · versión '+APP_VERSION;w.appendChild(v);
