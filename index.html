@@ -803,7 +803,7 @@ if(document.readyState==='complete')done();else addEventListener('load',done);se
         <div id="outWrap" style="display:flex;flex-direction:column;gap:8px" hidden><h2>Fuera de esta táctica</h2><div class="faces" id="outFaces" style="justify-content:flex-start"></div>
         <span style="color:var(--muted);font-size:.85rem" id="outTxt"></span></div>
         <div class="strip"><h2>DT</h2><div class="faces" id="dtFaces"></div></div>
-        <div style="display:flex;flex-direction:column;gap:8px"><h2>Sin posición cargada</h2><div class="faces" id="noPos" style="justify-content:flex-start"></div>
+        <div id="noPosW" style="display:flex;flex-direction:column;gap:8px;border-top:1px solid var(--line);padding-top:12px"><h2>Sin posición cargada</h2><div class="faces" id="noPos" style="justify-content:flex-start"></div>
         <span style="color:var(--muted);font-size:.85rem">Tocá una cara para ver su ficha y cargarle la posición.</span></div>
       </div>
     </div>
@@ -1629,6 +1629,7 @@ document.addEventListener('click',async e=>{
 function showTab(t){
   if(t==='general'&&!isAdmin())t='partidos';
   if(t==='general')setTimeout(()=>{renderConv(false);renderCF();renderML()},0);
+  if(t==='cancha')setTimeout(vnDefault,0);
   document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===t));
   ['cancha','partidos','plantel','temas','camisetas','tesoreria','torneo','general','instalar'].forEach(v=>$('v-'+v).hidden=v!==t);
   if(typeof renderBday==='function')renderBday();
@@ -1901,7 +1902,7 @@ document.addEventListener('click',async e=>{
   if(e.target.closest('#cf-ref')){await cfLoad(CF.fecha);renderCF();return}
   if(e.target.closest('#cf-link')){const t=cfLink();try{await navigator.clipboard.writeText(t)}catch(_){}cfOk('Link copiado: '+t);return}
   if(e.target.closest('#cf-cancha')){const ids=cfPlayers().filter(p=>cfState(p)==='si').map(p=>p.id);if(!ids.length){cfOk('Todavía no hay confirmados');return}
-    VN={ids,on:true};vnSave();showTab('cancha');setTimeout(()=>$('vn-ban').scrollIntoView({block:'start'}),50);return}
+    VN_USER=true;VN={ids,on:true};vnSave();showTab('cancha');setTimeout(()=>$('vn-ban').scrollIntoView({block:'start'}),50);return}
   if(e.target.closest('#cf-conv')){const L=cfPlayers(),n=L.filter(p=>cfState(p)==='si').map(cfFull);
     const lesX=L.filter(p=>CF.res[p.id]==='les'&&!p.inj).map(cfFull);
     const c=cvLoad();c.fecha=CF.fecha;$('cv-fecha').value=CF.fecha;c.txt=cvText({...c,names:n,lesExtra:lesX});cvSave(c);$('cv-txt').value=c.txt;cvWa();
@@ -1990,9 +1991,13 @@ const VN_KEY=KEY+'-vienen';
 // "Ver en cancha" desde ¿Quién viene?: guarda los ids confirmados y la cancha muestra solo a esos
 let VN={ids:[],on:false};try{const v=JSON.parse(localStorage.getItem(VN_KEY)||'{}');if(Array.isArray(v.ids))VN=v}catch(e){}
 let VN_IDS=null;
-function vnApply(){VN_IDS=VN.on&&VN.ids.length?new Set(VN.ids):null;const b=$('vn-ban');if(b){b.hidden=!VN_IDS;$('vn-sum').textContent=VN_IDS?`(${VN.ids.length})`:''}}
+function vnApply(){VN_IDS=VN.on&&VN.ids.length?new Set(VN.ids):null;const b=$('vn-ban');if(b){b.hidden=!VN_IDS;$('vn-sum').textContent=VN_IDS?`(${VN.ids.length})${CF.fecha?' · '+cfDia(CF.fecha):''}`:''}}
+let VN_USER=false;
+// al abrir Cancha, por defecto se ven los confirmados del próximo partido (si hay); "Ver todos" lo apaga en esta sesión
+async function vnDefault(){if(VN_USER||!sb)return;try{if(!CF.loaded)await cfLoad();const ids=cfPlayers().filter(p=>cfState(p)==='si').map(p=>p.id);
+  VN={ids,on:ids.length>0};vnApply();render()}catch(_){}}
 function vnSave(){try{localStorage.setItem(VN_KEY,JSON.stringify(VN))}catch(e){}vnApply();render()}
-document.addEventListener('click',e=>{if(e.target.closest('#vn-all')){VN.on=false;vnSave()}});
+document.addEventListener('click',e=>{if(e.target.closest('#vn-all')){VN_USER=true;VN.on=false;vnSave()}});
 /* ---------- cancha ---------- */
 // arma las caras de un puesto según qué opciones están prendidas
 function zoneFaces(k,ip,ap){
@@ -2028,7 +2033,7 @@ function renderCancha(C){
   const dt=zoneFaces('DT',C.idealP.DT,C.altP.DT);
   $('dtFaces').innerHTML=dt.any?dt.html:'<span style="color:var(--muted);font-size:.9rem">Todavía sin elegir</span>';
   const np=sorted().filter(p=>!p.ideal);
-  $('noPos').innerHTML=np.length?np.map(p=>face(p,'')).join(''):'<span style="color:var(--muted);font-size:.9rem">Todos cargaron su posición.</span>';
+  $('noPos').innerHTML=np.map(p=>face(p,'')).join('');$('noPosW').hidden=!np.length;
 
   const need={ARQ:0,DEF:0,MED:0,ATA:0},li={ARQ:0,DEF:0,MED:0,ATA:0},la={ARQ:0,DEF:0,MED:0,ATA:0},lh={ARQ:0,DEF:0,MED:0,ATA:0};
   Object.entries(POS).forEach(([k,v])=>{if(v.l==='DT')return;need[v.l]+=v.need||0});
@@ -2385,7 +2390,7 @@ document.addEventListener('mouseover',e=>{const f=e.target.closest('.face');if(f
 document.addEventListener('focusin',e=>{const f=e.target.closest('.face');if(f)showTip(f);else hideTip()});
 document.addEventListener('scroll',hideTip,true);
 /* ---------- app instalable y versiones ---------- */
-const APP_VERSION='3.16.2';
+const APP_VERSION='3.16.3';
 document.getElementById('verchip').textContent='v'+APP_VERSION;
 (function(){
   const w=document.querySelector('.wrap');const v=document.createElement('p');v.className='appver';v.textContent='Martona United · versión '+APP_VERSION;w.appendChild(v);
