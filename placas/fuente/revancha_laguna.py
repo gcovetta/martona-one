@@ -1,4 +1,4 @@
-# uso: python3 revancha_laguna.py "Sábado 26/12" "Estar en cancha 16:30 hs" salida.jpg
+# uso: python3 revancha_laguna.py "Sábado 26/12 · Cancha 7" "Estar en cancha 16:30 hs" salida.jpg
 # F: carpeta con NSJP.ttf (Noto Serif JP variable) y Lora-Italic.ttf (Lora Italic variable), de Google Fonts
 import sys,os
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
