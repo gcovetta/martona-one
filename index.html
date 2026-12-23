@@ -1791,8 +1791,10 @@ let myId='';try{myId=localStorage.getItem(KEY+'-me')||''}catch(e){}
 const meLocked=()=>{try{return !isAdmin()&&!!(myId&&byId(myId))}catch(_){return false}};
 const canPickDT=()=>{try{return isAdmin()}catch(_){return false}};
 function renderMe(){const p=myId&&byId(myId);$('meAv').innerHTML=p?avatar(p,''):'';$('meBtn').classList.toggle('has',!!p);updNav()}
-// la Cancha la ven solo los admin y el DT (el que eligió el perfil de DT)
-const canCancha=()=>{try{if(isAdmin())return true;const p=myId&&byId(myId);return !!(p&&p.ideal==='DT')}catch(_){return false}};
+// la Cancha la ven solo Garo y el DT (el que eligió el perfil de DT)
+// Garo (admin con su perfil) y el DT; el resto de los admin no
+const GARO_ID='p12';
+const canCancha=()=>{try{const p=myId&&byId(myId);if(isAdmin()&&myId===GARO_ID)return true;return !!(p&&p.ideal==='DT')}catch(_){return false}};
 const esDTsolo=()=>{try{if(isAdmin())return false;const p=myId&&byId(myId);return !!(p&&p.ideal==='DT')}catch(_){return false}};
 function updNav(){const ok=canCancha(),dt=esDTsolo();$('tab-instalar').hidden=MODO()==='app'&&!isAdmin();$('tab-cancha').hidden=!ok;$('tab-tesoreria').hidden=dt;
   $('bn-more').style.gridTemplateColumns=`repeat(${dt?4:5},1fr)`;if(dt&&!$('v-tesoreria').hidden)showTab('partidos');
@@ -2545,7 +2547,7 @@ document.addEventListener('mouseover',e=>{const f=e.target.closest('.face');if(f
 document.addEventListener('focusin',e=>{const f=e.target.closest('.face');if(f)showTip(f);else hideTip()});
 document.addEventListener('scroll',hideTip,true);
 /* ---------- app instalable y versiones ---------- */
-const APP_VERSION='3.22.0';
+const APP_VERSION='3.22.1';
 document.getElementById('verchip').textContent='v'+APP_VERSION;
 (function(){
   const w=document.querySelector('.wrap');const v=document.createElement('p');v.className='appver';v.textContent='Martona United · versión '+APP_VERSION;w.appendChild(v);
