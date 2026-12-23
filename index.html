@@ -1650,6 +1650,7 @@ document.addEventListener('click',async e=>{
   if(e.target.closest('#cv-reset')){const c=cvLoad();c.nAuto=true;cvSave(c);cvRebuild();return}
   if(e.target.closest('#cv-copy')){const t=$('cv-txt').value;try{await navigator.clipboard.writeText(t)}catch(_){$('cv-txt').select();document.execCommand('copy')}$('cv-ok').hidden=false;setTimeout(()=>$('cv-ok').hidden=true,2500)}});
 function showTab(t){
+  if(t==='cancha'&&typeof canCancha==='function'&&!canCancha())t='partidos';
   if(t==='general')setTimeout(()=>{renderConv(false);renderCF();renderML()},0);
   if(t==='cancha')setTimeout(vnDefault,0);
   document.querySelectorAll('.tabs button[data-tab]').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===t));
@@ -1758,7 +1759,13 @@ function openSheet(id){
 }
 // "Mi perfil": cada uno marca cuál es su ficha (queda guardado en su celular)
 let myId='';try{myId=localStorage.getItem(KEY+'-me')||''}catch(e){}
-function renderMe(){const p=myId&&byId(myId);$('meAv').innerHTML=p?avatar(p,''):'';$('meBtn').classList.toggle('has',!!p)}
+function renderMe(){const p=myId&&byId(myId);$('meAv').innerHTML=p?avatar(p,''):'';$('meBtn').classList.toggle('has',!!p);updNav()}
+// la Cancha la ven solo los admin y el DT (el que eligió el perfil de DT)
+const canCancha=()=>{try{if(isAdmin())return true;const p=myId&&byId(myId);return !!(p&&p.ideal==='DT')}catch(_){return false}};
+function updNav(){const ok=canCancha();$('tab-cancha').hidden=!ok;
+  document.querySelector('.tabs.bnav').style.gridTemplateColumns=`repeat(${ok?5:4},1fr)`;
+  const cc=$('cf-cancha');if(cc)cc.hidden=!ok;
+  if(!ok&&!$('v-cancha').hidden)showTab('partidos')}
 $('meBtn').onclick=()=>{if(myId&&byId(myId))openSheet(myId);else{showTab('plantel');const m=$('meHint');if(m){m.hidden=false;m.scrollIntoView({behavior:'smooth',block:'center'})}}};
 $('sh-me').onclick=()=>{const was=myId===sheetId;myId=was?'':sheetId;try{localStorage.setItem(KEY+'-me',myId)}catch(e){};renderMe();if(was){closeSheet();$('meBtn').click()}else openSheet(sheetId)};
 function closeSheet(){$('sheet').hidden=true;sheetId=null;clearInterval(window._cnT)}
@@ -2416,7 +2423,7 @@ document.addEventListener('mouseover',e=>{const f=e.target.closest('.face');if(f
 document.addEventListener('focusin',e=>{const f=e.target.closest('.face');if(f)showTip(f);else hideTip()});
 document.addEventListener('scroll',hideTip,true);
 /* ---------- app instalable y versiones ---------- */
-const APP_VERSION='3.18.3';
+const APP_VERSION='3.19.0';
 document.getElementById('verchip').textContent='v'+APP_VERSION;
 (function(){
   const w=document.querySelector('.wrap');const v=document.createElement('p');v.className='appver';v.textContent='Martona United · versión '+APP_VERSION;w.appendChild(v);
@@ -3246,7 +3253,7 @@ const isAdmin=()=>{try{return localStorage.getItem(KEY+'-admin')==='1'}catch(e){
 let adminOpen=false,adminErr='';
 async function sha(t){const d=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));return [...new Uint8Array(d)].map(x=>x.toString(16).padStart(2,'0')).join('')}
 function renderAdmin(){
-  const on=isAdmin();document.body.classList.toggle('adm',on);$('tab-general').hidden=false;$('mform').hidden=!on;if(!$('v-general').hidden)renderCF();
+  const on=isAdmin();document.body.classList.toggle('adm',on);if(typeof updNav==='function')updNav();$('tab-general').hidden=false;$('mform').hidden=!on;if(!$('v-general').hidden)renderCF();
   document.querySelectorAll('.match').forEach(m=>{m.classList.toggle('ro',!on);m.tabIndex=on?0:-1;if(on)m.removeAttribute('aria-disabled');else m.setAttribute('aria-disabled','true')});
   $('adminbox').innerHTML=on
     ?`<span class="sub2">Modo admin activo: podés cargar y editar partidos.</span><button type="button" class="linkbtn" id="adm-out">Salir</button>`
