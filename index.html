@@ -259,6 +259,14 @@ body:not(.adm) .cf-f[data-cfv]{cursor:default}
 .mc-ic{flex:none;width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:1.2rem;color:#0c2618}
 .mc-al{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px;padding:10px 12px;border-radius:12px;background:var(--surface2);border:1px solid var(--line)}
 .fifa-w{display:flex;flex-direction:column;align-items:center;gap:10px}.fifa-w img{width:min(240px,70vw);height:auto;border-radius:16px;filter:drop-shadow(0 10px 20px rgba(0,0,0,.35))}
+.en-cat{background:var(--surface2);border:1px solid var(--line);border-radius:14px;padding:10px;margin-top:10px}
+.en-ct{font-weight:700;margin:0 0 8px}
+.en-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(58px,1fr));gap:8px 4px}
+.en-f{background:none;border:0;color:var(--ink);font:inherit;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px;padding:0;min-width:0}
+.en-f .av{width:44px;height:44px}.en-f span.n{font-size:.72rem;max-width:58px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.en-f[aria-pressed="true"] .av{box-shadow:0 0 0 3px var(--gold)}.en-f[aria-pressed="true"] span.n{color:var(--gold);font-weight:700}
+.vi-row{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}.vi-row .av{width:38px;height:38px;flex:none}
+.vi-tr{margin-left:auto;display:flex;gap:8px;font-weight:700;white-space:nowrap}
 .cf-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(66px,1fr));gap:12px 8px}
 .cf-f{background:none;border:0;color:var(--ink);display:flex;flex-direction:column;align-items:center;gap:4px;font:inherit;cursor:pointer;padding:0;min-width:0}
 .cf-f .av{width:48px;height:48px;position:relative}
@@ -841,6 +849,10 @@ if(document.readyState==='complete')done();else addEventListener('load',done);se
         <div id="mc-body"></div>
         <input type="file" id="mc-file" accept="image/*,application/pdf" hidden>
       </div>
+      <div class="panel" id="encuesta" hidden>
+        <div class="toolbar"><h2 id="en-t">Votá la fecha</h2><span class="sub2" id="en-sub"></span></div>
+        <div id="en-body"></div>
+      </div>
       <div class="panel" id="micarta" hidden>
         <div class="toolbar"><h2>Tu carta</h2><span class="sub2">se actualiza con cada partido</span></div>
         <div id="mca-body" class="fifa-w"></div>
@@ -1180,6 +1192,11 @@ if(document.readyState==='complete')done();else addEventListener('load',done);se
         </details>
       </div>
 
+      <div class="panel" id="vitrina">
+        <div class="toolbar"><h2>Vitrina de trofeos</h2><span class="sub2" id="vi-n"></span></div>
+        <div id="vi-adm" class="cf-adm" style="margin:6px 0 10px"></div>
+        <div id="vi-list"></div>
+      </div>
       <div class="panel">
         <div class="toolbar"><h2>Historial contra rivales</h2><span class="sub2" id="hr-n"></span></div>
         <div id="hr-list"></div>
@@ -2095,7 +2112,8 @@ const BOOT_UP='M2.2 14.6c-.4-2.6.6-4.6 2.6-5.8l6.6-4.3c1.4-.9 3-.6 3.7.8l1.2 2.4
 function cartaStats(p){
   const MS=M.filter(played);let pj=0,no=0,g=0,e=0,d=0;
   MS.forEach(m=>{const v=(AS[m.id]||{})[p.id];if(v==='si'){pj++;const a=+m.gf,b=+m.gc;if(a>b)g++;else if(a===b)e++;else d++}else if(v==='no')no++});
-  return {pj,goles:golesDe(p.id),pres:pj+no?Math.round(pj/(pj+no)*100)+'%':'—',gep:`${g}-${e}-${d}`};
+  let tr={};try{tr=trofeos()[p.id]||{}}catch(_){}
+  return {pj,goles:golesDe(p.id),pres:pj+no?Math.round(pj/(pj+no)*100)+'%':'—',gep:`${g}-${e}-${d}`,tr:VCATS.filter(([k])=>tr[k]).map(([k,ic])=>ic+tr[k]).join('   ')};
 }
 const cartaCache={};
 async function cartaImg(p){
@@ -2132,7 +2150,8 @@ async function cartaImg(p){
   const stat=(X,Y,v,l)=>{x.textAlign='left';let k=1;const fit=()=>{x.font=`800 ${50*k}px "Barlow Condensed",sans-serif`;const a=x.measureText(v).width;x.font=`700 ${34*k}px "Barlow Condensed",sans-serif`;return a+x.measureText(' '+l).width};
     while(fit()>215&&k>.6)k-=.05;x.font=`800 ${50*k}px "Barlow Condensed",sans-serif`;x.fillText(v,X,Y);const w=x.measureText(v).width;x.font=`700 ${34*k}px "Barlow Condensed",sans-serif`;x.fillText(' '+l,X+w,Y)};
   stat(72,668,String(st.pj),'PJ');stat(318,668,String(st.goles),'GOLES');stat(72,746,st.pres,'PRES');stat(318,746,st.gep,'G-E-P');
-  x.textAlign='center';x.globalAlpha=.75;x.font='700 24px "Barlow Condensed",sans-serif';x.fillText('MÁS 40 · SENIOR B · ADUES',W/2,822);x.globalAlpha=1;
+  x.textAlign='center';if(st.tr){x.font='700 34px "Barlow Condensed",sans-serif';x.fillText(st.tr,W/2,800,520)}
+  x.globalAlpha=.75;x.font='700 24px "Barlow Condensed",sans-serif';x.fillText('MÁS 40 · SENIOR B · ADUES',W/2,st.tr?846:822);x.globalAlpha=1;
   const url=c.toDataURL('image/png');cartaCache[p.id]={key,url};return url;
 }
 async function cartaShare(p){const url=await cartaImg(p);const blob=await (await fetch(url)).blob(),f=new File([blob],`carta-${(p.nick||p.name).replace(/\s+/g,'-').toLowerCase()}.png`,{type:'image/png'});
@@ -2143,6 +2162,62 @@ async function renderCarta(box,p,mine){if(!box)return;if(!p||p.ideal==='DT'){box
 function renderMiCarta(){try{const p=myId&&byId(myId),box=$('micarta');if(!box)return;if(!p||p.ideal==='DT'){box.hidden=true;return}
   if(!asLoaded&&sb){loadAsis().then(()=>renderCarta($('mca-body'),p,true))}renderCarta($('mca-body'),p,true).catch(()=>{});box.hidden=false}catch(_){}}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-carta]');if(b){const p=byId(b.dataset.carta);if(p)cartaShare(p)}});
+
+/* ---------- encuesta post partido y trofeos ----------
+   votos en teso_config, una fila por votante: id 'vot:<partido>:<jugador>' data {figura,muralla,pulmon,jugada}
+   control manual (Garo/admin) en id 'vot-cfg' data {<partido>:'abierta'|'cerrada'} */
+const VCATS=[['figura','⭐','Figura del partido'],['muralla','🛡️','La muralla','mejor en el fondo'],['pulmon','💚','El pulmón','el que más corrió'],['jugada','⚽','La jugada o el gol de la fecha']];
+let VOT={rows:{},cfg:{},loaded:false},enSel={};
+async function loadVot(){if(!sb)return;const [a,b]=await Promise.all([sb.from('teso_config').select('id,data').like('id','vot:%'),sb.from('teso_config').select('data').eq('id','vot-cfg').maybeSingle()]);
+  VOT.rows={};(a.data||[]).forEach(r=>{const [,mid,...rest]=r.id.split(':');const vid=rest.join(':');(VOT.rows[mid]=VOT.rows[mid]||{})[vid]=r.data||{}});
+  VOT.cfg=(b.data&&b.data.data)||{};VOT.loaded=true;renderEncuesta();renderVitrina();try{renderMiCarta()}catch(_){}}
+const vWin=m=>{const d=new Date(m.date+'T09:00:00');const a=new Date(d.getTime()+864e5),z=new Date(d.getTime()+3*864e5);return [a.getTime(),z.getTime()]};
+function vEstado(m){const c=VOT.cfg[m.id];if(c==='abierta'||c==='cerrada')return c;const [a,z]=vWin(m),n=Date.now();return n<a?'antes':n<z?'abierta':'cerrada'}
+const vLast=()=>M.filter(played).sort((a,b)=>b.date.localeCompare(a.date))[0];
+// quién juega y quién vota: los que vinieron votan y pueden ser votados; los lesionados que fueron y el DT solo votan
+function vPadron(m){const A=AS[m.id]||{},jug=S.players.filter(p=>p.ideal!=='DT');
+  let can=jug.filter(p=>A[p.id]==='si');if(!can.length)can=jug.filter(p=>!p.inj);
+  const vot=new Set([...can.map(p=>p.id),...jug.filter(p=>A[p.id]==='les'||p.inj).map(p=>p.id),...S.players.filter(p=>p.ideal==='DT').map(p=>p.id)]);
+  return {can,vot}}
+function vResultados(mid){const R=VOT.rows[mid]||{},out={};VCATS.forEach(([k])=>{const c={};Object.values(R).forEach(v=>{if(v[k])c[v[k]]=(c[v[k]]||0)+1});const mx=Math.max(0,...Object.values(c));out[k]=mx?Object.keys(c).filter(id=>c[id]===mx):[]});return out}
+function trofeos(){const t={};M.filter(played).forEach(m=>{if(vEstado(m)!=='cerrada'||!VOT.rows[m.id])return;const r=vResultados(m.id);VCATS.forEach(([k])=>r[k].forEach(id=>{t[id]=t[id]||{};t[id][k]=(t[id][k]||0)+1}))});return t}
+function renderEncuesta(){const box=$('encuesta');if(!box)return;try{
+  const m=vLast(),p=myId&&byId(myId);if(!m||!VOT.loaded){box.hidden=true;return}
+  const est=vEstado(m),{can,vot}=vPadron(m),R=VOT.rows[m.id]||{},yo=p&&R[p.id];
+  const vs=`vs ${esc(m.rival)} ${m.gf}-${m.gc}`;
+  if(est==='abierta'){
+    if(!p||!vot.has(p.id)){box.hidden=true;return}
+    $('en-t').textContent='Votá la fecha';const [,z]=vWin(m);$('en-sub').innerHTML=vs;
+    if(yo){$('en-body').innerHTML=`<p style="margin:6px 0 0">✅ Ya votaste. Los ganadores se ven cuando cierre la encuesta${VOT.cfg[m.id]==='abierta'?'':` (el ${new Date(z).toLocaleDateString('es-AR',{weekday:'long'})} a las 9)`}.</p>`;box.hidden=false;return}
+    const opts=can.filter(x=>x.id!==p.id).sort((a,b)=>(a.nick||a.name).localeCompare(b.nick||b.name,'es'));
+    $('en-body').innerHTML=`<p class="sub2" style="margin:4px 0 0">Votan los que fueron y el DT · no te podés votar a vos</p>`+VCATS.map(([k,ic,t,sub])=>`<div class="en-cat"><p class="en-ct">${ic} ${t}${sub?` <span class="sub2" style="font-weight:400">· ${sub}</span>`:''}</p><div class="en-g">${opts.map(x=>`<button type="button" class="en-f" data-env="${k}" data-pid="${x.id}" aria-pressed="${enSel[k]===x.id}">${avatar({...x,inj:false},'')}<span class="n">${esc(x.nick||x.name.split(' ')[0])}</span></button>`).join('')}</div></div>`).join('')
+      +`<button type="button" class="btn primary" id="en-send" style="width:100%;margin-top:12px">Mandar mi voto</button><p class="sub2" id="en-msg" style="margin:6px 0 0;text-align:center" aria-live="polite"></p>`;
+    box.hidden=false;return}
+  if(est==='cerrada'&&VOT.rows[m.id]&&Date.now()-vWin(m)[1]<4*864e5){
+    const r=vResultados(m.id);$('en-t').textContent='Los ganadores de la fecha';$('en-sub').innerHTML=vs;
+    $('en-body').innerHTML=VCATS.map(([k,ic,t])=>`<div class="vi-row"><span style="font-size:1.4rem">${ic}</span><span style="flex:1">${t}</span><b>${r[k].map(id=>esc((byId(id)||{}).nick||((byId(id)||{}).name||'').split(' ')[0])).join(' y ')||'—'}</b></div>`).join('');box.hidden=false;return}
+  box.hidden=true}catch(_){box.hidden=true}}
+function renderVitrina(){const el=$('vi-list');if(!el)return;try{
+  const t=trofeos(),ids=Object.keys(t).filter(id=>byId(id)),tot=id=>Object.values(t[id]).reduce((a,b)=>a+b,0);
+  ids.sort((a,b)=>(t[b].figura||0)-(t[a].figura||0)||tot(b)-tot(a));
+  $('vi-n').textContent=ids.length?`${ids.reduce((a,id)=>a+tot(id),0)} trofeos`:'';
+  el.innerHTML=ids.length?ids.map((id,i)=>{const p=byId(id);return `<div class="vi-row"><span class="sub2" style="width:16px">${i+1}</span>${avatar({...p,inj:false},'')}<span>${esc(p.nick||p.name)}</span><span class="vi-tr">${VCATS.filter(([k])=>t[id][k]).map(([k,ic])=>`<span title="${k}">${ic}${t[id][k]}</span>`).join('')}</span></div>`}).join('')
+    :'<p class="empty">Todavía no hay trofeos. El día después de cada partido se abre la votación: figura, muralla, pulmón y la jugada de la fecha.</p>';
+  // control para Garo/admin
+  const m=vLast(),va=$('vi-adm');if(va&&m){const est=vEstado(m),n=Object.keys(VOT.rows[m.id]||{}).length,{vot}=vPadron(m);
+    va.innerHTML=`<div class="sub2">Encuesta vs ${esc(m.rival)} (${m.date.slice(8,10)}/${m.date.slice(5,7)}): <b>${est==='abierta'?'abierta':est==='antes'?'se abre mañana':'cerrada'}</b> · ${n} de ${vot.size} votaron</div>
+    <div class="btns" style="margin-top:6px">${est==='abierta'?`<button type="button" class="btn small" data-vcfg="cerrada">Cerrar ahora</button>`:`<button type="button" class="btn small" data-vcfg="abierta">Abrir ahora</button>`}${est==='cerrada'&&n?`<a class="btn small primary" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(vMsg(m))}">Resultados al grupo</a>`:''}</div>`}
+  }catch(_){}}
+function vMsg(m){const r=vResultados(m.id),nm=id=>{const p=byId(id);return p?(p.nick||p.name.split(' ')[0]):''};
+  return `🏆 *Los ganadores vs ${m.rival} (${m.gf}-${m.gc})*\n\n`+VCATS.map(([k,ic,t])=>`${ic} ${t}: *${r[k].map(nm).join(' y ')||'-'}*`).join('\n')+`\n\nMirá la vitrina en la app 👉 ${location.origin+location.pathname}`}
+document.addEventListener('click',async e=>{
+  const b=e.target.closest('[data-env]');if(b){enSel[b.dataset.env]=b.dataset.pid;document.querySelectorAll(`[data-env="${b.dataset.env}"]`).forEach(x=>x.setAttribute('aria-pressed',x===b?'true':'false'));const mm=$('en-msg');if(mm)mm.textContent='';return}
+  if(e.target.closest('#en-send')){const m=vLast(),p=myId&&byId(myId);if(!m||!p||!sb)return;const falt=VCATS.filter(([k])=>!enSel[k]).length;
+    if(falt){$('en-msg').textContent=`Te falta${falt>1?'n':''} ${falt} categoría${falt>1?'s':''}`;return}
+    $('en-msg').textContent='Guardando…';const data={...enSel,t:Date.now()};const {error}=await sb.from('teso_config').upsert({id:`vot:${m.id}:${p.id}`,data});
+    if(error){$('en-msg').textContent='No se pudo guardar, probá de nuevo';return}(VOT.rows[m.id]=VOT.rows[m.id]||{})[p.id]=data;enSel={};renderEncuesta();renderVitrina();return}
+  const c=e.target.closest('[data-vcfg]');if(c&&isAdmin()){const m=vLast();if(!m)return;VOT.cfg[m.id]=c.dataset.vcfg;await sb.from('teso_config').upsert({id:'vot-cfg',data:VOT.cfg});renderEncuesta();renderVitrina()}
+});
 /* ---------- los que vienen (cancha) ---------- */
 const VN_KEY=KEY+'-vienen';
 // "Ver en cancha" desde ¿Quién viene?: guarda los ids confirmados y la cancha muestra solo a esos
@@ -2547,7 +2622,7 @@ document.addEventListener('mouseover',e=>{const f=e.target.closest('.face');if(f
 document.addEventListener('focusin',e=>{const f=e.target.closest('.face');if(f)showTip(f);else hideTip()});
 document.addEventListener('scroll',hideTip,true);
 /* ---------- app instalable y versiones ---------- */
-const APP_VERSION='3.22.1';
+const APP_VERSION='3.23.0';
 document.getElementById('verchip').textContent='v'+APP_VERSION;
 (function(){
   const w=document.querySelector('.wrap');const v=document.createElement('p');v.className='appver';v.textContent='Martona United · versión '+APP_VERSION;w.appendChild(v);
@@ -3452,7 +3527,7 @@ $('nodni-list').addEventListener('click',e=>{const b=e.target.closest('.ndrow');
 $('nodni-copy').onclick=async()=>{const L=incompletos();
   const t=`Martona United · perfiles incompletos (${L.length}). Necesitamos nombre y apellido, DNI, teléfono, mail y fecha de nacimiento (para autorizarnos en los clubes):\n${L.map(({p,f})=>'• '+p.name+' — falta: '+f.join(', ')).join('\n')}\n\nSe carga en la app: Plantel → tocá tu nombre → Editar ficha.`;
   try{await navigator.clipboard.writeText(t);$('nodni-msg').textContent='Copiado ✓'}catch(_){$('nodni-msg').textContent='No se pudo copiar'}setTimeout(()=>$('nodni-msg').textContent='',2500)};
-function render(){hideTip();renderMe();if(typeof renderMiCarta==='function')renderMiCarta();renderNoDni();if(typeof renderDniBox==='function')renderDniBox();renderPartidos();renderQ();renderCamisetas();renderTally();renderTemas();if(typeof renderTeso==='function')renderTeso();if(!$('v-general').hidden&&typeof renderGeneral==='function')renderGeneral();if(typeof renderTorneo==='function'&&!$('v-torneo').hidden&&!(document.activeElement&&document.activeElement.closest&&document.activeElement.closest('#v-torneo')))renderTorneo();const C=counts();renderCancha(C);renderTabla(C);renderPlantel()}
+function render(){hideTip();renderMe();if(typeof renderEncuesta==='function'){renderEncuesta();renderVitrina()}if(typeof renderMiCarta==='function')renderMiCarta();renderNoDni();if(typeof renderDniBox==='function')renderDniBox();renderPartidos();renderQ();renderCamisetas();renderTally();renderTemas();if(typeof renderTeso==='function')renderTeso();if(!$('v-general').hidden&&typeof renderGeneral==='function')renderGeneral();if(typeof renderTorneo==='function'&&!$('v-torneo').hidden&&!(document.activeElement&&document.activeElement.closest&&document.activeElement.closest('#v-torneo')))renderTorneo();const C=counts();renderCancha(C);renderTabla(C);renderPlantel()}
 let t0='partidos';try{t0=sessionStorage.getItem(KEY+'-tab')||'partidos'}catch(e){}
-prev();tReset();mReset();loadContacts();if(!['cancha','partidos','plantel','temas','camisetas','tesoreria','torneo','general','instalar'].includes(t0))t0='partidos';showTab(t0);pull();pullT2();pullM();pullTS();pullTN();loadCEst();loadAvisos();listen();setTimeout(regVisita,1500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)loadAvisos()});
+prev();tReset();mReset();loadContacts();if(!['cancha','partidos','plantel','temas','camisetas','tesoreria','torneo','general','instalar'].includes(t0))t0='partidos';showTab(t0);pull();pullT2();pullM();pullTS();pullTN();loadCEst();loadAvisos();listen();setTimeout(regVisita,1500);setTimeout(async()=>{try{await loadAsis()}catch(_){}loadVot()},1800);document.addEventListener('visibilitychange',()=>{if(!document.hidden)loadAvisos()});
 </script>
