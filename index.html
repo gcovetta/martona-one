@@ -243,6 +243,17 @@ td.names .a{color:var(--muted)}
 .fx{font-size:.75rem;color:var(--muted);font-style:italic}
 .editwarn{background:rgba(247,168,35,.14);border:1px solid var(--alt);border-radius:10px;padding:10px 12px;font-size:.92rem}
 .linkbtn{background:none;border:0;padding:0;color:var(--gold);font:inherit;font-weight:700;text-decoration:underline;cursor:pointer}
+.cf-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(66px,1fr));gap:12px 8px}
+.cf-f{background:none;border:0;color:var(--ink);display:flex;flex-direction:column;align-items:center;gap:4px;font:inherit;cursor:pointer;padding:0;min-width:0}
+.cf-f .av{width:48px;height:48px;position:relative}
+.cf-f .cfn{font-size:.75rem;max-width:66px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cf-f[data-s="si"] .av{box-shadow:0 0 0 3px var(--ok)}.cf-f[data-s="duda"] .av{box-shadow:0 0 0 3px var(--alt)}
+.cf-f[data-s="no"] .av{box-shadow:0 0 0 3px var(--bad);opacity:.6}.cf-f[data-s="les"] .av{box-shadow:0 0 0 3px #8fa3b8;opacity:.6}
+.cf-bd{position:absolute;right:-5px;bottom:-5px;width:20px;height:20px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.72rem;font-weight:700;color:#0c2618}
+.cf-k{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;text-align:center}
+.cf-k div{background:var(--surface2);border:1px solid var(--line);border-radius:12px;padding:8px 2px}.cf-k b{display:block;font-size:1.5rem;line-height:1.1}
+.cf-r{display:grid;gap:8px}.cf-r button{padding:14px;font-size:1.05rem;border-radius:14px;border:1px solid var(--line);background:var(--surface2);color:var(--ink);font:inherit;font-weight:600;cursor:pointer}
+.cf-r button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
 .sheet-bg{position:fixed;inset:0;z-index:300;background:rgba(4,14,8,.72);display:flex;align-items:flex-end;justify-content:center;padding:16px;padding-bottom:max(16px,env(safe-area-inset-bottom,0px))}
 .sheet{width:100%;max-width:480px;background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:18px;display:flex;flex-direction:column;gap:14px;max-height:85vh;overflow:auto}
 .sh-head{display:flex;align-items:center;gap:14px}
@@ -1219,6 +1230,25 @@ if(document.readyState==='complete')done();else addEventListener('load',done);se
 
   <section id="v-general" class="view" hidden>
     <div style="display:flex;flex-direction:column;gap:16px">
+      <div class="panel" id="cf">
+        <div class="toolbar"><h2>¿Quién viene?</h2><span class="sub2">confirmación del partido</span></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:end;margin:8px 0">
+          <label style="flex:1;min-width:140px">Partido del<input type="date" id="cf-fecha"></label>
+          <button type="button" class="btn" id="cf-ref" aria-label="Actualizar">↻</button>
+        </div>
+        <div class="cf-k" aria-live="polite"><div><b id="cf-si" style="color:var(--ok)">0</b><span class="sub2">Vienen</span></div><div><b id="cf-du" style="color:var(--alt)">0</b><span class="sub2">Duda</span></div><div><b id="cf-no" style="color:var(--bad)">0</b><span class="sub2">No</span></div><div><b id="cf-nr">0</b><span class="sub2">Sin resp.</span></div></div>
+        <p id="cf-alert" style="margin:10px 0 0;font-size:.9rem;color:var(--alt)"></p>
+        <p class="sub2" style="margin:10px 0 6px">Tocá una cara para marcarla: <b style="color:var(--ok)">Viene</b> → <b style="color:var(--bad)">No</b> → <b style="color:var(--alt)">Duda</b> → <b style="color:#8fa3b8">Lesionado</b> → sin responder.</p>
+        <div class="cf-g" id="cf-g"></div>
+        <p class="sub2" id="cf-err" hidden style="color:#ff8a80"></p>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px">
+          <button type="button" class="btn" id="cf-link">Copiar link para jugadores</button>
+          <a class="btn" id="cf-wa" target="_blank" rel="noopener" style="text-align:center">Estado al grupo</a>
+          <button type="button" class="btn" id="cf-cancha">Ver en cancha</button>
+          <button type="button" class="btn" id="cf-conv">Armar convocatoria</button>
+        </div>
+        <p class="sub2" id="cf-ok" hidden style="color:var(--ok)"></p>
+      </div>
       <div class="panel" id="conv">
         <div class="toolbar"><h2>Convocatoria</h2><span class="sub2">para mandar por WhatsApp</span></div>
         <div class="tsform">
@@ -1429,6 +1459,18 @@ if(document.readyState==='complete')done();else addEventListener('load',done);se
 
 <div class="upd" id="upd" role="status" hidden><span>Hay una versión nueva de la app.</span><button type="button" class="btn small primary" id="upd-go">Actualizar</button></div>
 <div class="ioshint" id="ioshint" hidden><span>Instalá la app: tocá <b>Compartir</b> <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7"/><path d="M16 6l-4-4-4 4"/><path d="M12 2v13"/></svg> y después <b>Agregar a inicio</b>.</span><button type="button" class="qx" id="ioshint-x" aria-label="Cerrar aviso">✕</button></div>
+<div class="sheet-bg" id="venis" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="vs-t">
+    <button type="button" class="sh-x" id="vs-x" aria-label="Cerrar">✕</button>
+    <div style="text-align:center"><span class="sub2">Martona United · Más 40</span><h2 id="vs-t" style="margin:4px 0 0">¿Venís el sábado?</h2><div class="sh-sub" id="vs-d"></div></div>
+    <div id="vs-pick"><p class="sub2" style="margin:0 0 8px">Tocá tu cara (solo la primera vez)</p><div class="cf-g" id="vs-g"></div></div>
+    <div id="vs-ans" hidden>
+      <div class="sh-head"><span id="vs-av"></span><div><h2 id="vs-n" style="margin:0"></h2><button type="button" id="vs-notme" style="background:none;border:0;color:var(--muted);padding:0;font:inherit;font-size:.85rem;cursor:pointer;text-decoration:underline">No soy yo</button></div></div>
+      <div class="cf-r" style="margin-top:12px"><button type="button" data-vr="si">✅ Voy</button><button type="button" data-vr="duda">🤔 Duda</button><button type="button" data-vr="no">❌ No voy</button><button type="button" data-vr="les">🚑 Estoy lesionado</button></div>
+      <p id="vs-ok" aria-live="polite" style="text-align:center;margin:10px 0 0;color:var(--ok);font-weight:600"></p>
+    </div>
+  </div>
+</div>
 <div class="sheet-bg" id="sheet" hidden>
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sh-name">
     <button type="button" class="sh-x" id="sh-x" aria-label="Cerrar">✕</button>
@@ -1578,7 +1620,9 @@ function cvSave(c){try{localStorage.setItem(CV_KEY,JSON.stringify(c))}catch(e){}
 function cvText(c){
   const d=new Date(c.fecha+'T12:00:00'),dia=d.toLocaleDateString('es-AR',{weekday:'long'}),dd=d.toLocaleDateString('es-AR',{day:'2-digit',month:'2-digit'});
   const les=S.players.filter(p=>p.inj&&p.ideal!=='DT').map(p=>{const w=weeksLeft(p);return `- ${p.name.replace(/\s+/g,' ').trim().split(' ').map(x=>x[0].toUpperCase()+x.slice(1)).join(' ')}${w===null?'':' ('+w+(w===1?' semana':' semanas')+')'}`});
-  return `⚽ *CONVOCATORIA MARTONA UNITED*\n📅 ${dia[0].toUpperCase()+dia.slice(1)} ${dd}\n⏰ ${c.hora}\n\n*Voy:*\n`+Array.from({length:+c.n||0},(_,i)=>`${i+1}.`).join('\n')+(les.length?`\n\n*Lesionados:* 🚑\n`+les.join('\n'):'');
+  (c.lesExtra||[]).forEach(n=>les.push('- '+n));
+  const lista=c.names&&c.names.length?c.names.map((n,i)=>`${i+1}. ${n}`):Array.from({length:+c.n||0},(_,i)=>`${i+1}.`);
+  return `⚽ *CONVOCATORIA MARTONA UNITED*\n📅 ${dia[0].toUpperCase()+dia.slice(1)} ${dd}\n⏰ ${c.hora}\n\n*Voy:*\n`+lista.join('\n')+(les.length?`\n\n*Lesionados:* 🚑\n`+les.join('\n'):'');
 }
 function renderConv(force){if(!$('conv'))return;const c=cvLoad();
   $('cv-fecha').value=c.fecha;$('cv-hora').value=c.hora;$('cv-n').value=c.n;
@@ -1592,7 +1636,7 @@ document.addEventListener('click',async e=>{
   if(e.target.closest('#cv-copy')){const t=$('cv-txt').value;try{await navigator.clipboard.writeText(t)}catch(_){$('cv-txt').select();document.execCommand('copy')}$('cv-ok').hidden=false;setTimeout(()=>$('cv-ok').hidden=true,2500)}});
 function showTab(t){
   if(t==='general'&&!isAdmin())t='partidos';
-  if(t==='general')setTimeout(()=>renderConv(false),0);
+  if(t==='general')setTimeout(()=>{renderConv(false);renderCF()},0);
   document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===t));
   ['cancha','partidos','plantel','temas','camisetas','tesoreria','torneo','general','instalar'].forEach(v=>$('v-'+v).hidden=v!==t);
   if(typeof renderBday==='function')renderBday();
@@ -1793,6 +1837,89 @@ function mergedSlots(C){
 const EXTRA_XY={DFI:[10,60],DFD:[90,60],DFC:[50,80],MI:[10,40],MD:[90,40],MC:[50,60],ENG:[50,33],DLI:[20,10],DLD:[80,10],DCN:[50,8]};
 const ALWAYS=['ENG','DCN'];
 
+
+/* ---------- ¿quién viene? confirmación del partido ----------
+   se guarda en teso_config, una fila por jugador: id 'conf:AAAA-MM-DD:<jugador>' data {r:'si'|'duda'|'no'|'les', t, by}
+   y la fecha activa en id 'conf-activo' data {fecha} */
+let CF={fecha:'',res:{},loaded:false};
+const CF_ORD=[undefined,'si','no','duda','les'];
+const CF_TXT={si:'Voy',duda:'Duda',no:'No voy',les:'Lesionado'};
+const CF_BD={si:['✓','var(--ok)'],duda:['?','var(--alt)'],no:['✕','var(--bad)'],les:['+','#8fa3b8']};
+const cfPlayers=()=>S.players.filter(p=>p.ideal!=='DT').sort((a,b)=>(a.nick||a.name).localeCompare(b.nick||b.name,'es'));
+const cfState=p=>CF.res[p.id]||(p.inj?'les':undefined);
+const cfShort=p=>p.nick||p.name.split(' ')[0];
+const cfFull=p=>p.name.replace(/\s+/g,' ').trim();
+async function cfLoad(fecha){
+  if(!sb)return;
+  if(!fecha){const {data}=await sb.from('teso_config').select('data').eq('id','conf-activo').maybeSingle();fecha=data&&data.data&&data.data.fecha>=new Date().toISOString().slice(0,10)?data.data.fecha:cvNextSat()}
+  CF.fecha=fecha;
+  const {data,error}=await sb.from('teso_config').select('id,data').like('id',`conf:${fecha}:%`);
+  CF.res={};if(!error&&data)data.forEach(r=>{const id=r.id.split(':').slice(2).join(':');if(r.data&&r.data.r)CF.res[id]=r.data.r});
+  CF.loaded=true;return !error;
+}
+async function cfSet(pid,r,by){
+  if(r)CF.res[pid]=r;else delete CF.res[pid];
+  const id=`conf:${CF.fecha}:${pid}`;
+  const q=r?sb.from('teso_config').upsert({id,data:{r,t:Date.now(),by}}):sb.from('teso_config').delete().eq('id',id);
+  const {error}=await q;return error;
+}
+function cfDia(f){const d=new Date(f+'T12:00:00');const w=d.toLocaleDateString('es-AR',{weekday:'long'});return w[0].toUpperCase()+w.slice(1)+' '+d.toLocaleDateString('es-AR',{day:'2-digit',month:'2-digit'})}
+const cfLink=()=>location.origin+location.pathname+'?venis';
+function cfFace(p,st,attr){const b=st?CF_BD[st]:null,bd=b?`<span class="cf-bd" style="background:${b[1]}">${b[0]}</span>`:'';
+  return `<button type="button" class="cf-f" ${attr}="${p.id}" data-s="${st||''}" aria-label="${esc(cfShort(p))}: ${st?CF_TXT[st]:'sin responder'}">${avatar({...p,inj:false},'').replace(/(<span class="av[^>]*>)/,'$1'+bd)}<span class="cfn">${esc(cfShort(p))}</span></button>`}
+function cfMsg(){const L=cfPlayers(),by=k=>L.filter(p=>cfState(p)===k);
+  const si=by('si'),du=by('duda'),nr=L.filter(p=>!cfState(p));
+  return `⚽ *Martona United · ${cfDia(CF.fecha)}*\n\n✅ Vienen (${si.length}): ${si.map(cfShort).join(', ')||'-'}`+(du.length?`\n🤔 Duda (${du.length}): ${du.map(cfShort).join(', ')}`:'')+`\n⏳ Sin responder (${nr.length}): ${nr.map(cfShort).join(', ')||'-'}\n\nConfirmá acá 👉 ${cfLink()}`}
+function renderCF(){
+  if(!$('cf'))return;
+  if(!CF.loaded){cfLoad().then(()=>{$('cf-fecha').value=CF.fecha;renderCF()});return}
+  const L=cfPlayers(),c=k=>L.filter(p=>cfState(p)===k).length,si=c('si');
+  $('cf-si').textContent=si;$('cf-du').textContent=c('duda');$('cf-no').textContent=c('no');$('cf-nr').textContent=L.filter(p=>!cfState(p)).length;
+  const al=[];if(si<11)al.push(`Faltan ${11-si} para llegar a 11`);else al.push(si>11?`Somos ${si}: ${si-11} para los cambios`:'Llegamos a 11');
+  const conf=L.filter(p=>cfState(p)==='si');if(si&&!conf.some(p=>p.ideal==='ARQ'))al.push('no hay arquero confirmado');
+  $('cf-alert').textContent=al.join(' · ');
+  $('cf-g').innerHTML=L.map(p=>cfFace(p,cfState(p),'data-cf')).join('');
+  $('cf-wa').href='https://wa.me/?text='+encodeURIComponent(cfMsg());
+}
+function cfOk(t){const e=$('cf-ok');e.textContent=t;e.hidden=false;clearTimeout(cfOk.t);cfOk.t=setTimeout(()=>e.hidden=true,3000)}
+document.addEventListener('click',async e=>{
+  const f=e.target.closest('[data-cf]');
+  if(f){const p=byId(f.dataset.cf);if(!p)return;const cur=CF.res[p.id];const nx=CF_ORD[(CF_ORD.indexOf(cur)+1)%CF_ORD.length];
+    const err=await cfSet(p.id,nx,'admin');$('cf-err').hidden=!err;if(err)$('cf-err').textContent='No se pudo guardar: '+err.message;renderCF();return}
+  if(e.target.closest('#cf-ref')){await cfLoad(CF.fecha);renderCF();return}
+  if(e.target.closest('#cf-link')){const t=cfLink();try{await navigator.clipboard.writeText(t)}catch(_){}cfOk('Link copiado: '+t);return}
+  if(e.target.closest('#cf-cancha')){const n=cfPlayers().filter(p=>cfState(p)==='si').map(cfFull);if(!n.length){cfOk('Todavía no hay confirmados');return}
+    VN={txt:n.join('\n'),on:true};try{localStorage.setItem(VN_KEY,JSON.stringify(VN))}catch(_){};$('vn-txt').value=VN.txt;$('vn-on').checked=true;$('vn-box').open=true;showTab('cancha');render();window.scrollTo(0,0);return}
+  if(e.target.closest('#cf-conv')){const L=cfPlayers(),n=L.filter(p=>cfState(p)==='si').map(cfFull);
+    const lesX=L.filter(p=>CF.res[p.id]==='les'&&!p.inj).map(cfFull);
+    const c=cvLoad();c.fecha=CF.fecha;$('cv-fecha').value=CF.fecha;c.txt=cvText({...c,names:n,lesExtra:lesX});cvSave(c);$('cv-txt').value=c.txt;cvWa();
+    $('conv').scrollIntoView({behavior:'smooth',block:'start'});return}
+});
+document.addEventListener('change',async e=>{if(e.target.id==='cf-fecha'&&e.target.value){await cfLoad(e.target.value);renderCF();if(sb)sb.from('teso_config').upsert({id:'conf-activo',data:{fecha:CF.fecha}}).then(()=>{})}});
+
+/* pantalla del jugador: se abre con el link ?venis */
+async function openVenis(){
+  $('venis').hidden=false;$('vs-d').textContent='Cargando…';
+  await cfLoad();$('vs-t').textContent='¿Venís el '+new Date(CF.fecha+'T12:00:00').toLocaleDateString('es-AR',{weekday:'long'})+'?';
+  let hora='16:30 hs en cancha';try{const c=JSON.parse(localStorage.getItem(CV_KEY)||'{}');if(c.hora&&c.fecha===CF.fecha)hora=c.hora}catch(_){}
+  $('vs-d').textContent=cfDia(CF.fecha)+' · '+hora;vsDraw();
+}
+function vsDraw(){const me=myId&&byId(myId);
+  $('vs-pick').hidden=!!(me&&me.ideal!=='DT');$('vs-ans').hidden=!$('vs-pick').hidden;
+  if($('vs-pick').hidden){$('vs-av').innerHTML=avatar(me,'');$('vs-n').textContent=cfShort(me);const r=CF.res[me.id];
+    document.querySelectorAll('[data-vr]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.vr===r?'true':'false'));
+    $('vs-ok').textContent=r?'Quedó anotado: '+CF_TXT[r]:''}
+  else $('vs-g').innerHTML=cfPlayers().map(p=>cfFace(p,'','data-vme')).join('');
+}
+document.addEventListener('click',async e=>{
+  const m=e.target.closest('[data-vme]');if(m){myId=m.dataset.vme;try{localStorage.setItem(KEY+'-me',myId)}catch(_){};if(typeof renderMe==='function')renderMe();vsDraw();return}
+  if(e.target.closest('#vs-notme')){myId='';try{localStorage.setItem(KEY+'-me','')}catch(_){};if(typeof renderMe==='function')renderMe();vsDraw();return}
+  const r=e.target.closest('[data-vr]');if(r&&myId){$('vs-ok').textContent='Guardando…';const err=await cfSet(myId,r.dataset.vr,'self');
+    if(err){$('vs-ok').textContent='No se pudo guardar, probá de nuevo';return}vsDraw();if(!$('cf').closest('[hidden]'))renderCF();return}
+  if(e.target.closest('#vs-x')||e.target.id==='venis'){$('venis').hidden=true}
+});
+(function(){try{const q=new URLSearchParams(location.search);if(q.has('venis')){q.delete('venis');history.replaceState(null,'',location.pathname+(q.toString()?'?'+q:'')+location.hash);
+  const go=()=>S.players.length?openVenis():setTimeout(go,300);setTimeout(go,300)}}catch(_){}})();
 /* ---------- los que vienen (cancha) ---------- */
 const VN_KEY=KEY+'-vienen';
 let VN={txt:'',on:false};try{VN=Object.assign(VN,JSON.parse(localStorage.getItem(VN_KEY)||'{}'))}catch(e){}
@@ -2247,7 +2374,7 @@ document.addEventListener('mouseover',e=>{const f=e.target.closest('.face');if(f
 document.addEventListener('focusin',e=>{const f=e.target.closest('.face');if(f)showTip(f);else hideTip()});
 document.addEventListener('scroll',hideTip,true);
 /* ---------- app instalable y versiones ---------- */
-const APP_VERSION='3.13.8';
+const APP_VERSION='3.14.0';
 document.getElementById('verchip').textContent='v'+APP_VERSION;
 (function(){
   const w=document.querySelector('.wrap');const v=document.createElement('p');v.className='appver';v.textContent='Martona United · versión '+APP_VERSION;w.appendChild(v);
