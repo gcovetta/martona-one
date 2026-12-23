@@ -1480,6 +1480,7 @@ if(document.readyState==='complete')done();else addEventListener('load',done);se
       <ol class="hl-st" id="hl-and-st"><li><span>Tocá los <b>tres puntitos ⋮</b> arriba a la derecha</span></li><li><span>Elegí <b>Instalar app</b> o <b>Agregar a pantalla principal</b></span></li><li><span>Tocá <b>Instalar</b>. Listo: el escudo queda en tu pantalla</span></li></ol>
     </div>
     <div id="hl-ios" hidden>
+      <div id="hl-saf" style="margin-bottom:12px;text-align:center"><p id="hl-saf-t" style="margin:0 0 8px">Si se te abrió en <b>Brave</b>, WhatsApp u otro navegador, primero tocá acá:</p><a class="hl-big" id="hl-saf-a" style="display:block;text-decoration:none;box-sizing:border-box">Abrir en Safari</a></div>
       <ol class="hl-st"><li><span>Tocá el botón <b>Compartir</b> <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7"/><path d="M16 6l-4-4-4 4"/><path d="M12 2v13"/></svg> <span id="hl-ios-w">abajo en el medio</span></span></li><li><span>Bajá y tocá <b>Agregar a inicio</b></span></li><li><span>Tocá <b>Agregar</b> arriba a la derecha. Listo: el escudo queda en tu pantalla</span></li></ol>
       <p class="sub2" id="hl-ios-x" style="margin:10px 0 0">¿No ves el botón Compartir? Abrí este link en <b>Safari</b>: <button type="button" id="hl-copy" style="background:none;border:0;color:var(--ink);text-decoration:underline;font:inherit;padding:0;cursor:pointer">copiar link</button></p>
     </div>
@@ -1996,7 +1997,11 @@ function hlFor(){const p=myId&&byId(myId);
   if(MODO()==='app'||(!ios&&!and)){$('hl-sub').textContent='';hlShow('hl-done');return}
   $('hl-sub').textContent='Instalá la app en tu teléfono en 3 pasos';
   if(and){hlShow('hl-and');$('hl-inst').hidden=!hlDef;$('hl-and-st').hidden=!!hlDef}
-  else{hlShow('hl-ios');const cr=/CriOS/.test(navigator.userAgent);$('hl-ios-w').textContent=cr?'arriba a la derecha':'abajo en el medio'}
+  else{hlShow('hl-ios');const u=navigator.userAgent,cr=/CriOS/.test(u),otro=!!navigator.brave||/FxiOS|EdgiOS|OPiOS|DuckDuckGo|Brave/.test(u);
+    $('hl-ios-w').textContent=cr?'arriba a la derecha':'abajo en el medio';
+    $('hl-saf-a').href='x-safari-'+location.origin+location.pathname+'?hola='+encodeURIComponent(myId);
+    $('hl-saf-t').innerHTML=otro?'Este navegador no deja instalar la app. Tocá acá y se abre en <b>Safari</b>:':'Si se te abrió en <b>Brave</b>, WhatsApp u otro navegador, primero tocá acá:';
+    $('hl-saf-a').style.background=otro?'':'var(--surface2)';$('hl-saf-a').style.color=otro?'':'var(--ink)';$('hl-saf-a').style.border=otro?'':'1px solid var(--line)'}
 }
 let hlDef=null;addEventListener('beforeinstallprompt',e=>{hlDef=e;if(!$('hola').hidden&&!$('hl-and').hidden){$('hl-inst').hidden=false;$('hl-and-st').hidden=true}});
 addEventListener('appinstalled',()=>{if(!$('hola').hidden)hlShow('hl-done')});
@@ -2414,7 +2419,7 @@ document.addEventListener('mouseover',e=>{const f=e.target.closest('.face');if(f
 document.addEventListener('focusin',e=>{const f=e.target.closest('.face');if(f)showTip(f);else hideTip()});
 document.addEventListener('scroll',hideTip,true);
 /* ---------- app instalable y versiones ---------- */
-const APP_VERSION='3.15.0';
+const APP_VERSION='3.15.1';
 document.getElementById('verchip').textContent='v'+APP_VERSION;
 (function(){
   const w=document.querySelector('.wrap');const v=document.createElement('p');v.className='appver';v.textContent='Martona United · versión '+APP_VERSION;w.appendChild(v);
