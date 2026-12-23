@@ -1896,7 +1896,11 @@ function renderCF(){
   document.querySelectorAll('[data-cfk]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.cfk===f?'true':'false'));
   $('cf-fl').hidden=!f;
   if(f){const lst=(f==='nr'?nrL:L.filter(match));$('cf-flt').textContent=`${CF_FLN[f]} (${lst.length})`;$('cf-fln').textContent=lst.map(p=>cfShort(p)+(cfIsAux(p)?' (auxilio)':'')).join(', ')||'Nadie'}
-  $('cf-g').innerHTML=M.filter(match).map(p=>cfFace(p,cfState(p),'data-cf')).join('')||(f?'<span class="sub2" style="grid-column:1/-1">Nadie en el plantel</span>':'');
+  const RK={si:0,duda:1,no:2,les:3},hd=t=>`<span class="sub2" style="grid-column:1/-1;font-weight:600;margin-top:4px">${t}</span>`;
+  const V=M.filter(match),ya=V.filter(p=>cfState(p)).sort((a,b)=>RK[cfState(a)]-RK[cfState(b)]),fa=V.filter(p=>!cfState(p));
+  $('cf-g').innerHTML=(!f&&ya.length&&fa.length?hd(`Ya respondieron (${ya.length})`):'')+ya.map(p=>cfFace(p,cfState(p),'data-cf')).join('')
+    +(!f&&ya.length&&fa.length?hd(`Falta responder (${fa.length})`):'')+fa.map(p=>cfFace(p,cfState(p),'data-cf')).join('')
+    ||(f?'<span class="sub2" style="grid-column:1/-1">Nadie en el plantel</span>':'');
   $('cf-aux').innerHTML=A.filter(p=>f!=='nr'&&match(p)).map(p=>cfFace(p,cfState(p),'data-cf')).join('')||'<span class="sub2" style="grid-column:1/-1">'+(A.length?(f==='nr'?'No se cuentan como sin responder':'Nadie con este estado'):'Nadie')+'</span>';
   $('cf-auxed').innerHTML=L.map(p=>`<label style="display:flex;gap:6px;align-items:center;font-size:.9rem"><input type="checkbox" data-cfaux="${p.id}" ${cfIsAux(p)?'checked':''}>${esc(cfShort(p))}</label>`).join('');
   $('cf-wa').href='https://wa.me/?text='+encodeURIComponent(cfMsg());
@@ -2398,7 +2402,7 @@ document.addEventListener('mouseover',e=>{const f=e.target.closest('.face');if(f
 document.addEventListener('focusin',e=>{const f=e.target.closest('.face');if(f)showTip(f);else hideTip()});
 document.addEventListener('scroll',hideTip,true);
 /* ---------- app instalable y versiones ---------- */
-const APP_VERSION='3.14.1';
+const APP_VERSION='3.14.2';
 document.getElementById('verchip').textContent='v'+APP_VERSION;
 (function(){
   const w=document.querySelector('.wrap');const v=document.createElement('p');v.className='appver';v.textContent='Martona United · versión '+APP_VERSION;w.appendChild(v);
