@@ -255,6 +255,9 @@ body:not(.adm) .cf-adm{display:none!important}
 body.adm .cf-pub{display:none!important}
 body:not(.adm) #cf-cancha{grid-column:1/-1}
 body:not(.adm) .cf-f[data-cfv]{cursor:default}
+.mc-st{display:flex;align-items:center;gap:12px;margin-top:6px}.mc-st b{font-size:1.15rem}
+.mc-ic{flex:none;width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:1.2rem;color:#0c2618}
+.mc-al{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px;padding:10px 12px;border-radius:12px;background:var(--surface2);border:1px solid var(--line)}
 .cf-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(66px,1fr));gap:12px 8px}
 .cf-f{background:none;border:0;color:var(--ink);display:flex;flex-direction:column;align-items:center;gap:4px;font:inherit;cursor:pointer;padding:0;min-width:0}
 .cf-f .av{width:48px;height:48px;position:relative}
@@ -832,6 +835,11 @@ if(document.readyState==='complete')done();else addEventListener('load',done);se
   <!-- PARTIDOS -->
   <section id="v-partidos" class="view" hidden>
     <div style="display:flex;flex-direction:column;gap:16px">
+      <div class="panel" id="micuota" hidden>
+        <div class="toolbar"><h2>Mi cuota</h2><span class="sub2" id="mc-mes"></span></div>
+        <div id="mc-body"></div>
+        <input type="file" id="mc-file" accept="image/*,application/pdf" hidden>
+      </div>
       <div class="panel bdnews" id="bdnews">
         <div class="toolbar"><h2>Cumpleaños</h2><span class="sub2" id="bdnews-m"></span></div>
         <div id="bdnews-list"></div>
@@ -2038,6 +2046,36 @@ setTimeout(function(){try{const q=new URLSearchParams(location.search),id=q.get(
   // app recién instalada y todavía no sabe quién es: se lo pregunta una vez
   else if(MODO()==='app'&&!myId&&!q.has('venis'))go(()=>{if(!myId&&!byId(myId)){HL_FORCE=true;hlFor()}});
 }catch(e){console.warn(e)}},0);
+
+/* ---------- Mi cuota (Inicio): cada jugador ve solo la suya ---------- */
+const MC_DESDE='2026-12';
+function renderMiCuota(){const box=$('micuota');if(!box)return;
+  const p=myId&&byId(myId);
+  if(!p||p.ideal==='DT'||(TS.cfg.exentos||[]).includes(p.id)){box.hidden=true;return}
+  if(!isAdmin()&&!TS.pubLoaded){box.hidden=true;pullTSPub();return}
+  const hoy=ym(new Date()),meses=[];for(let m=MC_DESDE;m<=hoy;m=mesAdd(m,1))meses.push(m);
+  const st=m=>{const x=pagoDe(p.id,m);return x?(x.estado==='ok'?'ok':'rev'):'no'};
+  const m=hoy,s0=st(m),x=pagoDe(p.id,m),deben=meses.filter(mm=>mm!==m&&st(mm)==='no');
+  $('mc-mes').textContent=mesTxt(m);
+  const al=TS.cfg.alias?`<div class="mc-al"><span class="sub2">Transferí al alias</span><b id="mc-alias">${esc(TS.cfg.alias)}</b><button type="button" class="btn small" id="mc-copy">Copiar</button></div>`:'<p class="sub2" style="margin:10px 0 0">Pedile el alias a los tesoreros (Agus, Garo o Javi).</p>';
+  let h='';
+  if(s0==='ok')h=`<div class="mc-st"><span class="mc-ic" style="background:var(--ok)">✓</span><div><b>${x&&+x.monto===0?'Compensada':'Pagada'}</b><div class="sub2">${x&&+x.monto===0?'Se descontó de otro pago':'Gracias, estás al día'}</div></div></div>`;
+  else if(s0==='rev')h=`<div class="mc-st"><span class="mc-ic" style="background:var(--alt)">⏳</span><div><b>Comprobante enviado</b><div class="sub2">Falta que lo confirme un tesorero</div></div></div>`;
+  else h=`<div class="mc-st"><span class="mc-ic" style="background:var(--bad);color:#fff">!</span><div><b>Pendiente · ${window._plata(cuotaP(p.id,m))}</b><div class="sub2">Cuando transfieras, subí el comprobante acá</div></div></div>${al}<button type="button" class="btn primary" id="mc-up" style="width:100%;margin-top:10px">Subir comprobante</button>`;
+  if(deben.length)h+=`<p class="sub2" style="margin:10px 0 0;color:var(--bad)">También figura sin pagar: ${deben.map(mm=>mesTxt(mm).split(' ')[0].toLowerCase()).join(', ')}.</p>`;
+  h+=`<p class="sub2" id="mc-msg" style="margin:8px 0 0" aria-live="polite"></p>`;
+  $('mc-body').innerHTML=h;box.hidden=false;
+}
+document.addEventListener('click',async e=>{
+  if(e.target.closest('#mc-up')){$('mc-file').click();return}
+  if(e.target.closest('#mc-copy')){try{await navigator.clipboard.writeText(TS.cfg.alias);$('mc-msg').textContent='Alias copiado ✓'}catch(_){$('mc-msg').textContent=TS.cfg.alias}}
+});
+document.addEventListener('change',e=>{if(e.target.id!=='mc-file')return;const f=e.target.files[0];e.target.value='';const p=myId&&byId(myId);if(!f||!p||!sb)return;
+  const m=ym(new Date());if(pagoDe(p.id,m))return;$('mc-msg').textContent='Subiendo…';
+  shrink(f,async foto=>{const x={id:'c'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),pid:p.id,mes:m,monto:cuotaP(p.id,m),estado:'revisar',foto,nota:'Subido por el jugador',ts:Date.now(),por:''};
+    const {error}=await sb.from('teso_pagos').insert(pTo(x));
+    if(error){$('mc-msg').textContent='No se pudo subir, probá de nuevo';return}
+    TS.pagos.push({...x,foto:''});renderMiCuota()})});
 /* ---------- los que vienen (cancha) ---------- */
 const VN_KEY=KEY+'-vienen';
 // "Ver en cancha" desde ¿Quién viene?: guarda los ids confirmados y la cancha muestra solo a esos
@@ -2442,7 +2480,7 @@ document.addEventListener('mouseover',e=>{const f=e.target.closest('.face');if(f
 document.addEventListener('focusin',e=>{const f=e.target.closest('.face');if(f)showTip(f);else hideTip()});
 document.addEventListener('scroll',hideTip,true);
 /* ---------- app instalable y versiones ---------- */
-const APP_VERSION='3.20.0';
+const APP_VERSION='3.21.0';
 document.getElementById('verchip').textContent='v'+APP_VERSION;
 (function(){
   const w=document.querySelector('.wrap');const v=document.createElement('p');v.className='appver';v.textContent='Martona United · versión '+APP_VERSION;w.appendChild(v);
@@ -2656,7 +2694,7 @@ async function tsPushC(){tsSave();if(!sb)return;const {error}=await sb.from('tes
 function shrink(file,cb){if(file.type==='application/pdf'||/\.pdf$/i.test(file.name)){if(file.size>1.5e6){tsFail('El PDF es muy pesado (máximo 1,5 MB).');return}const rd=new FileReader();rd.onload=()=>cb(rd.result);rd.readAsDataURL(file);return}
   const rd=new FileReader();rd.onload=()=>{const img=new Image();img.onload=()=>{const z=1400,k=Math.min(1,z/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);cb(c.toDataURL('image/jpeg',.72))};img.onerror=()=>tsFail('No se pudo leer la imagen. Subí una captura o foto del comprobante.');img.src=rd.result};rd.readAsDataURL(file)}
 function renderTeso(){
-  const on=isAdmin();$('teso-app').hidden=!on;$('teso-wip').hidden=on;if(!on){renderClaro();return}
+  const on=isAdmin();$('teso-app').hidden=!on;$('teso-wip').hidden=on;renderMiCuota();if(!on){renderClaro();return}
   const ae=document.activeElement;const typing=$('teso-app').contains(ae)&&/INPUT|SELECT|TEXTAREA/.test(ae.tagName);
   const C=TS.cfg,m=tsMes,soc=socios();
   $('ts-mes').textContent=mesTxt(m);
@@ -2809,7 +2847,7 @@ function renderClaro(){
 async function pullTSPub(){if(!sb||TS.pubBusy)return;TS.pubBusy=true;
   const [c,p,v]=await Promise.all([sb.from('teso_config').select('*').eq('id','main').maybeSingle(),sb.from('teso_pagos').select('id,jugador_id,mes,monto,estado'),sb.from('teso_movs').select('id,fecha,tipo,categoria,detalle,monto,fondo')]);
   TS.pubBusy=false;if(c.error||p.error||v.error){$('ts-claro-pub').innerHTML='<p class="empty">No se pudo cargar la tesorería.</p>';return}
-  if(c.data&&c.data.data)TS.cfg=tsFix(c.data.data);TS.pagos=p.data.map(pFrom);TS.movs=v.data.map(vFrom);TS.pubLoaded=true;renderClaro()}
+  if(c.data&&c.data.data)TS.cfg=tsFix(c.data.data);TS.pagos=p.data.map(pFrom);TS.movs=v.data.map(vFrom);TS.pubLoaded=true;renderClaro();renderMiCuota()}
 document.addEventListener('change',e=>{if(e.target.id==='cl-pubok'){TS.cfg.pubOk=e.target.checked;tsPushC()}});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-clv]');if(!b)return;CLV=b.dataset.clv;try{localStorage.setItem(KEY+'-clv2',CLV)}catch(_){}renderClaro()});
 function renderSpon(typing){
