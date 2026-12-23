@@ -1480,7 +1480,7 @@ if(document.readyState==='complete')done();else addEventListener('load',done);se
       <ol class="hl-st" id="hl-and-st"><li><span>Tocá los <b>tres puntitos ⋮</b> arriba a la derecha</span></li><li><span>Elegí <b>Instalar app</b> o <b>Agregar a pantalla principal</b></span></li><li><span>Tocá <b>Instalar</b>. Listo: el escudo queda en tu pantalla</span></li></ol>
     </div>
     <div id="hl-ios" hidden>
-      <div id="hl-saf" style="margin-bottom:12px;text-align:center"><p id="hl-saf-t" style="margin:0 0 8px">Si se te abrió en <b>Brave</b>, WhatsApp u otro navegador, primero tocá acá:</p><a class="hl-big" id="hl-saf-a" style="display:block;text-decoration:none;box-sizing:border-box">Abrir en Safari</a></div>
+      <div id="hl-saf" style="margin-bottom:12px;text-align:center"><p id="hl-saf-t" style="margin:0 0 8px">Si se te abrió en <b>Brave</b>, WhatsApp u otro navegador, primero tocá acá:</p><a class="hl-big" id="hl-saf-a" style="display:block;text-decoration:none;box-sizing:border-box">Abrir en Safari</a><p class="sub2" style="margin:8px 0 0">Si el botón no hace nada: tocá <button type="button" id="hl-copy2" style="background:none;border:0;color:var(--ink);text-decoration:underline;font:inherit;padding:0;cursor:pointer">copiar link</button>, abrí <b>Safari</b> (el ícono de la brújula azul), tocá la barra de arriba y elegí <b>Pegar y abrir</b>.</p></div>
       <ol class="hl-st"><li><span>Tocá el botón <b>Compartir</b> <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7"/><path d="M16 6l-4-4-4 4"/><path d="M12 2v13"/></svg> <span id="hl-ios-w">abajo en el medio</span></span></li><li><span>Bajá y tocá <b>Agregar a inicio</b></span></li><li><span>Tocá <b>Agregar</b> arriba a la derecha. Listo: el escudo queda en tu pantalla</span></li></ol>
       <p class="sub2" id="hl-ios-x" style="margin:10px 0 0">¿No ves el botón Compartir? Abrí este link en <b>Safari</b>: <button type="button" id="hl-copy" style="background:none;border:0;color:var(--ink);text-decoration:underline;font:inherit;padding:0;cursor:pointer">copiar link</button></p>
     </div>
@@ -2008,7 +2008,7 @@ addEventListener('appinstalled',()=>{if(!$('hola').hidden)hlShow('hl-done')});
 document.addEventListener('click',async e=>{
   const m=e.target.closest('[data-hlme]');if(m){myId=m.dataset.hlme;try{localStorage.setItem(KEY+'-me',myId)}catch(_){};if(typeof renderMe==='function')renderMe();regVisita();hlFor();return}
   if(e.target.closest('#hl-inst')&&hlDef){hlDef.prompt();const r=await hlDef.userChoice.catch(()=>({}));hlDef=null;if(r&&r.outcome==='accepted')hlShow('hl-done');else{$('hl-inst').hidden=true;$('hl-and-st').hidden=false}return}
-  if(e.target.closest('#hl-copy')){try{await navigator.clipboard.writeText(location.origin+location.pathname+(myId?'?hola='+myId:''));e.target.textContent='copiado ✓ · pegalo en Safari'}catch(_){}return}
+  if(e.target.closest('#hl-copy,#hl-copy2')){try{await navigator.clipboard.writeText(location.origin+location.pathname+(myId?'?hola='+myId:''));e.target.textContent='copiado ✓ · pegalo en Safari'}catch(_){}return}
   if(e.target.closest('#hl-x')||e.target.closest('#hl-ok')||e.target.id==='hola'){$('hola').hidden=true}
 });
 setTimeout(function(){try{const q=new URLSearchParams(location.search),id=q.get('hola');
@@ -2419,7 +2419,7 @@ document.addEventListener('mouseover',e=>{const f=e.target.closest('.face');if(f
 document.addEventListener('focusin',e=>{const f=e.target.closest('.face');if(f)showTip(f);else hideTip()});
 document.addEventListener('scroll',hideTip,true);
 /* ---------- app instalable y versiones ---------- */
-const APP_VERSION='3.15.1';
+const APP_VERSION='3.15.2';
 document.getElementById('verchip').textContent='v'+APP_VERSION;
 (function(){
   const w=document.querySelector('.wrap');const v=document.createElement('p');v.className='appver';v.textContent='Martona United · versión '+APP_VERSION;w.appendChild(v);
