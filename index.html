@@ -1458,7 +1458,7 @@ if(document.readyState==='complete')done();else addEventListener('load',done);se
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="hl-t">
     <button type="button" class="sh-x" id="hl-x" aria-label="Cerrar">✕</button>
     <div style="text-align:center"><span id="hl-av"></span><h2 id="hl-t" style="margin:6px 0 0">¡Hola!</h2><div class="sh-sub" id="hl-sub">Esta es la app del Martona United</div></div>
-    <div id="hl-pick" hidden><p class="sub2" style="margin:0 0 8px;text-align:center">¿Quién sos? Tocá tu cara (es una sola vez)</p><div class="cf-g" id="hl-g"></div></div>
+    <div id="hl-pick" hidden><p class="sub2" style="margin:0 0 8px;text-align:center">¿Quién sos? Tocá tu cara (es una sola vez y no se puede cambiar)</p><div class="cf-g" id="hl-g"></div><p class="sub2" id="hl-dtnote" style="margin:10px 0 0;text-align:center">¿Sos el DT? Pedile tu link a los admin.</p></div>
     <div id="hl-and" hidden>
       <button type="button" class="hl-big" id="hl-inst" hidden>Instalar Martona United</button>
       <ol class="hl-st" id="hl-and-st"><li><span>Tocá los <b>tres puntitos ⋮</b> arriba a la derecha</span></li><li><span>Elegí <b>Instalar app</b> o <b>Agregar a pantalla principal</b></span></li><li><span>Tocá <b>Instalar</b>. Listo: el escudo queda en tu pantalla</span></li></ol>
@@ -1755,11 +1755,14 @@ function openSheet(id){
   if(isAdmin()&&!dt&&typeof TS!=='undefined'){const mine=TS.pagos.filter(x=>x.pid===p.id),ok=mine.filter(x=>x.estado==='ok'),cur=pagoDe(p.id,ym(new Date()));
     more+=sec('Cuotas <span class="tag">solo admin</span>',kv(`Cuota de ${mesTxt(ym(new Date())).split(' ')[0].toLowerCase()}`,cur?.estado==='ok'?'<b class="pos">Pagó</b>':cur?'<b class="gold">Falta confirmar</b>':'<b class="neg">Debe</b>')+kv('Cuotas pagadas',`${ok.length} · ${plata(ok.reduce((a,x)=>a+x.monto,0))}`))}
   $('sh-more').innerHTML=more;
-  $('sh-me').textContent=myId===p.id?'Cambiar jugador':'Este soy yo';$('sh-me').removeAttribute('aria-pressed');
+  $('sh-me').textContent=myId===p.id?'Cambiar jugador':'Este soy yo';$('sh-me').removeAttribute('aria-pressed');$('sh-me').hidden=meLocked()||(p.ideal==='DT'&&!canPickDT()&&myId!==p.id);
   $('sheet').hidden=false;$('sh-edit').focus();
 }
 // "Mi perfil": cada uno marca cuál es su ficha (queda guardado en su celular)
 let myId='';try{myId=localStorage.getItem(KEY+'-me')||''}catch(e){}
+// el perfil queda fijo una vez elegido (solo los admin lo pueden cambiar); el perfil de DT no se elige de la lista, solo con su link personal
+const meLocked=()=>{try{return !isAdmin()&&!!(myId&&byId(myId))}catch(_){return false}};
+const canPickDT=()=>{try{return isAdmin()}catch(_){return false}};
 function renderMe(){const p=myId&&byId(myId);$('meAv').innerHTML=p?avatar(p,''):'';$('meBtn').classList.toggle('has',!!p);updNav()}
 // la Cancha la ven solo los admin y el DT (el que eligió el perfil de DT)
 const canCancha=()=>{try{if(isAdmin())return true;const p=myId&&byId(myId);return !!(p&&p.ideal==='DT')}catch(_){return false}};
@@ -1770,7 +1773,7 @@ function updNav(){const ok=canCancha(),dt=esDTsolo();$('tab-cancha').hidden=!ok;
   const cc=$('cf-cancha');if(cc)cc.hidden=!ok;
   if(!ok&&!$('v-cancha').hidden)showTab('partidos')}
 $('meBtn').onclick=()=>{if(myId&&byId(myId))openSheet(myId);else{showTab('plantel');const m=$('meHint');if(m){m.hidden=false;m.scrollIntoView({behavior:'smooth',block:'center'})}}};
-$('sh-me').onclick=()=>{const was=myId===sheetId;myId=was?'':sheetId;try{localStorage.setItem(KEY+'-me',myId)}catch(e){};renderMe();if(was){closeSheet();$('meBtn').click()}else openSheet(sheetId)};
+$('sh-me').onclick=()=>{if(meLocked())return;const was=myId===sheetId;myId=was?'':sheetId;try{localStorage.setItem(KEY+'-me',myId)}catch(e){};renderMe();if(was){closeSheet();$('meBtn').click()}else openSheet(sheetId)};
 function closeSheet(){$('sheet').hidden=true;sheetId=null;clearInterval(window._cnT)}
 // el DNI propio se guarda también en este celular, así cada uno lo ve en su carnet sin PIN
 const myDni=()=>{try{return localStorage.getItem(KEY+'-mydni')||''}catch(e){return ''}};
@@ -1957,14 +1960,14 @@ async function openVenis(){
 }
 function vsDraw(){const me=myId&&byId(myId);
   $('vs-pick').hidden=!!(me&&me.ideal!=='DT');$('vs-ans').hidden=!$('vs-pick').hidden;
-  if($('vs-pick').hidden){$('vs-av').innerHTML=avatar(me,'');$('vs-n').textContent=cfShort(me);const r=CF.res[me.id];
+  if($('vs-pick').hidden){$('vs-notme').hidden=meLocked();$('vs-av').innerHTML=avatar(me,'');$('vs-n').textContent=cfShort(me);const r=CF.res[me.id];
     document.querySelectorAll('[data-vr]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.vr===r?'true':'false'));
     $('vs-ok').textContent=r?'Quedó anotado: '+CF_TXT[r]:''}
   else $('vs-g').innerHTML=cfPlayers().map(p=>cfFace(p,'','data-vme')).join('');
 }
 document.addEventListener('click',async e=>{
-  const m=e.target.closest('[data-vme]');if(m){myId=m.dataset.vme;try{localStorage.setItem(KEY+'-me',myId)}catch(_){};if(typeof renderMe==='function')renderMe();vsDraw();return}
-  if(e.target.closest('#vs-notme')){myId='';try{localStorage.setItem(KEY+'-me','')}catch(_){};if(typeof renderMe==='function')renderMe();vsDraw();return}
+  const m=e.target.closest('[data-vme]');if(m&&!meLocked()){myId=m.dataset.vme;try{localStorage.setItem(KEY+'-me',myId)}catch(_){};if(typeof renderMe==='function')renderMe();vsDraw();return}
+  if(e.target.closest('#vs-notme')){if(meLocked())return;myId='';try{localStorage.setItem(KEY+'-me','')}catch(_){};if(typeof renderMe==='function')renderMe();vsDraw();return}
   const r=e.target.closest('[data-vr]');if(r&&myId){$('vs-ok').textContent='Guardando…';const err=await cfSet(myId,r.dataset.vr,'self');
     if(err){$('vs-ok').textContent='No se pudo guardar, probá de nuevo';return}vsDraw();if(!$('cf').closest('[hidden]'))renderCF();return}
   if(e.target.closest('#vs-x')||e.target.id==='venis'){$('venis').hidden=true}
@@ -1996,7 +1999,8 @@ function hlFor(){const p=myId&&byId(myId);
   const ios=PLAT()==='iPhone',and=/android/i.test(navigator.userAgent);
   $('hl-x').hidden=!!(HL_FORCE&&!p);
   if(!p){$('hl-sub').textContent=HL_FORCE?'Antes de entrar, decinos quién sos':'Esta es la app del Martona United';
-    const L=HL_FORCE?S.players.slice().sort((a,b)=>(a.ideal==='DT')-(b.ideal==='DT')||(a.nick||a.name).localeCompare(b.nick||b.name,'es')):cfPlayers();
+    const L=(canPickDT()?S.players.slice():S.players.filter(x=>x.ideal!=='DT')).sort((a,b)=>(a.ideal==='DT')-(b.ideal==='DT')||(a.nick||a.name).localeCompare(b.nick||b.name,'es'));
+    $('hl-dtnote').hidden=canPickDT();
     $('hl-g').innerHTML=L.map(x=>cfFace(x,'','data-hlme')).join('');hlShow('hl-pick');return}
   if(MODO()==='app'||(!ios&&!and)){$('hl-sub').textContent='';hlShow('hl-done');return}
   $('hl-sub').textContent='Instalá la app en tu teléfono en 3 pasos';
@@ -2010,7 +2014,7 @@ function hlFor(){const p=myId&&byId(myId);
 let hlDef=null,HL_FORCE=false;addEventListener('beforeinstallprompt',e=>{hlDef=e;if(!$('hola').hidden&&!$('hl-and').hidden){$('hl-inst').hidden=false;$('hl-and-st').hidden=true}});
 addEventListener('appinstalled',()=>{if(!$('hola').hidden)hlShow('hl-done')});
 document.addEventListener('click',async e=>{
-  const m=e.target.closest('[data-hlme]');if(m){myId=m.dataset.hlme;try{localStorage.setItem(KEY+'-me',myId)}catch(_){};if(typeof renderMe==='function')renderMe();regVisita();hlFor();return}
+  const m=e.target.closest('[data-hlme]');if(m&&!meLocked()){myId=m.dataset.hlme;try{localStorage.setItem(KEY+'-me',myId)}catch(_){};if(typeof renderMe==='function')renderMe();regVisita();hlFor();return}
   if(e.target.closest('#hl-inst')&&hlDef){hlDef.prompt();const r=await hlDef.userChoice.catch(()=>({}));hlDef=null;if(r&&r.outcome==='accepted')hlShow('hl-done');else{$('hl-inst').hidden=true;$('hl-and-st').hidden=false}return}
   if(e.target.closest('#hl-copy,#hl-copy2')){try{await navigator.clipboard.writeText(location.origin+location.pathname+(myId?'?hola='+myId:''));e.target.textContent='copiado ✓ · pegalo en Safari'}catch(_){}return}
   if(e.target.closest('#hl-x')||e.target.closest('#hl-ok')||(e.target.id==='hola'&&!(HL_FORCE&&!myId))){$('hola').hidden=true}
@@ -2018,7 +2022,7 @@ document.addEventListener('click',async e=>{
 setTimeout(function(){try{const q=new URLSearchParams(location.search),id=q.get('hola');
   const go=f=>{const t=()=>S.players.length?f():setTimeout(t,300);setTimeout(t,300)};
   if(q.has('hola')){q.delete('hola');history.replaceState(null,'',location.pathname+(q.toString()?'?'+q:'')+location.hash);
-    go(()=>{if(id&&byId(id)){myId=id;try{localStorage.setItem(KEY+'-me',myId)}catch(_){};if(typeof renderMe==='function')renderMe()}hlFor()});}
+    go(()=>{if(id&&byId(id)&&(!meLocked()||myId===id)){myId=id;try{localStorage.setItem(KEY+'-me',myId)}catch(_){};if(typeof renderMe==='function')renderMe()}hlFor()});}
   // app recién instalada y todavía no sabe quién es: se lo pregunta una vez
   else if(MODO()==='app'&&!myId&&!q.has('venis'))go(()=>{if(!myId&&!byId(myId)){HL_FORCE=true;hlFor()}});
 }catch(e){console.warn(e)}},0);
@@ -2426,7 +2430,7 @@ document.addEventListener('mouseover',e=>{const f=e.target.closest('.face');if(f
 document.addEventListener('focusin',e=>{const f=e.target.closest('.face');if(f)showTip(f);else hideTip()});
 document.addEventListener('scroll',hideTip,true);
 /* ---------- app instalable y versiones ---------- */
-const APP_VERSION='3.19.1';
+const APP_VERSION='3.19.2';
 document.getElementById('verchip').textContent='v'+APP_VERSION;
 (function(){
   const w=document.querySelector('.wrap');const v=document.createElement('p');v.className='appver';v.textContent='Martona United · versión '+APP_VERSION;w.appendChild(v);
