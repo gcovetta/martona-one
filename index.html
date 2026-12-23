@@ -276,14 +276,15 @@ body:not(.adm) .cf-f[data-cfv]{cursor:default}
 .vshelf.mini h3{font-size:.85rem}.vshelf.mini .vs-row{flex-wrap:wrap;gap:6px 2px;min-height:0}.vshelf.mini .vs-row>div{width:31%}.vshelf.mini .vs-note{display:none}
 .vshelf.mini .vs-cob{min-height:120px}.vshelf.mini .vs-web{width:48px;height:48px}.vshelf.mini .vs-empt{font-size:.78rem;text-align:center;padding:0 8px}
 .vs-cob{overflow:hidden}.vs-web{color:var(--muted);opacity:.6}
-.vs-spider{position:absolute;left:62%;top:0;display:flex;flex-direction:column;align-items:center;font-size:14px;animation:vsp 3.5s ease-in-out infinite;transform-origin:top center}.vs-spider i{display:block;width:1px;height:22px;background:var(--muted);opacity:.6}
+.vs-spider{position:absolute;left:62%;top:0;display:flex;flex-direction:column;align-items:center;font-size:14px;animation:vsp 3.5s ease-in-out infinite;transform-origin:top center}.vs-spider.s2{left:30%;animation-delay:-1.6s}.vs-spider.s2 i{height:14px}.vs-l4 .vs-spider i,.vs-l5 .vs-spider i,.vs-l6 .vs-spider i{height:8px}.vs-l4 .vs-spider.s2 i,.vs-l5 .vs-spider.s2 i,.vs-l6 .vs-spider.s2 i{height:14px}
+.vs-spider i{display:block;width:1px;height:22px;background:var(--muted);opacity:.6}
 @keyframes vsp{0%,100%{transform:translateY(0)}50%{transform:translateY(6px)}}
 .vs-fly{position:absolute;animation:vfl 2.2s ease-in-out infinite}.vs-fly:nth-of-type(2n){animation-duration:2.9s;animation-direction:reverse}
 @keyframes vfl{0%,100%{translate:0 0}25%{translate:8px -5px}50%{translate:-4px -9px}75%{translate:-8px 2px}}
 .vs-dirt{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse 9% 6% at 18% 78%,rgba(70,48,22,.35),transparent),radial-gradient(ellipse 6% 4% at 31% 66%,rgba(70,48,22,.28),transparent),radial-gradient(ellipse 12% 5% at 72% 84%,rgba(70,48,22,.32),transparent),radial-gradient(ellipse 4% 3% at 55% 30%,rgba(70,48,22,.25),transparent),radial-gradient(ellipse 5% 4% at 86% 40%,rgba(70,48,22,.25),transparent),radial-gradient(circle at 8% 40%,rgba(60,40,18,.55) 0 1.2px,transparent 1.8px),radial-gradient(circle at 14% 22%,rgba(60,40,18,.55) 0 1.2px,transparent 1.8px),radial-gradient(circle at 27% 48%,rgba(60,40,18,.55) 0 1.2px,transparent 1.8px),radial-gradient(circle at 36% 15%,rgba(60,40,18,.55) 0 1.2px,transparent 1.8px),radial-gradient(circle at 48% 62%,rgba(60,40,18,.55) 0 1.2px,transparent 1.8px),radial-gradient(circle at 57% 44%,rgba(60,40,18,.55) 0 1.2px,transparent 1.8px),radial-gradient(circle at 66% 20%,rgba(60,40,18,.55) 0 1.2px,transparent 1.8px),radial-gradient(circle at 74% 66%,rgba(60,40,18,.55) 0 1.2px,transparent 1.8px),radial-gradient(circle at 83% 28%,rgba(60,40,18,.55) 0 1.2px,transparent 1.8px),radial-gradient(circle at 91% 55%,rgba(60,40,18,.55) 0 1.2px,transparent 1.8px),radial-gradient(circle at 21% 74%,rgba(60,40,18,.55) 0 1.2px,transparent 1.8px),radial-gradient(circle at 44% 80%,rgba(60,40,18,.55) 0 1.2px,transparent 1.8px),radial-gradient(circle at 62% 78%,rgba(60,40,18,.55) 0 1.2px,transparent 1.8px),radial-gradient(circle at 88% 82%,rgba(60,40,18,.55) 0 1.2px,transparent 1.8px),radial-gradient(circle at 52% 12%,rgba(60,40,18,.55) 0 1.2px,transparent 1.8px),linear-gradient(transparent 55%,rgba(90,64,32,.22))}
 .vs-rat{position:absolute;bottom:0;left:6%;animation:vrat 6s ease-in-out infinite alternate}
 @keyframes vrat{0%{transform:translateX(0)}100%{transform:translateX(30%)}}
-.vs-l4 .vs-empt,.vs-l5 .vs-empt,.vs-l6 .vs-empt{margin-bottom:34px;position:relative;z-index:1}.vs-can{position:absolute;bottom:0;right:10%}.vs-bot{position:absolute;bottom:0;left:38%;transform:rotate(-4deg)}
+.vs-l3 .vs-empt,.vs-l4 .vs-empt,.vs-l5 .vs-empt,.vs-l6 .vs-empt{margin-bottom:34px;margin-top:22px;position:relative;z-index:1}.vs-can{position:absolute;bottom:0;right:10%}.vs-bot{position:absolute;bottom:0;left:38%;transform:rotate(-4deg)}
 .vs-wood.sucia{background:linear-gradient(#6b4a2b,#3f2a15);filter:saturate(.6)}
 @media (prefers-reduced-motion:reduce){.vs-spider,.vs-fly,.vs-rat{animation:none}}
 .vs-on{min-height:0!important;padding:6px 2px 0!important;align-items:flex-end;justify-content:space-evenly!important}.vs-on>div{position:relative;width:auto!important;line-height:0}.vs-on svg{display:block}
@@ -2215,7 +2216,7 @@ async function cartaImg(p){
     while(fit()>215&&k>.6)k-=.05;x.font=`800 ${50*k}px "Barlow Condensed",sans-serif`;x.fillText(v,X,Y);const w=x.measureText(v).width;x.font=`700 ${34*k}px "Barlow Condensed",sans-serif`;x.fillText(' '+l,X+w,Y)};
   stat(72,668,String(st.pj),'PJ');stat(318,668,String(st.goles),'GOLES');stat(72,746,st.pres,'PRES');stat(318,746,st.gep,'G-E-P');
   x.textAlign='center';if(st.tr.length){const imgs=await Promise.all(st.tr.map(([k])=>cupImg(k))),n=st.tr.length,cw=Math.min(54,480/n),ch=cw*4/3,x0=W/2-n*cw/2;
-    x.font='800 26px "Barlow Condensed",sans-serif';st.tr.forEach(([k,c],i)=>{const im=imgs[i],cx=x0+i*cw;if(im)x.drawImage(im,cx+4,762,cw-8,(cw-8)*4/3);if(c>1){x.fillStyle='#13502b';x.fillText('x'+c,cx+cw/2,762+(cw-8)*4/3+20);x.fillStyle=ink}})}
+    x.font='800 26px "Barlow Condensed",sans-serif';st.tr.forEach(([k,c],i)=>{const im=imgs[i],cx=x0+i*cw;if(im)x.drawImage(im,cx+4,762,cw-8,(cw-8)*4/3);if(c>1){x.fillStyle='#13502b';x.beginPath();x.roundRect(cx+cw-24,754,28,20,10);x.fill();x.fillStyle='#f6dc6a';x.font='800 17px "Barlow Condensed",sans-serif';x.fillText('x'+c,cx+cw-10,769);x.fillStyle=ink;x.font='800 26px "Barlow Condensed",sans-serif'}})}
   x.globalAlpha=.75;x.font='700 24px "Barlow Condensed",sans-serif';x.fillText('MÁS 40 · SENIOR B · ADUES',W/2,st.tr.length?864:822);x.globalAlpha=1;
   const url=c.toDataURL('image/png');cartaCache[p.id]={key,url};return url;
 }
@@ -2316,9 +2317,9 @@ const VRAT=`<svg class="vs-rat" width="58" height="30" viewBox="0 0 58 30" aria-
 const VCAN=`<svg class="vs-can" width="44" height="22" viewBox="0 0 44 22" aria-hidden="true"><ellipse cx="30" cy="19.5" rx="13" ry="2.4" fill="#e0b04a" opacity=".45"/><rect x="4" y="6" width="26" height="13" rx="3" fill="#c7ccd2" stroke="#6b737c"/><rect x="8" y="6" width="16" height="13" fill="#c9952a"/><path d="M8 12.5h16" stroke="#fff3c4" stroke-width="2"/><ellipse cx="30" cy="12.5" rx="2.6" ry="6.5" fill="#dfe3e8" stroke="#6b737c"/><ellipse cx="30.5" cy="12.5" rx="1" ry="2.2" fill="#6b737c"/><ellipse cx="4" cy="12.5" rx="2.2" ry="6.4" fill="#aab1b8" stroke="#6b737c"/></svg>`;
 const VBOT=`<svg class="vs-bot" width="58" height="20" viewBox="0 0 58 20" aria-hidden="true"><path d="M3 9c0-3 2-5 5-5h20c3 0 5 1 8 3l8 2h6c1 0 2 1 2 2v2c0 1-1 2-2 2h-6l-8 2c-3 2-5 3-8 3H8c-3 0-5-2-5-5z" fill="#2f7a3c" fill-opacity=".85" stroke="#174a22"/><rect x="50" y="8" width="5" height="6" rx="1" fill="#c9952a" stroke="#7a5a08" stroke-width=".6"/><path d="M8 7h16" stroke="#b9f0c4" stroke-width="1.4" stroke-linecap="round" opacity=".7"/><rect x="11" y="8" width="12" height="7" rx="1" fill="#efe6cc" opacity=".9"/></svg>`;
 function vVacia(n,mini){const L=Math.min(n,6),sz=(mini?40:56)+L*(mini?7:10);
-  const txt=['','Vitrina vacía… y ya hay arañas','Ni las moscas se la pierden','Esto necesita un plumero urgente','Hasta la rata se instaló','Ya hay latas tiradas','Esto ya es un aguantadero'][L];
-  const flies=L>=2?[[24,30,-20],[80,52,30],[40,58,10]].slice(0,L>=3?3:2).map(f=>VFLY(...f)).join(''):'';
-  return `<div class="vs-row vs-cob vs-l${L}">${L>=1?VWEB(sz).replace('<svg','<svg class="vs-web"')+VWEB(sz).replace('<svg','<svg class="vs-web r"'):''}${L>=1?'<span class="vs-spider" aria-hidden="true"><i></i>🕷️</span>':''}${flies}${L>=3?'<span class="vs-dirt" aria-hidden="true"></span>':''}<span class="vs-empt">${txt}</span>${L>=4?VRAT:''}${L>=5?VCAN:''}${L>=6?VBOT:''}</div><div class="vs-wood${L>=3?' sucia':''}"></div>${mini?'':`<p class="vs-note">${n?`${n} fecha${n>1?'s':''} sin copas · `:''}Las copas se ganan en la votación después de cada partido</p>`}`}
+  const txt=['','Vitrina vacía… ya hay telarañas','Ni las moscas se la pierden','Hasta la rata se instaló','Las arañas ya pagan alquiler','Mugre y latas tiradas','Esto ya es un aguantadero'][L];
+  const flies=L>=2?[[24,30,-20],[80,52,30],[40,58,10]].slice(0,L>=4?3:2).map(f=>VFLY(...f)).join(''):'';
+  return `<div class="vs-row vs-cob vs-l${L}">${L>=1?VWEB(sz).replace('<svg','<svg class="vs-web"')+VWEB(sz).replace('<svg','<svg class="vs-web r"'):''}${L>=4?'<span class="vs-spider" aria-hidden="true"><i></i>🕷️</span><span class="vs-spider s2" aria-hidden="true"><i></i>🕷️</span>':''}${flies}${L>=5?'<span class="vs-dirt" aria-hidden="true"></span>':''}<span class="vs-empt">${txt}</span>${L>=3?VRAT:''}${L>=5?VCAN:''}${L>=6?VBOT:''}</div><div class="vs-wood${L>=5?' sucia':''}"></div>${mini?'':`<p class="vs-note">${n?`${n} fecha${n>1?'s':''} sin copas · `:''}Las copas se ganan en la votación después de cada partido</p>`}`}
 function renderShelf(box,p,mini){if(!box)return;if(!p||p.ideal==='DT'){box.hidden=true;return}
   let t={};try{t=trofeos()[p.id]||{}}catch(_){}
   const won=VCATS.filter(([k])=>t[k]);
@@ -2745,7 +2746,7 @@ document.addEventListener('mouseover',e=>{const f=e.target.closest('.face');if(f
 document.addEventListener('focusin',e=>{const f=e.target.closest('.face');if(f)showTip(f);else hideTip()});
 document.addEventListener('scroll',hideTip,true);
 /* ---------- app instalable y versiones ---------- */
-const APP_VERSION='3.28.0';
+const APP_VERSION='3.28.1';
 document.getElementById('verchip').textContent='v'+APP_VERSION;
 (function(){
   const w=document.querySelector('.wrap');const v=document.createElement('p');v.className='appver';v.textContent='Martona United · versión '+APP_VERSION;w.appendChild(v);
