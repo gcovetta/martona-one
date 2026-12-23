@@ -1993,7 +1993,10 @@ function hlShow(id){$('hola').hidden=false;['hl-pick','hl-and','hl-ios','hl-done
 function hlFor(){const p=myId&&byId(myId);
   $('hl-av').innerHTML=p?avatar({...p,inj:false},''):'';$('hl-t').textContent=p?`¡Hola ${cfShort(p)}!`:'¡Hola!';
   const ios=PLAT()==='iPhone',and=/android/i.test(navigator.userAgent);
-  if(!p){$('hl-sub').textContent='Esta es la app del Martona United';$('hl-g').innerHTML=cfPlayers().map(x=>cfFace(x,'','data-hlme')).join('');hlShow('hl-pick');return}
+  $('hl-x').hidden=!!(HL_FORCE&&!p);
+  if(!p){$('hl-sub').textContent=HL_FORCE?'Antes de entrar, decinos quién sos':'Esta es la app del Martona United';
+    const L=HL_FORCE?S.players.slice().sort((a,b)=>(a.ideal==='DT')-(b.ideal==='DT')||(a.nick||a.name).localeCompare(b.nick||b.name,'es')):cfPlayers();
+    $('hl-g').innerHTML=L.map(x=>cfFace(x,'','data-hlme')).join('');hlShow('hl-pick');return}
   if(MODO()==='app'||(!ios&&!and)){$('hl-sub').textContent='';hlShow('hl-done');return}
   $('hl-sub').textContent='Instalá la app en tu teléfono en 3 pasos';
   if(and){hlShow('hl-and');$('hl-inst').hidden=!hlDef;$('hl-and-st').hidden=!!hlDef}
@@ -2003,21 +2006,20 @@ function hlFor(){const p=myId&&byId(myId);
     $('hl-saf-t').innerHTML=otro?'Este navegador no deja instalar la app. Tocá acá y se abre en <b>Safari</b>:':'Si se te abrió en <b>Brave</b>, WhatsApp u otro navegador, primero tocá acá:';
     $('hl-saf-a').style.background=otro?'':'var(--surface2)';$('hl-saf-a').style.color=otro?'':'var(--ink)';$('hl-saf-a').style.border=otro?'':'1px solid var(--line)'}
 }
-let hlDef=null;addEventListener('beforeinstallprompt',e=>{hlDef=e;if(!$('hola').hidden&&!$('hl-and').hidden){$('hl-inst').hidden=false;$('hl-and-st').hidden=true}});
+let hlDef=null,HL_FORCE=false;addEventListener('beforeinstallprompt',e=>{hlDef=e;if(!$('hola').hidden&&!$('hl-and').hidden){$('hl-inst').hidden=false;$('hl-and-st').hidden=true}});
 addEventListener('appinstalled',()=>{if(!$('hola').hidden)hlShow('hl-done')});
 document.addEventListener('click',async e=>{
   const m=e.target.closest('[data-hlme]');if(m){myId=m.dataset.hlme;try{localStorage.setItem(KEY+'-me',myId)}catch(_){};if(typeof renderMe==='function')renderMe();regVisita();hlFor();return}
   if(e.target.closest('#hl-inst')&&hlDef){hlDef.prompt();const r=await hlDef.userChoice.catch(()=>({}));hlDef=null;if(r&&r.outcome==='accepted')hlShow('hl-done');else{$('hl-inst').hidden=true;$('hl-and-st').hidden=false}return}
   if(e.target.closest('#hl-copy,#hl-copy2')){try{await navigator.clipboard.writeText(location.origin+location.pathname+(myId?'?hola='+myId:''));e.target.textContent='copiado ✓ · pegalo en Safari'}catch(_){}return}
-  if(e.target.closest('#hl-x')||e.target.closest('#hl-ok')||e.target.id==='hola'){$('hola').hidden=true}
+  if(e.target.closest('#hl-x')||e.target.closest('#hl-ok')||(e.target.id==='hola'&&!(HL_FORCE&&!myId))){$('hola').hidden=true}
 });
 setTimeout(function(){try{const q=new URLSearchParams(location.search),id=q.get('hola');
   const go=f=>{const t=()=>S.players.length?f():setTimeout(t,300);setTimeout(t,300)};
   if(q.has('hola')){q.delete('hola');history.replaceState(null,'',location.pathname+(q.toString()?'?'+q:'')+location.hash);
     go(()=>{if(id&&byId(id)){myId=id;try{localStorage.setItem(KEY+'-me',myId)}catch(_){};if(typeof renderMe==='function')renderMe()}hlFor()});}
   // app recién instalada y todavía no sabe quién es: se lo pregunta una vez
-  else if(MODO()==='app'&&!myId&&!q.has('venis')){let asked=false;try{asked=localStorage.getItem(KEY+'-hlask')==='1'}catch(_){}
-    if(!asked)go(()=>{if(!myId){try{localStorage.setItem(KEY+'-hlask','1')}catch(_){};hlFor()}})}
+  else if(MODO()==='app'&&!myId&&!q.has('venis'))go(()=>{if(!myId&&!byId(myId)){HL_FORCE=true;hlFor()}});
 }catch(e){console.warn(e)}},0);
 /* ---------- los que vienen (cancha) ---------- */
 const VN_KEY=KEY+'-vienen';
@@ -2419,7 +2421,7 @@ document.addEventListener('mouseover',e=>{const f=e.target.closest('.face');if(f
 document.addEventListener('focusin',e=>{const f=e.target.closest('.face');if(f)showTip(f);else hideTip()});
 document.addEventListener('scroll',hideTip,true);
 /* ---------- app instalable y versiones ---------- */
-const APP_VERSION='3.15.2';
+const APP_VERSION='3.15.3';
 document.getElementById('verchip').textContent='v'+APP_VERSION;
 (function(){
   const w=document.querySelector('.wrap');const v=document.createElement('p');v.className='appver';v.textContent='Martona United · versión '+APP_VERSION;w.appendChild(v);
