@@ -765,17 +765,10 @@ if(document.readyState==='complete')done();else addEventListener('load',done);se
           <button type="button" class="shw" id="shw-inj" data-k="noinj"><i style="background:#e1251b"></i>Sin lesionados</button>
         </div>
       </div>
-      <details class="panel fold" id="vn-box">
-        <summary><h2 style="display:inline">Los que vienen</h2> <span class="sub2" id="vn-sum"></span></summary>
-        <p class="sub2" style="margin:8px 0">Pegá la lista (un nombre o apodo por renglón, o la convocatoria de WhatsApp) y la cancha muestra solo a esos, en su posición ideal.</p>
-        <textarea id="vn-txt" rows="8" placeholder="Toro&#10;Turco&#10;Goni&#10;..." style="width:100%;box-sizing:border-box;font:inherit;padding:10px;border-radius:12px;border:1px solid var(--line);background:var(--surface2);color:var(--ink)"></textarea>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">
-          <button type="button" class="btn" id="vn-conv">Traer de la convocatoria</button>
-          <button type="button" class="btn" id="vn-clear">Borrar</button>
-          <label style="display:flex;align-items:center;gap:6px;margin-left:auto"><input type="checkbox" id="vn-on"> Mostrar solo estos</label>
-        </div>
-        <div id="vn-res" class="sub2" style="margin-top:8px"></div>
-      </details>
+      <div class="panel" id="vn-ban" hidden style="display:flex;align-items:center;gap:10px;justify-content:space-between;padding:10px 14px">
+        <span><b>Solo los confirmados</b> <span class="sub2" id="vn-sum"></span></span>
+        <button type="button" class="btn" id="vn-all">Ver todos</button>
+      </div>
       <p class="note">Esto es meramente para que el DT tenga una primera mirada de en qué posición se siente más cómodo cada uno.</p>
       <div class="pitch" id="pitch">
         <svg viewBox="0 0 68 100" preserveAspectRatio="none" aria-hidden="true">
@@ -1914,8 +1907,8 @@ document.addEventListener('click',async e=>{
   if(e.target.closest('#cf-flx')){CF.flt='';renderCF();return}
   if(e.target.closest('#cf-ref')){await cfLoad(CF.fecha);renderCF();return}
   if(e.target.closest('#cf-link')){const t=cfLink();try{await navigator.clipboard.writeText(t)}catch(_){}cfOk('Link copiado: '+t);return}
-  if(e.target.closest('#cf-cancha')){const n=cfPlayers().filter(p=>cfState(p)==='si').map(cfFull);if(!n.length){cfOk('Todavía no hay confirmados');return}
-    VN={txt:n.join('\n'),on:true};try{localStorage.setItem(VN_KEY,JSON.stringify(VN))}catch(_){};$('vn-txt').value=VN.txt;$('vn-on').checked=true;$('vn-box').open=true;showTab('cancha');render();window.scrollTo(0,0);return}
+  if(e.target.closest('#cf-cancha')){const ids=cfPlayers().filter(p=>cfState(p)==='si').map(p=>p.id);if(!ids.length){cfOk('Todavía no hay confirmados');return}
+    VN={ids,on:true};vnSave();showTab('cancha');setTimeout(()=>$('vn-ban').scrollIntoView({block:'start'}),50);return}
   if(e.target.closest('#cf-conv')){const L=cfPlayers(),n=L.filter(p=>cfState(p)==='si').map(cfFull);
     const lesX=L.filter(p=>CF.res[p.id]==='les'&&!p.inj).map(cfFull);
     const c=cvLoad();c.fecha=CF.fecha;$('cv-fecha').value=CF.fecha;c.txt=cvText({...c,names:n,lesExtra:lesX});cvSave(c);$('cv-txt').value=c.txt;cvWa();
@@ -1950,70 +1943,16 @@ document.addEventListener('click',async e=>{
   const go=()=>S.players.length?openVenis():setTimeout(go,300);setTimeout(go,300)}}catch(_){}})();
 /* ---------- los que vienen (cancha) ---------- */
 const VN_KEY=KEY+'-vienen';
-let VN={txt:'',on:false};try{VN=Object.assign(VN,JSON.parse(localStorage.getItem(VN_KEY)||'{}'))}catch(e){}
-const vnNorm=t=>(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9ñ ]/g,' ').replace(/\s+/g,' ').trim();
-// invitados que todavía no están en el plantel: nombre -> posición ideal
-const VN_EXTRA={fede:'DFC'};
-const VN_POSW=[[/\b(mc|volante central|cinco|5)\b/,'MC'],[/\b(arq|arquero|arco)\b/,'ARQ'],[/\b(dfc|dci|dcd|central|defensor central|zaguero|2|6)\b/,'DFC'],[/\b(di|lateral izq\w*|3)\b/,'DFI'],[/\b(dd|lateral der\w*|4)\b/,'DFD'],
-  [/\b(mi|volante izq\w*)\b/,'MI'],[/\b(md|volante der\w*)\b/,'MD'],[/\b(eng|en|enganche|10)\b/,'ENG'],
-  [/\b(dc|dcn|centrodelantero|nueve|9|delantero)\b/,'DCN'],[/\b(dli|extremo izq\w*)\b/,'DLI'],[/\b(dld|extremo der\w*)\b/,'DLD']];
-function vnPos(t){for(const [r,k] of VN_POSW)if(r.test(t))return k;return ''}
-function vnParse(){
-  let t=VN.txt||'';const cut=t.search(/lesionad/i);if(cut>=0)t=t.slice(0,cut);
-  const raw=t.split(/\n|,/).map(l=>l.replace(/^\s*(\d+\s*[.)-]|[-*•·])\s*/,''));
-  const P=S.players.filter(p=>p.ideal!=='DT');
-  // puntaje: apodo o nombre completo exacto > nombre/apellido exacto > abreviado (Ger Rios, Agus, Emi)
-  const score=(p,l)=>{const nick=vnNorm(p.nick),nm=vnNorm(p.name),n=nm.split(' '),T=l.split(' ');
-    if(l===nick||l===nm)return 100;
-    if(l===n[0]||l===n[n.length-1]||l===n[0]+' '+n[n.length-1])return 90;
-    const pre=(t,w)=>t.length>=2&&w.startsWith(t);
-    if(nick&&T.length===1&&pre(l,nick)&&l.length>=3)return 75;
-    if(T.length>1&&pre(T[0],n[0])&&T.slice(1).every(t=>n.slice(1).some(w=>pre(t,w))))return 80;
-    if(T.length===1&&l.length>=3&&pre(l,n[0]))return 70;
-    // cualquier orden, contra nombre completo + apodo (Rios Germán, Maya Ale, etc.)
-    const W=(nm+' '+nick).trim().split(' ');
-    if(T.length>1&&T.some(t=>t.length>=3)&&T.every(t=>W.some(w=>pre(t,w))))return 65;
-    return 0};
-  const find=l=>{let best=0,m=[];P.forEach(p=>{const v=score(p,l);if(!v)return;if(v>best){best=v;m=[p]}else if(v===best)m.push(p)});return m};
-  const pairs=[];
-  const ids=new Set(),miss=[],dup=[],guests=[];
-  raw.forEach(r=>{
-    const all=vnNorm(r);if(!all||/^(voy|vienen|convocatoria|sabado|domingo)\b|\bhs\b|martona united/.test(all))return;
-    const l=vnNorm(r.replace(/\(.*?\)/g,'').replace(/\s[-–:]\s.*$/,''));if(!l)return;
-    const m=find(l);
-    if(m.length===1){ids.add(m[0].id);pairs.push([r.trim().replace(/[\u2060\u200b]/g,''),m[0]]);return}
-    if(m.length>1){dup.push(l);return}
-    const pos=vnPos(vnNorm((r.match(/\((.*?)\)/)||[])[1]||'')+' '+vnNorm((r.match(/\s[-–:]\s(.*)$/)||[])[1]||''))||VN_EXTRA[l]||'';
-    if(pos){const nm=l.replace(/\b\w/g,c=>c.toUpperCase());guests.push({id:'vg-'+l.replace(/ /g,'-'),name:nm,nick:nm,ideal:pos,vg:true})}
-    else miss.push(l);
-  });
-  return {ids,miss,dup,guests,pairs};
-}
-let VN_IDS=null,VN_GUESTS=[];
-function vnApply(){
-  const r=vnParse();VN_IDS=VN.on&&(r.ids.size||r.guests.length)?r.ids:null;VN_GUESTS=VN_IDS?r.guests:[];
-  const tot=r.ids.size+r.guests.length;$('vn-sum').textContent=tot?`${tot} cargado${tot>1?'s':''}${VN.on?' · mostrando solo estos':''}`:'';
-  const names=r.pairs.map(([l,p])=>{const full=p.name;return vnNorm(l)===vnNorm(full)?esc(full):`${esc(l)} → <b>${esc(full)}</b>`});
-  $('vn-res').innerHTML=(r.ids.size?`<b>${r.ids.size} reconocidos</b> (fijate que cada uno sea el que querés):<br>${names.join('<br>')}`:'')+
-    (r.guests.length?`<br><b>Invitados:</b> ${r.guests.map(g=>g.name+' ('+POS[g.ideal].s+')').join(', ')}`:'')+
-    (r.miss.length?`<br><b style="color:#ff8a80">No los encuentro:</b> ${r.miss.join(', ')} <span style="color:var(--muted)">· si es un invitado, agregale la posición: «Juan (central)»</span>`:'')+
-    (r.dup.length?`<br><b style="color:#ffb74d">Hay más de uno con ese nombre (poné nombre y apellido):</b> ${r.dup.join(', ')}`:'');
-}
+// "Ver en cancha" desde ¿Quién viene?: guarda los ids confirmados y la cancha muestra solo a esos
+let VN={ids:[],on:false};try{const v=JSON.parse(localStorage.getItem(VN_KEY)||'{}');if(Array.isArray(v.ids))VN=v}catch(e){}
+let VN_IDS=null;
+function vnApply(){VN_IDS=VN.on&&VN.ids.length?new Set(VN.ids):null;const b=$('vn-ban');if(b){b.hidden=!VN_IDS;$('vn-sum').textContent=VN_IDS?`(${VN.ids.length})`:''}}
 function vnSave(){try{localStorage.setItem(VN_KEY,JSON.stringify(VN))}catch(e){}vnApply();render()}
-function vnInit(){$('vn-txt').value=VN.txt;$('vn-on').checked=!!VN.on;if(VN.txt)$('vn-box').open=true}
-document.addEventListener('input',e=>{if(e.target.id==='vn-txt'){VN.txt=e.target.value;if(VN.txt.trim()&&!VN.on){VN.on=true;$('vn-on').checked=true}vnSave()}});
-document.addEventListener('change',e=>{if(e.target.id==='vn-on'){VN.on=e.target.checked;vnSave()}});
-document.addEventListener('click',e=>{
-  if(e.target.closest('#vn-clear')){VN={txt:'',on:false};$('vn-txt').value='';$('vn-on').checked=false;vnSave()}
-  if(e.target.closest('#vn-conv')){let c={};try{c=JSON.parse(localStorage.getItem(CV_KEY)||'{}')}catch(_){}
-    const t=c.txt||'';if(!t.trim()){$('vn-res').textContent='Todavía no armaste la convocatoria en General.';return}
-    VN.txt=t;VN.on=true;$('vn-txt').value=t;$('vn-on').checked=true;vnSave()}
-});
+document.addEventListener('click',e=>{if(e.target.closest('#vn-all')){VN.on=false;vnSave()}});
 /* ---------- cancha ---------- */
 // arma las caras de un puesto según qué opciones están prendidas
 function zoneFaces(k,ip,ap){
-  const ok=p=>!(SHOW.noinj&&p.inj)&&(!VN_IDS||p.vg||p.ideal==='DT'||VN_IDS.has(p.id));
-  if(VN_IDS)ip=ip.concat(VN_GUESTS.filter(g=>g.ideal===k));
+  const ok=p=>!(SHOW.noinj&&p.inj)&&(!VN_IDS||p.ideal==='DT'||VN_IDS.has(p.id));
   const fi=SHOW.i?ip.filter(ok):[],f2=SHOW.a2?ap.filter(p=>p.alt1===k&&ok(p)):[],f3=SHOW.a3?ap.filter(p=>p.alt2===k&&ok(p)):[];
   const av=a=>a.filter(p=>!p.inj).length;
   const html=fi.map(p=>face(p,'ok')).concat(f2.map(p=>face(p,'alt')),f3.map(p=>face(p,'alt3'))).join('');
@@ -2022,7 +1961,7 @@ function zoneFaces(k,ip,ap){
   return {html,nI,txt,any:fi.length+f2.length+f3.length};
 }
 function renderCancha(C){
-  try{if(!renderCancha._i){vnInit();renderCancha._i=1}vnApply()}catch(e){}
+  try{vnApply()}catch(e){}
   const pitch=$('pitch');pitch.querySelectorAll('.zone').forEach(n=>n.remove());
   // los defensores centrales se muestran en un solo lugar del mapa
   mergedSlots(C).forEach(({k,x,y,ab:hab,label:hs,ip,ap:apAll,need=1,c})=>{
@@ -2402,7 +2341,7 @@ document.addEventListener('mouseover',e=>{const f=e.target.closest('.face');if(f
 document.addEventListener('focusin',e=>{const f=e.target.closest('.face');if(f)showTip(f);else hideTip()});
 document.addEventListener('scroll',hideTip,true);
 /* ---------- app instalable y versiones ---------- */
-const APP_VERSION='3.14.2';
+const APP_VERSION='3.14.3';
 document.getElementById('verchip').textContent='v'+APP_VERSION;
 (function(){
   const w=document.querySelector('.wrap');const v=document.createElement('p');v.className='appver';v.textContent='Martona United · versión '+APP_VERSION;w.appendChild(v);
