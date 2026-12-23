@@ -251,7 +251,7 @@ td.names .a{color:var(--muted)}
 .cf-f[data-s="no"] .av{box-shadow:0 0 0 3px var(--bad);opacity:.6}.cf-f[data-s="les"] .av{box-shadow:0 0 0 3px #8fa3b8;opacity:.6}
 .cf-bd{position:absolute;right:-5px;bottom:-5px;width:20px;height:20px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.72rem;font-weight:700;color:#0c2618}
 .cf-k{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;text-align:center}
-.cf-k div{background:var(--surface2);border:1px solid var(--line);border-radius:12px;padding:8px 2px}.cf-k b{display:block;font-size:1.5rem;line-height:1.1}
+.cf-k button{background:var(--surface2);border:1px solid var(--line);border-radius:12px;padding:8px 2px;color:var(--ink);font:inherit;cursor:pointer}.cf-k button[aria-pressed="true"]{border:2px solid var(--ink)}.cf-k span{display:block}.cf-k b{display:block;font-size:1.5rem;line-height:1.1}
 .cf-r{display:grid;gap:8px}.cf-r button{padding:14px;font-size:1.05rem;border-radius:14px;border:1px solid var(--line);background:var(--surface2);color:var(--ink);font:inherit;font-weight:600;cursor:pointer}
 .cf-r button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
 .sheet-bg{position:fixed;inset:0;z-index:300;background:rgba(4,14,8,.72);display:flex;align-items:flex-end;justify-content:center;padding:16px;padding-bottom:max(16px,env(safe-area-inset-bottom,0px))}
@@ -1236,10 +1236,16 @@ if(document.readyState==='complete')done();else addEventListener('load',done);se
           <label style="flex:1;min-width:140px">Partido del<input type="date" id="cf-fecha"></label>
           <button type="button" class="btn" id="cf-ref" aria-label="Actualizar">↻</button>
         </div>
-        <div class="cf-k" aria-live="polite"><div><b id="cf-si" style="color:var(--ok)">0</b><span class="sub2">Vienen</span></div><div><b id="cf-du" style="color:var(--alt)">0</b><span class="sub2">Duda</span></div><div><b id="cf-no" style="color:var(--bad)">0</b><span class="sub2">No</span></div><div><b id="cf-nr">0</b><span class="sub2">Sin resp.</span></div></div>
+        <div class="cf-k" aria-live="polite"><button type="button" data-cfk="si"><b id="cf-si" style="color:var(--ok)">0</b><span class="sub2">Vienen</span></button><button type="button" data-cfk="duda"><b id="cf-du" style="color:var(--alt)">0</b><span class="sub2">Duda</span></button><button type="button" data-cfk="no"><b id="cf-no" style="color:var(--bad)">0</b><span class="sub2">No</span></button><button type="button" data-cfk="nr"><b id="cf-nr">0</b><span class="sub2">Sin resp.</span></button></div>
+        <div id="cf-fl" hidden style="margin-top:10px;background:var(--surface2);border:1px solid var(--line);border-radius:12px;padding:10px 12px"><div style="display:flex;justify-content:space-between;gap:8px;align-items:baseline"><b id="cf-flt"></b><button type="button" id="cf-flx" style="background:none;border:0;color:var(--muted);font:inherit;font-size:.85rem;cursor:pointer;text-decoration:underline">Ver todos</button></div><p id="cf-fln" style="margin:6px 0 0;font-size:.9rem"></p></div>
         <p id="cf-alert" style="margin:10px 0 0;font-size:.9rem;color:var(--alt)"></p>
         <p class="sub2" style="margin:10px 0 6px">Tocá una cara para marcarla: <b style="color:var(--ok)">Viene</b> → <b style="color:var(--bad)">No</b> → <b style="color:var(--alt)">Duda</b> → <b style="color:#8fa3b8">Lesionado</b> → sin responder.</p>
         <div class="cf-g" id="cf-g"></div>
+        <div id="cf-auxw" style="margin-top:14px;border-top:1px dashed var(--line);padding-top:10px">
+          <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><b>Rueda de auxilio</b><span class="sub2">solo si los necesitamos</span></div>
+          <div class="cf-g" id="cf-aux" style="margin-top:8px"></div>
+          <details style="margin-top:8px"><summary class="sub2" style="cursor:pointer">Cambiar quiénes son</summary><div id="cf-auxed" style="display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:8px"></div></details>
+        </div>
         <p class="sub2" id="cf-err" hidden style="color:#ff8a80"></p>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px">
           <button type="button" class="btn" id="cf-link">Copiar link para jugadores</button>
@@ -1841,18 +1847,23 @@ const ALWAYS=['ENG','DCN'];
 /* ---------- ¿quién viene? confirmación del partido ----------
    se guarda en teso_config, una fila por jugador: id 'conf:AAAA-MM-DD:<jugador>' data {r:'si'|'duda'|'no'|'les', t, by}
    y la fecha activa en id 'conf-activo' data {fecha} */
-let CF={fecha:'',res:{},loaded:false};
+let CF={fecha:'',res:{},loaded:false,aux:null,flt:''};
 const CF_ORD=[undefined,'si','no','duda','les'];
 const CF_TXT={si:'Voy',duda:'Duda',no:'No voy',les:'Lesionado'};
 const CF_BD={si:['✓','var(--ok)'],duda:['?','var(--alt)'],no:['✕','var(--bad)'],les:['+','#8fa3b8']};
 const cfPlayers=()=>S.players.filter(p=>p.ideal!=='DT').sort((a,b)=>(a.nick||a.name).localeCompare(b.nick||b.name,'es'));
 const cfState=p=>CF.res[p.id]||(p.inj?'les':undefined);
+const cfIsAux=p=>(CF.aux||[]).includes(p.id);
+const cfMain=()=>cfPlayers().filter(p=>!cfIsAux(p));
 const cfShort=p=>p.nick||p.name.split(' ')[0];
 const cfFull=p=>p.name.replace(/\s+/g,' ').trim();
 async function cfLoad(fecha){
   if(!sb)return;
   if(!fecha){const {data}=await sb.from('teso_config').select('data').eq('id','conf-activo').maybeSingle();fecha=data&&data.data&&data.data.fecha>=new Date().toISOString().slice(0,10)?data.data.fecha:cvNextSat()}
   CF.fecha=fecha;
+  if(CF.aux===null){const {data:ax}=await sb.from('teso_config').select('data').eq('id','conf-aux').maybeSingle();
+    if(ax&&ax.data&&Array.isArray(ax.data.ids))CF.aux=ax.data.ids;
+    else{CF.aux=S.players.filter(p=>/sorlino|gatti/i.test(p.name+' '+(p.nick||''))).map(p=>p.id);if(isAdmin()&&CF.aux.length)sb.from('teso_config').upsert({id:'conf-aux',data:{ids:CF.aux}}).then(()=>{})}}
   const {data,error}=await sb.from('teso_config').select('id,data').like('id',`conf:${fecha}:%`);
   CF.res={};if(!error&&data)data.forEach(r=>{const id=r.id.split(':').slice(2).join(':');if(r.data&&r.data.r)CF.res[id]=r.data.r});
   CF.loaded=true;return !error;
@@ -1867,18 +1878,27 @@ function cfDia(f){const d=new Date(f+'T12:00:00');const w=d.toLocaleDateString('
 const cfLink=()=>location.origin+location.pathname+'?venis';
 function cfFace(p,st,attr){const b=st?CF_BD[st]:null,bd=b?`<span class="cf-bd" style="background:${b[1]}">${b[0]}</span>`:'';
   return `<button type="button" class="cf-f" ${attr}="${p.id}" data-s="${st||''}" aria-label="${esc(cfShort(p))}: ${st?CF_TXT[st]:'sin responder'}">${avatar({...p,inj:false},'').replace(/(<span class="av[^>]*>)/,'$1'+bd)}<span class="cfn">${esc(cfShort(p))}</span></button>`}
-function cfMsg(){const L=cfPlayers(),by=k=>L.filter(p=>cfState(p)===k);
-  const si=by('si'),du=by('duda'),nr=L.filter(p=>!cfState(p));
+function cfMsg(){const L=cfPlayers(),M=cfMain(),by=k=>L.filter(p=>cfState(p)===k);
+  const si=by('si'),du=by('duda'),nr=M.filter(p=>!cfState(p));
   return `⚽ *Martona United · ${cfDia(CF.fecha)}*\n\n✅ Vienen (${si.length}): ${si.map(cfShort).join(', ')||'-'}`+(du.length?`\n🤔 Duda (${du.length}): ${du.map(cfShort).join(', ')}`:'')+`\n⏳ Sin responder (${nr.length}): ${nr.map(cfShort).join(', ')||'-'}\n\nConfirmá acá 👉 ${cfLink()}`}
+const CF_FLN={si:'Vienen',duda:'En duda',no:'No vienen',nr:'Sin responder'};
 function renderCF(){
   if(!$('cf'))return;
   if(!CF.loaded){cfLoad().then(()=>{$('cf-fecha').value=CF.fecha;renderCF()});return}
-  const L=cfPlayers(),c=k=>L.filter(p=>cfState(p)===k).length,si=c('si');
-  $('cf-si').textContent=si;$('cf-du').textContent=c('duda');$('cf-no').textContent=c('no');$('cf-nr').textContent=L.filter(p=>!cfState(p)).length;
+  const L=cfPlayers(),M=cfMain(),A=L.filter(cfIsAux),c=k=>L.filter(p=>cfState(p)===k).length,si=c('si');
+  const nrL=M.filter(p=>!cfState(p));
+  $('cf-si').textContent=si;$('cf-du').textContent=c('duda');$('cf-no').textContent=c('no');$('cf-nr').textContent=nrL.length;
   const al=[];if(si<11)al.push(`Faltan ${11-si} para llegar a 11`);else al.push(si>11?`Somos ${si}: ${si-11} para los cambios`:'Llegamos a 11');
   const conf=L.filter(p=>cfState(p)==='si');if(si&&!conf.some(p=>p.ideal==='ARQ'))al.push('no hay arquero confirmado');
+  if(si<11&&A.some(p=>!cfState(p)))al.push('podés llamar a la rueda de auxilio');
   $('cf-alert').textContent=al.join(' · ');
-  $('cf-g').innerHTML=L.map(p=>cfFace(p,cfState(p),'data-cf')).join('');
+  const f=CF.flt,match=p=>!f||(f==='nr'?!cfState(p):cfState(p)===f);
+  document.querySelectorAll('[data-cfk]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.cfk===f?'true':'false'));
+  $('cf-fl').hidden=!f;
+  if(f){const lst=(f==='nr'?nrL:L.filter(match));$('cf-flt').textContent=`${CF_FLN[f]} (${lst.length})`;$('cf-fln').textContent=lst.map(p=>cfShort(p)+(cfIsAux(p)?' (auxilio)':'')).join(', ')||'Nadie'}
+  $('cf-g').innerHTML=M.filter(match).map(p=>cfFace(p,cfState(p),'data-cf')).join('')||(f?'<span class="sub2" style="grid-column:1/-1">Nadie en el plantel</span>':'');
+  $('cf-aux').innerHTML=A.filter(p=>f!=='nr'&&match(p)).map(p=>cfFace(p,cfState(p),'data-cf')).join('')||'<span class="sub2" style="grid-column:1/-1">'+(A.length?(f==='nr'?'No se cuentan como sin responder':'Nadie con este estado'):'Nadie')+'</span>';
+  $('cf-auxed').innerHTML=L.map(p=>`<label style="display:flex;gap:6px;align-items:center;font-size:.9rem"><input type="checkbox" data-cfaux="${p.id}" ${cfIsAux(p)?'checked':''}>${esc(cfShort(p))}</label>`).join('');
   $('cf-wa').href='https://wa.me/?text='+encodeURIComponent(cfMsg());
 }
 function cfOk(t){const e=$('cf-ok');e.textContent=t;e.hidden=false;clearTimeout(cfOk.t);cfOk.t=setTimeout(()=>e.hidden=true,3000)}
@@ -1886,6 +1906,8 @@ document.addEventListener('click',async e=>{
   const f=e.target.closest('[data-cf]');
   if(f){const p=byId(f.dataset.cf);if(!p)return;const cur=CF.res[p.id];const nx=CF_ORD[(CF_ORD.indexOf(cur)+1)%CF_ORD.length];
     const err=await cfSet(p.id,nx,'admin');$('cf-err').hidden=!err;if(err)$('cf-err').textContent='No se pudo guardar: '+err.message;renderCF();return}
+  const k=e.target.closest('[data-cfk]');if(k){CF.flt=CF.flt===k.dataset.cfk?'':k.dataset.cfk;renderCF();return}
+  if(e.target.closest('#cf-flx')){CF.flt='';renderCF();return}
   if(e.target.closest('#cf-ref')){await cfLoad(CF.fecha);renderCF();return}
   if(e.target.closest('#cf-link')){const t=cfLink();try{await navigator.clipboard.writeText(t)}catch(_){}cfOk('Link copiado: '+t);return}
   if(e.target.closest('#cf-cancha')){const n=cfPlayers().filter(p=>cfState(p)==='si').map(cfFull);if(!n.length){cfOk('Todavía no hay confirmados');return}
@@ -1895,6 +1917,8 @@ document.addEventListener('click',async e=>{
     const c=cvLoad();c.fecha=CF.fecha;$('cv-fecha').value=CF.fecha;c.txt=cvText({...c,names:n,lesExtra:lesX});cvSave(c);$('cv-txt').value=c.txt;cvWa();
     $('conv').scrollIntoView({behavior:'smooth',block:'start'});return}
 });
+document.addEventListener('change',e=>{const x=e.target.closest('[data-cfaux]');if(!x)return;const id=x.dataset.cfaux;
+  CF.aux=x.checked?[...new Set([...(CF.aux||[]),id])]:(CF.aux||[]).filter(i=>i!==id);renderCF();if(sb)sb.from('teso_config').upsert({id:'conf-aux',data:{ids:CF.aux}}).then(()=>{})});
 document.addEventListener('change',async e=>{if(e.target.id==='cf-fecha'&&e.target.value){await cfLoad(e.target.value);renderCF();if(sb)sb.from('teso_config').upsert({id:'conf-activo',data:{fecha:CF.fecha}}).then(()=>{})}});
 
 /* pantalla del jugador: se abre con el link ?venis */
@@ -2374,7 +2398,7 @@ document.addEventListener('mouseover',e=>{const f=e.target.closest('.face');if(f
 document.addEventListener('focusin',e=>{const f=e.target.closest('.face');if(f)showTip(f);else hideTip()});
 document.addEventListener('scroll',hideTip,true);
 /* ---------- app instalable y versiones ---------- */
-const APP_VERSION='3.14.0';
+const APP_VERSION='3.14.1';
 document.getElementById('verchip').textContent='v'+APP_VERSION;
 (function(){
   const w=document.querySelector('.wrap');const v=document.createElement('p');v.className='appver';v.textContent='Martona United · versión '+APP_VERSION;w.appendChild(v);
