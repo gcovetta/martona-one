@@ -2312,12 +2312,16 @@ let VTEST=false,VTEST_FIN=false;try{if(/[?&]prueba-encuesta/.test(location.searc
 const vTestOn=()=>VTEST&&myId===GARO_ID;
 const vLast=()=>{const m=vLastReal();if(!m||!vTestOn())return m;return {...m,id:'prueba',asId:m.id}};
 // quién juega y quién vota: los que vinieron votan y pueden ser votados; los lesionados que fueron y el DT solo votan
+// vot-cfg.fuera = {<partido>:[ids]}: no votan ni se los espera (ej: lesionados que no fueron a ver)
+const vFuera=mid=>new Set((VOT.cfg.fuera||{})[mid]||[]);
+const vRows=mid=>{const f=vFuera(mid);return Object.entries(VOT.rows[mid]||{}).filter(([id])=>!f.has(id)).map(([,v])=>v)};
 function vPadron(m){const A=AS[m.asId||m.id]||{},jug=S.players.filter(p=>p.ideal!=='DT');
   let can=jug.filter(p=>A[p.id]==='si');if(!can.length)can=jug.filter(p=>!p.inj);
-  const vot=new Set([...can.map(p=>p.id),...jug.filter(p=>A[p.id]==='les'||p.inj).map(p=>p.id),...S.players.filter(p=>p.ideal==='DT').map(p=>p.id)]);
+  const vot=new Set([...can.map(p=>p.id),...jug.filter(p=>A[p.id]==='les'||(p.inj&&!A[p.id])).map(p=>p.id),...S.players.filter(p=>p.ideal==='DT').map(p=>p.id)]);
+  vFuera(m.asId||m.id).forEach(id=>vot.delete(id));
   return {can,vot}}
 // 'nadie' vota para dejar el trofeo vacante: queda vacante si 'nadie' tiene más votos que el más votado
-function vResultados(mid,cats){const R=VOT.rows[mid]||{},out={};(cats||VCATS).forEach(([k])=>{const c={};let none=0;Object.values(R).forEach(v=>{if(v.novi||!v[k])return;if(v[k]==='-'){none++;return}c[v[k]]=(c[v[k]]||0)+1});const mx=Math.max(0,...Object.values(c));out[k]=mx&&mx>=none?Object.keys(c).filter(id=>c[id]===mx):[]});return out}
+function vResultados(mid,cats){const R=vRows(mid),out={};(cats||VCATS).forEach(([k])=>{const c={};let none=0;R.forEach(v=>{if(v.novi||!v[k])return;if(v[k]==='-'){none++;return}c[v[k]]=(c[v[k]]||0)+1});const mx=Math.max(0,...Object.values(c));out[k]=mx&&mx>=none?Object.keys(c).filter(id=>c[id]===mx):[]});return out}
 function trofeos(){const t={};const LM=M.filter(played).slice();if(vTestOn()&&VTEST_FIN&&VOT.rows.prueba)LM.push(vLast());LM.forEach(m=>{if((m.id!=='prueba'&&vEstado(m)!=='cerrada')||!VOT.rows[m.id])return;const cs=vCats(m),r=vResultados(m.id,cs);cs.forEach(([k])=>r[k].forEach(id=>{t[id]=t[id]||{};t[id][k]=(t[id][k]||0)+1}))});return t}
 function vTestBar(){return vTestOn()?`<div style="margin-top:12px;padding:10px;border-radius:12px;border:1px dashed var(--gold)"><b>🧪 Prueba (solo la ves vos)</b><div class="btns" style="margin-top:6px">${VTEST_FIN?'<button type="button" class="btn small" data-vtest="volver">Volver a votar</button>':'<button type="button" class="btn small" data-vtest="fin">Ver resultados</button>'}<button type="button" class="btn small danger" data-vtest="borrar">Terminar y borrar la prueba</button></div></div>`:''}
 function renderEncuesta(){const box=$('encuesta');if(!box)return;try{
@@ -2344,7 +2348,7 @@ function renderVitrina(){const el=$('vi-list');if(!el)return;try{
   el.innerHTML=ids.length?ids.map((id,i)=>{const p=byId(id);return `<div class="vi-row"><span class="sub2" style="width:16px">${i+1}</span>${avatar({...p,inj:false},'')}<span>${esc(p.nick||p.name)}</span><span class="vi-cups">${VCATS.filter(([k])=>t[id][k]).map(([k])=>`<div style="text-align:center">${cupSvg(k,24)}<span>${t[id][k]}</span></div>`).join('')}</span></div>`}).join('')
     :'<p class="empty">Todavía no hay trofeos. Cuando se carga el resultado de un partido se abre la votación (figura, muralla, pulmón y la jugada de la fecha) hasta el día siguiente a las 19.</p>';
   // control para Garo/admin
-  const m=vLastReal(),va=$('vi-adm');if(va&&m){const est=vEstado(m),n=Object.keys(VOT.rows[m.id]||{}).length,{vot}=vPadron(m);
+  const m=vLastReal(),va=$('vi-adm');if(va&&m){const est=vEstado(m),n=vRows(m.id).length,{vot}=vPadron(m);
     va.innerHTML=`<div class="sub2">Encuesta vs ${esc(m.rival)} (${m.date.slice(8,10)}/${m.date.slice(5,7)}): <b>${est==='abierta'?'abierta':'cerrada'}</b> · ${n} de ${vot.size} respondieron · cierra ${new Date(vWin(m)[1]).toLocaleDateString('es-AR',{weekday:'long',day:'numeric',month:'numeric'})} 19 hs o cuando respondan todos</div>
     <div class="btns" style="margin-top:6px">${est==='abierta'?`<button type="button" class="btn small" data-vcfg="cerrada">Cerrar ahora</button>`:`<button type="button" class="btn small" data-vcfg="abierta">Abrir ahora</button>`}${isAdmin()&&myId===GARO_ID&&!vTestOn()?`<button type="button" class="btn small" data-vtest="on">🧪 Probar la encuesta (solo yo)</button>`:''}${est==='cerrada'&&n?`<a class="btn small primary" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(vMsg(m))}">Resultados al grupo</a>`:''}</div>`}
   }catch(_){}}
@@ -2820,7 +2824,7 @@ document.addEventListener('mouseover',e=>{const f=e.target.closest('.face');if(f
 document.addEventListener('focusin',e=>{const f=e.target.closest('.face');if(f)showTip(f);else hideTip()});
 document.addEventListener('scroll',hideTip,true);
 /* ---------- app instalable y versiones ---------- */
-const APP_VERSION='3.29.2';
+const APP_VERSION='3.29.3';
 document.getElementById('verchip').textContent='v'+APP_VERSION;
 (function(){
   const w=document.querySelector('.wrap');const v=document.createElement('p');v.className='appver';v.textContent='Martona United · versión '+APP_VERSION;w.appendChild(v);
@@ -2853,8 +2857,8 @@ document.getElementById('verchip').textContent='v'+APP_VERSION;
 const MKEY=KEY+'-partidos';
 const M_SEED=[{id:'m1',date:'2026-12-05',type:'Amistoso',rival:'Martona Selección',gf:0,gc:2,place:'',note:'',photo:'fotos/partido-2026-12-05.webp',logo:'logos/la-martona.webp'},{id:'m2',date:'2026-12-12',type:'Amistoso',rival:'Los Talas Bordo',gf:3,gc:1,place:'Cancha 7',note:'Goles: Kevin, Gonza y Mati',photo:'',logo:'logos/los-talas.webp'},{id:'m3',date:'2026-12-19',type:'Amistoso',rival:'Laguna Azul',gf:0,gc:0,place:'',note:'Valla invicta ante un equipo de Primera A',photo:'',logo:'logos/laguna-azul.webp'}];
 // goleadores de los amistosos (fecha, rival y goles por jugador)
-// goles por id de jugador: Kevin Micieli (p11), Gonzalo Alvarez (pmxhl1ebm), Matias Casas (pmxo47r2a)
-const GOLES_AMISTOSOS=[{fecha:'2026-12-12',rival:'Los Talas Bordo',goles:{p11:1,pmxhl1ebm:1,pmxo47r2a:1}}];
+// goles por id de jugador: Kevin Micieli (p11), Gonzalo Alvarez (pmxhl1ebm), Matias Casas (pmxo47r2a), Ignacio Pastore (p8), Ariel Guiñez (pmx8w7i92)
+const GOLES_AMISTOSOS=[{fecha:'2026-12-12',rival:'Los Talas Bordo',goles:{p11:1,pmxhl1ebm:1,pmxo47r2a:1}},{fecha:'2026-12-26',rival:'Laguna Azul',goles:{p8:1,pmxo47r2a:1,pmxhl1ebm:2,pmx8w7i92:1}}];
 const golesDe=id=>GOLES_AMISTOSOS.reduce((a,p)=>a+(p.goles[id]||0),0);
 let M=M_SEED.slice();try{const v=localStorage.getItem(MKEY);if(v)M=JSON.parse(v).filter(m=>!(m.id==='m2'&&/a confirmar/i.test(m.rival)))}catch(e){}
 // completa foto y escudo del amistoso del 5/12 si una copia vieja no los tiene
