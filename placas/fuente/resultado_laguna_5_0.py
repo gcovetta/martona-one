@@ -31,7 +31,8 @@ im.paste(disc,(890-102,cy-102),mask(204,204,102))
 tx(236,"5 - 0",SER(150),C);tx(350,"¡GOLEADA!",SER(42),G)
 # foto
 ph=ImageOps.exif_transpose(Image.open(foto)).convert('RGB');k=ph.width/2000
-ph=ph.crop((0,int(262*k),ph.width,int((262+2000*440/940)*k))).resize((940,440),Image.LANCZOS)
+X,Y,A=50,325,1810 # recorte en una foto de 2000 de ancho: x, y, ancho
+ph=ph.crop((int(X*k),int(Y*k),int((X+A)*k),int((Y+A*440/940)*k))).resize((940,440),Image.LANCZOS)
 im.paste(G,(66,391,1014,839),mask(948,448,30));im.paste(ph,(70,395),mask(940,440,26))
 # goles
 fo=SER(38);ball=Image.open(S+'logos/pelota.png').convert('RGBA');ball=ball.crop(ball.getbbox()).resize((42,42),Image.LANCZOS)
