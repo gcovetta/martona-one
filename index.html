@@ -1891,7 +1891,7 @@ const dtOtro=id=>!!(DTC&&DTC[id]&&DTC[id].dev!==devId());
 async function dtTomar(id){if(!sb||!devId())return 'error';try{const {error}=await sb.from('teso_config').insert({id:DT_PRE+id,data:{dev:devId(),t:Date.now()}});
   const ok=await dtCargar();if(!error)return 'ok';return ok&&DTC[id]?(dtOtro(id)?'tomado':'ok'):'error'}catch(_){return 'error'}}
 async function dtLiberar(id){const {error}=await sb.from('teso_config').delete().eq('id',DT_PRE+id);await dtCargar();return !error}
-function renderMe(){const p=myId&&byId(myId);$('meAv').innerHTML=p?avatar(p,''):'';$('meBtn').classList.toggle('has',!!p);updNav()}
+function renderMe(){const p=myId&&byId(myId);$('meAv').innerHTML=p?avatar(p,''):'';$('meBtn').classList.toggle('has',!!p);updNav();renderEncuesta()}
 // la Cancha la ven solo Garo y el DT (el que eligió el perfil de DT)
 // Garo (admin con su perfil) y el DT; el resto de los admin no
 const GARO_ID='p12';
@@ -2134,7 +2134,7 @@ function hlFor(){const p=myId&&byId(myId);
   $('hl-av').innerHTML=p?avatar({...p,inj:false},''):'';$('hl-t').textContent=p?`¡Hola ${cfShort(p)}!`:'¡Hola!';
   const ios=PLAT()==='iPhone',and=/android/i.test(navigator.userAgent);
   $('hl-x').hidden=!!(HL_FORCE&&!p);
-  if(!p){$('hl-sub').textContent=HL_FORCE?'Antes de entrar, decinos quién sos':'Esta es la app del Martona United';
+  if(!p){$('hl-sub').textContent=HL_VOTAR?'Antes de votar, decinos quién sos':HL_FORCE?'Antes de entrar, decinos quién sos':'Esta es la app del Martona United';
     const app=MODO()==='app',dts=S.players.filter(x=>x.ideal==='DT'),verDT=x=>canPickDT()||(app&&DTC&&!dtOtro(x.id));
     const L=S.players.filter(x=>x.ideal!=='DT'||verDT(x)).sort((a,b)=>(a.ideal==='DT')-(b.ideal==='DT')||(a.nick||a.name).localeCompare(b.nick||b.name,'es'));
     $('hl-dtnote').hidden=!dts.length||dts.every(verDT);
@@ -2149,13 +2149,16 @@ function hlFor(){const p=myId&&byId(myId);
     $('hl-saf-t').innerHTML=otro?'Este navegador no deja instalar la app. Tocá acá y se abre en <b>Safari</b>:':'Si se te abrió en <b>Brave</b>, WhatsApp u otro navegador, primero tocá acá:';
     $('hl-saf-a').style.background=otro?'':'var(--surface2)';$('hl-saf-a').style.color=otro?'':'var(--ink)';$('hl-saf-a').style.border=otro?'':'1px solid var(--line)'}
 }
+// link ?votar: pregunta quién sos (si hace falta) y va directo a la encuesta, sin pedir que instale la app
+let HL_VOTAR=false;
+function irVotar(){$('hola').hidden=true;showTab('partidos');let n=0;(function t(){if(!VOT.loaded&&n++<40){setTimeout(t,250);return}renderEncuesta();const e=$('encuesta');if(!e.hidden)e.scrollIntoView({block:'start'})})()}
 let hlDef=null,HL_FORCE=false;addEventListener('beforeinstallprompt',e=>{hlDef=e;if(!$('hola').hidden&&!$('hl-and').hidden){$('hl-inst').hidden=false;$('hl-and-st').hidden=true}});
 addEventListener('appinstalled',()=>{if(!$('hola').hidden)hlShow('hl-done')});
 document.addEventListener('click',async e=>{
   const m=e.target.closest('[data-hlme]');if(m&&!meLocked()){
     const q=byId(m.dataset.hlme);if(q&&q.ideal==='DT'&&!canPickDT()){if(m.disabled||!confirm('¿Sos el DT? El perfil queda fijo en este celular y nadie más lo va a poder elegir.'))return;
       m.disabled=true;const r=await dtTomar(q.id);if(r!=='ok'){hlFor();$('hl-dtnote').hidden=false;if(r==='error')$('hl-dtnote').textContent='No se pudo guardar. Revisá la conexión y probá de nuevo.';return}}
-    myId=m.dataset.hlme;try{localStorage.setItem(KEY+'-me',myId)}catch(_){};if(typeof renderMe==='function')renderMe();regVisita();hlFor();return}
+    myId=m.dataset.hlme;try{localStorage.setItem(KEY+'-me',myId)}catch(_){};if(typeof renderMe==='function')renderMe();regVisita();if(HL_VOTAR){HL_VOTAR=false;irVotar();return}hlFor();return}
   if(e.target.closest('#hl-inst')&&hlDef){hlDef.prompt();const r=await hlDef.userChoice.catch(()=>({}));hlDef=null;if(r&&r.outcome==='accepted')hlShow('hl-done');else{$('hl-inst').hidden=true;$('hl-and-st').hidden=false}return}
   if(e.target.closest('#hl-copy,#hl-copy2')){try{await navigator.clipboard.writeText(location.origin+location.pathname+(myId?'?hola='+myId:''));e.target.textContent='copiado ✓ · pegalo en Safari'}catch(_){}return}
   if(e.target.closest('#hl-x')||e.target.closest('#hl-ok')||(e.target.id==='hola'&&!(HL_FORCE&&!myId))){$('hola').hidden=true}
@@ -2165,6 +2168,8 @@ setTimeout(function(){try{const q=new URLSearchParams(location.search),id=q.get(
   const go=f=>Promise.race([Promise.all([PULLED,dtCargar()]),new Promise(r=>setTimeout(r,6000))]).then(()=>{const t=()=>S.players.length?f():setTimeout(t,300);t()});
   if(q.has('hola')){q.delete('hola');history.replaceState(null,'',location.pathname+(q.toString()?'?'+q:'')+location.hash);
     go(()=>{if(id&&byId(id)&&(!meLocked()||myId===id)){myId=id;try{localStorage.setItem(KEY+'-me',myId)}catch(_){};if(typeof renderMe==='function')renderMe()}hlFor()});}
+  else if(q.has('votar')){q.delete('votar');history.replaceState(null,'',location.pathname+(q.toString()?'?'+q:'')+location.hash);
+    go(()=>{if(myId&&byId(myId)){irVotar();return}HL_VOTAR=HL_FORCE=true;hlFor()})}
   // app recién instalada y todavía no sabe quién es: se lo pregunta una vez
   else if(MODO()==='app'&&!myId&&!q.has('venis'))go(()=>{if(!myId&&!byId(myId)){HL_FORCE=true;hlFor()}});
   // si el perfil de DT quedó tomado en otro celular, este lo pierde y vuelve a preguntar
@@ -2824,7 +2829,7 @@ document.addEventListener('mouseover',e=>{const f=e.target.closest('.face');if(f
 document.addEventListener('focusin',e=>{const f=e.target.closest('.face');if(f)showTip(f);else hideTip()});
 document.addEventListener('scroll',hideTip,true);
 /* ---------- app instalable y versiones ---------- */
-const APP_VERSION='3.29.4';
+const APP_VERSION='3.29.5';
 document.getElementById('verchip').textContent='v'+APP_VERSION;
 (function(){
   const w=document.querySelector('.wrap');const v=document.createElement('p');v.className='appver';v.textContent='Martona United · versión '+APP_VERSION;w.appendChild(v);
