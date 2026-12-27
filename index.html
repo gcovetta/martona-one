@@ -2326,7 +2326,9 @@ function vPadron(m){const A=AS[m.asId||m.id]||{},jug=S.players.filter(p=>p.ideal
   vFuera(m.asId||m.id).forEach(id=>vot.delete(id));
   return {can,vot}}
 // 'nadie' vota para dejar el trofeo vacante: queda vacante si 'nadie' tiene más votos que el más votado
-function vResultados(mid,cats){const R=vRows(mid),out={};(cats||VCATS).forEach(([k])=>{const c={};let none=0;R.forEach(v=>{if(v.novi||!v[k])return;if(v[k]==='-'){none++;return}c[v[k]]=(c[v[k]]||0)+1});const mx=Math.max(0,...Object.values(c));out[k]=mx&&mx>=none?Object.keys(c).filter(id=>c[id]===mx):[]});return out}
+// cierre definido por Garo (desempates) y placa de ganadores; si un partido no está acá, se calcula con los votos
+const VCIERRE={m4:{placa:'placas/ganadores-laguna-5-0.jpg',gan:{figura:['pmxo47r2a'],muralla:['pmxwahdad'],pulmon:['p13'],jugada:['pmxhl1ebm'],companero:['p1'],oxigeno:['p6']}}};
+function vResultados(mid,cats){if(VCIERRE[mid]){const g=VCIERRE[mid].gan;return Object.fromEntries((cats||VCATS).map(([k])=>[k,g[k]||[]]))}const R=vRows(mid),out={};(cats||VCATS).forEach(([k])=>{const c={};let none=0;R.forEach(v=>{if(v.novi||!v[k])return;if(v[k]==='-'){none++;return}c[v[k]]=(c[v[k]]||0)+1});const mx=Math.max(0,...Object.values(c));out[k]=mx&&mx>=none?Object.keys(c).filter(id=>c[id]===mx):[]});return out}
 function trofeos(){const t={};const LM=M.filter(played).slice();if(vTestOn()&&VTEST_FIN&&VOT.rows.prueba)LM.push(vLast());LM.forEach(m=>{if((m.id!=='prueba'&&vEstado(m)!=='cerrada')||!VOT.rows[m.id])return;const cs=vCats(m),r=vResultados(m.id,cs);cs.forEach(([k])=>r[k].forEach(id=>{t[id]=t[id]||{};t[id][k]=(t[id][k]||0)+1}))});return t}
 function vTestBar(){return vTestOn()?`<div style="margin-top:12px;padding:10px;border-radius:12px;border:1px dashed var(--gold)"><b>🧪 Prueba (solo la ves vos)</b><div class="btns" style="margin-top:6px">${VTEST_FIN?'<button type="button" class="btn small" data-vtest="volver">Volver a votar</button>':'<button type="button" class="btn small" data-vtest="fin">Ver resultados</button>'}<button type="button" class="btn small danger" data-vtest="borrar">Terminar y borrar la prueba</button></div></div>`:''}
 function renderEncuesta(){const box=$('encuesta');if(!box)return;try{
@@ -2344,6 +2346,7 @@ function renderEncuesta(){const box=$('encuesta');if(!box)return;try{
     box.hidden=false;return}
   if(est==='cerrada'&&VOT.rows[m.id]&&(m.id==='prueba'||Date.now()-vWin(m)[1]<4*864e5)){
     const cs=vCats(m),r=vResultados(m.id,cs);$('en-t').textContent='Los ganadores de la fecha';$('en-sub').innerHTML=vs;
+    const pl=(VCIERRE[m.id]||{}).placa;if(pl){$('en-body').innerHTML=`<button type="button" class="avi-img" data-img="${pl}" aria-label="Ver la placa de ganadores en grande"><img src="${pl}" alt="Los ganadores de la fecha: ${esc(cs.map(([k,,t])=>t+', '+(r[k].map(id=>(byId(id)||{}).nick||'').join(' y ')||'vacante')).join('; '))}"></button>`;box.hidden=false;return}
     $('en-body').innerHTML=cs.map(([k,ic,t])=>`<div class="vi-row"><span style="font-size:1.4rem">${ic}</span><span style="flex:1">${t}</span><b>${r[k].map(id=>esc((byId(id)||{}).nick||((byId(id)||{}).name||'').split(' ')[0])).join(' y ')||'Vacante'}</b></div>`).join('');box.hidden=false;return}
   box.hidden=true}catch(_){box.hidden=true}finally{if(vTestOn()&&!box.hidden)$('en-body').insertAdjacentHTML('beforeend',vTestBar())}}
 function renderVitrina(){const el=$('vi-list');if(!el)return;try{
@@ -2829,7 +2832,7 @@ document.addEventListener('mouseover',e=>{const f=e.target.closest('.face');if(f
 document.addEventListener('focusin',e=>{const f=e.target.closest('.face');if(f)showTip(f);else hideTip()});
 document.addEventListener('scroll',hideTip,true);
 /* ---------- app instalable y versiones ---------- */
-const APP_VERSION='3.29.6';
+const APP_VERSION='3.29.7';
 document.getElementById('verchip').textContent='v'+APP_VERSION;
 (function(){
   const w=document.querySelector('.wrap');const v=document.createElement('p');v.className='appver';v.textContent='Martona United · versión '+APP_VERSION;w.appendChild(v);
