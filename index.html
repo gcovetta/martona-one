@@ -575,6 +575,7 @@ input:disabled{cursor:not-allowed}
 .tsform.editing{outline:2px solid var(--alt);outline-offset:6px;border-radius:6px}
 .cuotahist{display:flex;flex-direction:column;gap:8px;border-top:1px solid var(--line);padding-top:12px}.cuotahist .kv b{display:flex;align-items:center;gap:8px}
 .faltcopy{display:flex;align-items:center;gap:10px;flex-wrap:wrap}#cam-fmsg{white-space:pre-wrap}
+.dtrow{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:10px 0;border-top:1px solid var(--line)}.dtrow small{display:block;color:var(--muted);font-size:.8rem}.dtrow .dtr{display:flex;align-items:center;gap:6px}.dtrow .seg{padding:0 10px;font-size:.78rem}
 .tsrow.c{flex-wrap:nowrap;gap:8px;padding:5px 0;min-height:44px}
 .tsrow.c .who{gap:8px}.tsrow.c .av{width:30px;height:30px;font-size:.7rem;border-width:1.5px}
 .tsrow.c .nm{display:flex;flex-direction:column;min-width:0;line-height:1.15}
@@ -1110,6 +1111,12 @@ if(document.readyState==='complete')done();else addEventListener('load',done);se
         <div id="ts-movs"></div>
       </div>
 
+      <div class="panel" id="dt-panel">
+        <div class="toolbar"><h2>Honorarios de Valentín</h2></div>
+        <p class="sub2" style="margin:0" id="dt-help"></p>
+        <div id="dt-meses"></div>
+      </div>
+
       <details class="panel fold masop"><summary><h2>Más opciones</h2><span class="fsum">gastos a pagar e ideas, sponsors, montos</span></summary>
       <div class="panel">
         <div class="toolbar"><h2>Gastos a pagar</h2><span class="sub2" id="pd-n"></span></div>
@@ -1170,7 +1177,8 @@ if(document.readyState==='complete')done();else addEventListener('load',done);se
           <label for="tc-liga">ADUES por cuota<input id="tc-liga" type="number" min="0" inputmode="numeric"></label>
           <label for="tc-lc">Cuotas de ADUES<input id="tc-lc" type="number" min="1" max="24" inputmode="numeric"></label>
           <label for="tc-com">Comisión (% de ADUES)<input id="tc-com" type="number" min="0" max="100" inputmode="numeric"></label>
-          <label for="tc-dt">DT por mes<input id="tc-dt" type="number" min="0" inputmode="numeric"></label>
+          <label for="tc-dt">DT, mes con entrenamiento<input id="tc-dt" type="number" min="0" inputmode="numeric"></label>
+          <label for="tc-dts">DT, mes sin entrenamiento<input id="tc-dts" type="number" min="0" inputmode="numeric"></label>
           <label for="tc-ver" hidden>Torneo de Verano ADUES por mes<input id="tc-ver" type="number" min="0" inputmode="numeric" placeholder="A confirmar"></label>
           <label class="chk" for="tc-dtt" style="align-self:center"><input id="tc-dtt" type="checkbox"> DT a confirmar</label>
           <label for="tc-alias" class="full">Alias para transferir<input id="tc-alias" maxlength="40" autocapitalize="off" placeholder="Ej: martona.united"></label>
@@ -2861,7 +2869,7 @@ document.addEventListener('mouseover',e=>{const f=e.target.closest('.face');if(f
 document.addEventListener('focusin',e=>{const f=e.target.closest('.face');if(f)showTip(f);else hideTip()});
 document.addEventListener('scroll',hideTip,true);
 /* ---------- app instalable y versiones ---------- */
-const APP_VERSION='3.30.1';
+const APP_VERSION='3.31.0';
 document.getElementById('verchip').textContent='v'+APP_VERSION;
 (function(){
   const w=document.querySelector('.wrap');const v=document.createElement('p');v.className='appver';v.textContent='Martona United · versión '+APP_VERSION;w.appendChild(v);
@@ -3009,7 +3017,7 @@ const SP_CATS={ingreso:SPONS,gasto:['Camisetas','Pantorrilleras','Otros']};
 const fondoOf=x=>x.fondo||'caja';
 const cajaMovs=()=>TS.movs.filter(x=>fondoOf(x)==='caja');
 // gastos fijos: inscripción ADUES en 10 cuotas, DT (a confirmar) y comisión de fútbol = 20% de lo que se paga a ADUES
-const TS_DEF={v:3,cuotas:[{desde:'2000-01',monto:50000}],liga:410000,ligaCuotas:10,dt:450000,dtTbd:false,comPct:20,verano:0,alias:'',inicio:''};
+const TS_DEF={v:3,cuotas:[{desde:'2000-01',monto:50000}],liga:410000,ligaCuotas:10,dt:450000,dtSin:350000,dtMes:{'2026-12':'sin','2027-01':'sin','2027-02':'sin'},dtTbd:false,comPct:20,verano:0,alias:'',inicio:''};
 const FIJAS=['Liga','DT','Comisión']; // el Torneo de Verano no se juega
 // la cuota tiene historial: cada cambio rige desde un mes; los pagos ya registrados guardan su monto
 const tsFix=c=>{const o=c&&c.v>=2?{...TS_DEF,...c}:{...TS_DEF,alias:c?.alias||'',inicio:c?.inicio||''};if(!Array.isArray(o.cuotas)||!o.cuotas.length||o.v<3)o.cuotas=[{desde:'2000-01',monto:50000}];o.v=3;delete o.cuota;if(!o.mig450){if(o.dt===350000){o.dt=450000;o.dtTbd=false}o.mig450=true}o.cuotas=[...o.cuotas].sort((a,b)=>a.desde.localeCompare(b.desde));return o};
@@ -3021,7 +3029,17 @@ const tsMig60=()=>{const ch=TS.pagos.filter(x=>x.monto===60000);ch.forEach(x=>x.
 // gastos fijos activos o en pausa: ADUES y comisión arrancan con el torneo, el Verano y el DT desde su mes
 const fixDesde=(c,C=TS.cfg)=>c==='DT'?(C.dtDesde||'2026-12'):c==='Verano'?(C.veranoDesde||''):(C.inicio||'').slice(0,7);
 const fixOn=(c,m,C=TS.cfg)=>{const d=fixDesde(c,C);return !!d&&d<=m};
-const fixMonto=(c,C=TS.cfg)=>c==='Liga'?C.liga:c==='Verano'?(C.verano||0):c==='DT'?C.dt:comision(C);
+// honorarios del DT por mes: dtMes[mes]='sin' (no se entrena, cobra dtSin) o un número (monto especial); si no figura, cobra dt (se entrena)
+const dtDe=(m,C=TS.cfg)=>{const v=(C.dtMes||{})[m];return v==='sin'?C.dtSin:typeof v==='number'?v:C.dt};
+// los honorarios ya anotados en "Gastos a pagar" (con mes) siguen al monto de ese mes
+const dtPendSync=()=>(TS.cfg.pend||[]).forEach(x=>{if(x.cat==='DT'&&x.mes&&!x.idea)x.monto=dtDe(x.mes)});
+const dtSet=(m,v)=>{const o={...(TS.cfg.dtMes||{})};if(v==='con')delete o[m];else o[m]=v;TS.cfg.dtMes=o;dtPendSync()};
+const MESN=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+const dtConc=m=>`Honorarios de Valentín (${MESN[+m.slice(5)-1]})`;
+// mes al que corresponde un pago: el del DT puede pagarse al mes siguiente y lo dice el detalle, ej. "(diciembre)"
+const mesDePago=x=>{const f=x.fecha.slice(0,7);if(x.cat!=='DT')return f;const k=MESN.findIndex(n=>(x.conc||'').toLowerCase().includes('('+n+')'));if(k<0)return f;let [y,mo]=f.split('-').map(Number);const dif=k+1-mo;if(dif>6)y--;else if(dif<-6)y++;return `${y}-${String(k+1).padStart(2,'0')}`};
+const fijoPago=(c,m)=>cajaMovs().some(x=>x.tipo==='gasto'&&x.cat===c&&mesDePago(x)===m);
+const fixMonto=(c,m=tsMes,C=TS.cfg)=>c==='Liga'?C.liga:c==='Verano'?(C.verano||0):c==='DT'?dtDe(m,C):comision(C);
 const FIX_NOM={Liga:'Inscripción ADUES',Verano:'Torneo de Verano ADUES',DT:'DT',Comisión:'Comisión fútbol'};
 const spHasta=m=>TS.movs.filter(x=>fondoOf(x)==='sponsors'&&x.fecha.slice(0,7)<=m).reduce((a,x)=>a+(x.tipo==='ingreso'?x.monto:-x.monto),0);
 // gastos a pagar: comprometidos que todavía no salieron (el tesorero los confirma cuando se pagan)
@@ -3112,17 +3130,17 @@ function renderTeso(){
   $('ts-list').innerHTML=soc.length?grp('Todavía no pagaron','g-debe',all.filter(o=>!o.x),'¡Pagaron todos!')+grp('Pagaron · falta confirmar','g-rev',all.filter(o=>o.x?.estado==='revisar'),'No hay comprobantes para revisar.')+grp('Confirmados','g-ok',all.filter(o=>o.x?.estado==='ok'),'Todavía no hay pagos confirmados.'):'<p class="empty">No hay jugadores cargados en el plantel.</p>';
   // atajos de gastos fijos
   const ligaN=cajaMovs().filter(x=>x.tipo==='gasto'&&x.cat==='Liga'&&x.fecha.slice(0,7)<=m).length,ligaYa=mv.some(x=>x.tipo==='gasto'&&x.cat==='Liga');
-  $('ts-quick').innerHTML=[['Liga',C.liga,ligaYa?`ADUES ${ligaN}/${C.ligaCuotas}`:ligaN>=C.ligaCuotas?'ADUES pagada':`ADUES cuota ${ligaN+1}/${C.ligaCuotas}`,ligaN>=C.ligaCuotas&&!ligaYa],['DT',C.dt,C.dtTbd?'DT (a confirmar)':'DT',false],['Comisión',comision(C),`Comisión ${C.comPct}%`,false]].filter(([c,v])=>v>0&&fixOn(c,m)).map(([c,v,lbl,off])=>{const ya=mv.some(x=>x.tipo==='gasto'&&x.cat===c);return `<button type="button" class="chip" data-tsfix="${c}"${ya||off?' disabled':''}>${ya?'✓ ':off?'':'+ '}${lbl} ${plata(v)}</button>`}).join('');
+  $('ts-quick').innerHTML=[['Liga',C.liga,ligaYa?`ADUES ${ligaN}/${C.ligaCuotas}`:ligaN>=C.ligaCuotas?'ADUES pagada':`ADUES cuota ${ligaN+1}/${C.ligaCuotas}`,ligaN>=C.ligaCuotas&&!ligaYa],['DT',dtDe(m),C.dtTbd?'DT (a confirmar)':'DT',(C.pend||[]).some(x=>x.cat==='DT'&&!x.idea&&(!x.mes||x.mes===m))],['Comisión',comision(C),`Comisión ${C.comPct}%`,false]].filter(([c,v])=>v>0&&fixOn(c,m)).map(([c,v,lbl,off])=>{const ya=fijoPago(c,m);return `<button type="button" class="chip" data-tsfix="${c}"${ya||off?' disabled':''}>${ya?'✓ ':off?'':'+ '}${lbl} ${plata(v)}</button>`}).join('');
   if(!typing){fillCats('ts');
     const fe=$('ts-fecha');if(!tsEdit.ts)if(!fe.value||fe.value.slice(0,7)!==m){const t=new Date();fe.value=ym(t)===m?`${m}-${String(t.getDate()).padStart(2,'0')}`:`${m}-01`}}
   $('ts-movs').innerHTML=mv.map(x=>`<div class="tsrow"><div class="who"><span><b>${['Liga','Comisión','Verano'].includes(x.cat)&&x.conc?esc(x.conc):esc(x.cat)+(x.conc?' · '+esc(x.conc):'')}</b><span class="sub2">${fdate(x.fecha)}${x.tipo==='ingreso'?' · ingreso':''}</span></span></div><span class="amt ${x.tipo==='gasto'?'out':'in'}">${x.tipo==='gasto'?'−':'+'}${plata(x.monto)}</span><div class="acts">${x.foto?`<button type="button" class="btn small" data-tsverm="${x.id}">Ver comprobante</button>`:''}<button type="button" class="btn small" data-tsedm="${x.id}">Editar</button><button type="button" class="btn small danger" data-tsdelm="${x.id}">Borrar</button></div></div>`).join('')||'<p class="empty">Todavía no hay gastos cargados este mes.</p>';
   renderSpon(typing);
-  const com=comision(C),ACT=FIJAS.filter(c=>fixOn(c,m)),PAU=FIJAS.filter(c=>!fixOn(c,m)),fijos=ACT.reduce((a,c)=>a+fixMonto(c),0),fijosTodo=FIJAS.reduce((a,c)=>a+fixMonto(c),0),esper=soc.reduce((a,p)=>a+cuotaP(p.id,m),0),cobr=okM.reduce((a,x)=>a+x.monto,0),quedaE=esper-fijos,varM=mv.filter(x=>x.tipo==='gasto'&&!FIJAS.includes(x.cat)).reduce((a,x)=>a+x.monto,0);
+  const com=comision(C),ACT=FIJAS.filter(c=>fixOn(c,m)),PAU=FIJAS.filter(c=>!fixOn(c,m)),fijos=ACT.reduce((a,c)=>a+fixMonto(c),0),fijosTodo=FIJAS.reduce((a,c)=>a+fixMonto(c,''),0),esper=soc.reduce((a,p)=>a+cuotaP(p.id,m),0),cobr=okM.reduce((a,x)=>a+x.monto,0),quedaE=esper-fijos,varM=mv.filter(x=>x.tipo==='gasto'&&!FIJAS.includes(x.cat)).reduce((a,x)=>a+x.monto,0);
   const kv=(l,v,c='')=>`<div class="kv"><span>${l}</span><b class="${c}">${v}</b></div>`,sg=n=>(n<0?'−':'')+plata(Math.abs(n));
   const fsub=c=>c==='Liga'?` <span class="sub2">(${C.ligaCuotas} cuotas)</span>`:c==='Comisión'?` <span class="sub2">(${C.comPct}% de ADUES)</span>`:'';
   const fval=c=>c==='Verano'&&!C.verano?'monto a confirmar':plata(fixMonto(c));
   const arr=c=>{const d=fixDesde(c);return d?'arranca en '+mesTxt(d).toLowerCase():c==='Verano'?'fecha a confirmar':'arranca con el torneo'};
-  $('ts-pres').innerHTML=`<div class="pres"><h3 class="tsh3">Gastos fijos que corren</h3>${ACT.map(c=>kv(FIX_NOM[c]+fsub(c)+(c==='DT'&&C.dtTbd?' <span class="tbdx">a confirmar</span>':''),fval(c))).join('')||'<p class="empty">Ninguno corre este mes.</p>'}${kv('<b>Total fijos del mes</b>',plata(fijos))}
+  $('ts-pres').innerHTML=`<div class="pres"><h3 class="tsh3">Gastos fijos que corren</h3>${ACT.map(c=>kv(FIX_NOM[c]+fsub(c)+(c==='DT'&&(C.dtMes||{})[m]==='sin'?' <span class="sub2">(sin entrenar)</span>':'')+(c==='DT'&&C.dtTbd?' <span class="tbdx">a confirmar</span>':''),fval(c))).join('')||'<p class="empty">Ninguno corre este mes.</p>'}${kv('<b>Total fijos del mes</b>',plata(fijos))}
     ${PAU.length?`<div class="pausa"><h3 class="tsh3">En pausa <span class="sub2">· no suman todavía</span></h3>${PAU.map(c=>`<div class="kv"><span>${FIX_NOM[c]}${fsub(c)}<small>${arr(c)}</small></span><b>${fval(c)}</b></div>`).join('')}<div class="kv"><span>Cuando corra todo, por mes</span><b>${plata(fijosTodo)}${!C.verano?' + verano':''}</b></div></div>`:''}
     <h3 class="tsh3">Gastos variables del mes</h3>${TS_CATS.gasto.filter(c=>!FIJAS.includes(c)).map(c=>[c,mv.filter(x=>x.tipo==='gasto'&&x.cat===c).reduce((a,x)=>a+x.monto,0)]).filter(([c,v])=>v>0||c==='Pelotas'||c==='Heladera').map(([c,v])=>kv(c,plata(v))).join('')}${kv('Total variables',plata(varM))}
     <h3 class="tsh3">Cuotas</h3>${kv(`Si pagan los ${soc.length} jugadores (${plata(cuotaDe(m))} c/u${C.recInv&&soc.some(p=>p.guest)?`, invitados ${plata(cuotaDe(m)+C.recInv)}`:''})`,plata(esper))}${kv('Quedaría después de los fijos',sg(quedaE),quedaE<0?'neg':'pos')}${kv(PAU.length?'Cuota mínima para los fijos de hoy':'Cuota mínima para cubrir los fijos',soc.length?plata(Math.ceil(fijos/soc.length/100)*100):'—')}${kv('Cobrado hasta ahora',plata(cobr))}${kv('Falta cobrar',plata(Math.max(0,esper-cobr)))}</div>`;
@@ -3133,12 +3151,12 @@ function renderTeso(){
   {const PD=TS.cfg.pend||[];$('pd-n').textContent=PD.some(x=>!x.idea)?`${PD.filter(x=>!x.idea).length} · ${plata(pendTot())}`:'';
    $('pd-list').innerHTML=PD.map(x=>`<div class="tsrow c"><span class="who"><span class="nm"><b>${esc(x.item)}</b><small>${x.idea?'<span class="ideatag">idea</span> · ':''}<span class="org ${x.fondo==='sponsors'?'s':''}">${x.fondo==='sponsors'?'Sponsors':'Cuotas'}</span> · ${esc(x.cat)}</small></span></span><span class="amt ${x.idea?'':'out'}">${x.monto?plata(x.monto):'a definir'}</span><span class="acts">${x.idea?`<button type="button" class="cb" data-pdgo="${x.id}" aria-label="Confirmar compra: ${esc(x.item)}">Confirmar</button>`:''}<button type="button" class="ib ok" data-pdok="${x.id}" aria-label="Ya se pagó: ${esc(x.item)}" title="Ya se pagó">✓</button><button type="button" class="ib no" data-pddel="${x.id}" aria-label="Borrar ${esc(x.item)}" title="Borrar">✕</button></span></div>`).join('')||'<p class="empty">No hay gastos pendientes de pago.</p>';
    if(!typing){const L=$('pd-f').value==='sponsors'?SP_CATS.gasto:TS_CATS.gasto,cs=$('pd-c'),cv=cs.value;cs.innerHTML=L.map(c=>`<option>${c}</option>`).join('');if(L.includes(cv))cs.value=cv}}
-  renderExec(m,soc,okM);
+  renderDt();renderExec(m,soc,okM);
   renderTesoDash();renderJugView();renderClaro();if(!$('rs-txt').dataset.busy)$('rs-txt').textContent=resumenTxt();
   const qs=C.cuotas,act=cuotaDe(ym(new Date()));if(!typing)$('tc-rinv').value=C.recInv||0;
   $('tc-hist').innerHTML=`<div class="kv"><span>Cuota actual</span><b>${plata(act)}</b></div>`+(qs.length>1?qs.map((q,i)=>`<div class="kv"><span>${i===0?'Al principio':'Desde '+mesTxt(q.desde).toLowerCase()}</span><b>${plata(q.monto)}${i>0?` <button type="button" class="btn small danger" data-qdel="${i}" aria-label="Borrar el cambio de ${mesTxt(q.desde)}">✕</button>`:''}</b></div>`).join(''):'');
   if(!typing&&!$('tc-qd').value)$('tc-qd').value=mesAdd(ym(new Date()),1);
-  if(!typing){$('tc-liga').value=C.liga;$('tc-lc').value=C.ligaCuotas;$('tc-ver').value=C.verano||'';$('tc-dt').value=C.dt;$('tc-dtt').checked=!!C.dtTbd;$('tc-com').value=C.comPct;$('tc-alias').value=C.alias;$('tc-ini').value=C.inicio;$('tc-vd').value=C.veranoDesde||'';$('tc-dd').value=fixDesde('DT')}
+  if(!typing){$('tc-liga').value=C.liga;$('tc-lc').value=C.ligaCuotas;$('tc-ver').value=C.verano||'';$('tc-dt').value=C.dt;$('tc-dts').value=C.dtSin;$('tc-dtt').checked=!!C.dtTbd;$('tc-com').value=C.comPct;$('tc-alias').value=C.alias;$('tc-ini').value=C.inicio;$('tc-vd').value=C.veranoDesde||'';$('tc-dd').value=fixDesde('DT')}
   $('ts-wipe').innerHTML=tsWipe?`<span class="btns"><button type="button" class="btn small danger" id="ts-wipe-yes">Sí, borrar todo</button><button type="button" class="btn small" id="ts-wipe-no">Cancelar</button></span><span class="sub2">Se borran ${TS.pagos.length} pago${TS.pagos.length===1?'':'s'} y ${TS.movs.length} gasto${TS.movs.length===1?'':'s'}, también en Supabase. No se puede deshacer. Los montos quedan.</span>`:`<button type="button" class="btn small danger" id="ts-wipe-go">Borrar datos de prueba</button>`;
 }
 const tsQuien=()=>'Garo';
@@ -3212,13 +3230,13 @@ function renderClaro(){
     const tor=(C.inicio||'').slice(0,7)||'2027-03',on=(c,mm)=>c==='DT'?fixOn('DT',mm):tor<=mm,rows=[];let sal=QUE;
     rows.push({k:mesTxt(m).split(' ')[0].slice(0,3),t:'real',i:IN+FE,o:OUT+FP,s:sal});
     const ideas=(C.pend||[]).filter(x=>x.idea);
-    for(let k=1;k<=4;k++){const mm=mesAdd(m,k),i=soc.reduce((a,p)=>a+cuotaP(p.id,mm),0),o=FIJAS.filter(c=>on(c,mm)).reduce((a,c)=>a+fixMonto(c),0)+sm(ideas.filter(x=>x.mes===mm));sal+=i-o;rows.push({k:mesTxt(mm).split(' ')[0].slice(0,3),t:mm===tor?'arranca torneo':'proy.',i,o,s:sal,tor:mm===tor})}
-    const fT=FIJAS.reduce((a,c)=>a+fixMonto(c),0);
+    for(let k=1;k<=4;k++){const mm=mesAdd(m,k),i=soc.reduce((a,p)=>a+cuotaP(p.id,mm),0),o=FIJAS.filter(c=>on(c,mm)).reduce((a,c)=>a+fixMonto(c,mm),0)+sm(ideas.filter(x=>x.mes===mm));sal+=i-o;rows.push({k:mesTxt(mm).split(' ')[0].slice(0,3),t:mm===tor?'arranca torneo':'proy.',i,o,s:sal,tor:mm===tor})}
+    const fT=FIJAS.reduce((a,c)=>a+fixMonto(c,''),0);
     body=`<p class="clnote" style="margin:0">${mesTxt(m).split(' ')[0]} con lo real y lo comprometido; los meses que vienen, si todos pagan la cuota y no hay otros gastos.</p>
     <div class="clcard" style="padding:4px 6px"><table class="mtab"><thead><tr><th scope="col" style="width:16%">Mes</th><th scope="col" style="width:28%">Entra</th><th scope="col" style="width:28%">Sale</th><th scope="col" style="width:28%">Queda</th></tr></thead>
     <tbody>${rows.map((r,i)=>`<tr${r.tor?' class="mtor"':''}><th scope="row">${r.tor?'🏆 ':''}${r.k}<small>${r.t}</small></th><td class="c-in">${plata(r.i)}</td><td class="c-out">${plata(r.o)}</td><td class="${r.s<0?'c-neg':''}">${sg(r.s)}</td></tr>`).join('')}</tbody></table></div>
     ${ideas.length?`<h3 class="clsec" style="font-size:1.1rem"><i style="background:#ff8a7a"></i><span>Ideas de gastos · próximo mes</span></h3>${ideas.map(x=>`<div class="idcard">${x.img?`<img src="${esc(x.img)}" alt="">`:''}<div><span style="font-weight:700">${esc(x.item||x.cat)}</span><small>${x.mes?'Proyectado para '+mesTxt(x.mes).split(' ')[0].toLowerCase()+' · ya está restado en la tabla':'Sin mes: no se resta en la tabla'}</small></div><b>${plata(x.monto)}</b></div>`).join('')}`:''}
-    <small class="clnote">Gastos fijos por mes: DT ${plata(fixMonto('DT'))}; desde ${mesTxt(tor).split(' ')[0].toLowerCase()} se suman la liga ADUES (${plata(fixMonto('Liga'))}) y la comisión (${plata(fixMonto('Comisión'))}): en total ${plata(fT)}.${C.inicio?'':adm?' El inicio del torneo se toma en marzo; cambialo en "Montos y datos".':' El torneo arranca en marzo.'}</small>`;
+    <small class="clnote">Gastos fijos por mes: DT ${plata(C.dt)} si se entrena y ${plata(C.dtSin)} si no; desde ${mesTxt(tor).split(' ')[0].toLowerCase()} se suman la liga ADUES (${plata(fixMonto('Liga'))}) y la comisión (${plata(fixMonto('Comisión'))}): en total ${plata(fT)} entrenando.${C.inicio?'':adm?' El inicio del torneo se toma en marzo; cambialo en "Montos y datos".':' El torneo arranca en marzo.'}</small>`;
   }
   document.querySelectorAll('[data-clv]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.clv===CLV));
   el.innerHTML=(CLV==='mes'?'':hero)+body;
@@ -3318,17 +3336,19 @@ $('teso-app').addEventListener('click',e=>{const t=e.target.closest('button');if
   else if(d.expay){const today=(()=>{const t=new Date();return `${ym(t)}-${String(t.getDate()).padStart(2,'0')}`})();
     if(d.expay==='pd'){t.dataset.pdok=d.id;const x=(TS.cfg.pend||[]).find(y=>y.id===d.id);if(x){const g={id:tsId('g'),fecha:today,tipo:'gasto',cat:x.cat,conc:x.item,monto:x.monto,foto:'',fondo:x.fondo};TS.movs.push(g);tsPushV(g);TS.cfg.pend=TS.cfg.pend.filter(y=>y.id!==x.id);tsPushC()}}
     else if(d.expay==='cam'){const v=presuFalta();if(v){const g={id:tsId('g'),fecha:today,tipo:'gasto',cat:'Camisetas',conc:'Saldo camisetas',monto:v,foto:'',fondo:'sponsors'};TS.movs.push(g);tsPushV(g)}}
-    else if(d.expay==='fix'){const c=d.id,g={id:tsId('g'),fecha:ym(new Date())===tsMes?today:`${tsMes}-01`,tipo:'gasto',cat:c,conc:c==='Liga'?`ADUES cuota ${cajaMovs().filter(y=>y.cat==='Liga'&&y.tipo==='gasto').length+1}/${TS.cfg.ligaCuotas}`:c==='Comisión'?`Comisión ${TS.cfg.comPct}% ADUES`:c==='Verano'?'Torneo de Verano ADUES':'',monto:fixMonto(c),foto:''};TS.movs.push(g);tsPushV(g)}}
+    else if(d.expay==='fix'){const c=d.id,g={id:tsId('g'),fecha:ym(new Date())===tsMes?today:`${tsMes}-01`,tipo:'gasto',cat:c,conc:c==='Liga'?`ADUES cuota ${cajaMovs().filter(y=>y.cat==='Liga'&&y.tipo==='gasto').length+1}/${TS.cfg.ligaCuotas}`:c==='Comisión'?`Comisión ${TS.cfg.comPct}% ADUES`:c==='Verano'?'Torneo de Verano ADUES':c==='DT'?dtConc(tsMes):'',monto:fixMonto(c),foto:''};TS.movs.push(g);tsPushV(g)}}
+  else if(d.dtir){$('dt-panel').scrollIntoView({behavior:'smooth',block:'center'});return}
+  else if(d.dtm){let v=d.v;if(v==='otro'){const q=prompt(`Honorarios de ${mesTxt(d.dtm).toLowerCase()} (solo números):`,dtDe(d.dtm));if(q===null)return;const n=parseInt(q.replace(/\D/g,''),10);if(!(n>=0))return;v=n===TS.cfg.dt?'con':n===TS.cfg.dtSin?'sin':n}dtSet(d.dtm,v);tsPushC()}
   else if(d.pdok){const x=(TS.cfg.pend||[]).find(y=>y.id===d.pdok);if(x){const t=new Date(),g={id:tsId('g'),fecha:`${ym(t)}-${String(t.getDate()).padStart(2,'0')}`,tipo:'gasto',cat:x.cat,conc:x.item,monto:x.monto,foto:'',fondo:x.fondo};TS.movs.push(g);tsPushV(g);TS.cfg.pend=TS.cfg.pend.filter(y=>y.id!==x.id);tsPushC()}}
   else if(d.pdgo){const x=(TS.cfg.pend||[]).find(y=>y.id===d.pdgo);if(x){if(!x.monto){const det=$('pd-form').closest('details');det.open=true;$('pd-i').value=x.item;$('pd-f').value=x.fondo;$('pd-f').onchange();$('pd-c').value=x.cat;$('pd-idea').checked=false;TS.cfg.pend=TS.cfg.pend.filter(y=>y.id!==x.id);tsPushC();renderTeso();$('pd-m').focus();return}x.idea=false;tsPushC()}}
   else if(d.camnota){const t=prompt('Nota para el saldo de camisetas (vacío = sin nota):',TS.cfg.camNota||'');if(t===null)return;TS.cfg.camNota=t.trim();tsPushC()}
-  else if(d.pdedit){const x=(TS.cfg.pend||[]).find(y=>y.id===d.pdedit);if(!x)return;const it=prompt('Descripción del gasto:',x.item);if(it===null)return;const mo=prompt(x.idea?'Monto (solo números; vacío = a definir):':'Monto (solo números):',x.monto||'');if(mo===null)return;const n=parseInt(String(mo).replace(/\D/g,''),10);x.item=it.trim()||x.item;if(n>=0)x.monto=n;else if(x.idea&&!String(mo).trim())x.monto=0;tsPushC()}
+  else if(d.pdedit){const x=(TS.cfg.pend||[]).find(y=>y.id===d.pdedit);if(!x)return;const it=prompt('Descripción del gasto:',x.item);if(it===null)return;const mo=prompt(x.idea?'Monto (solo números; vacío = a definir):':'Monto (solo números):',x.monto||'');if(mo===null)return;const n=parseInt(String(mo).replace(/\D/g,''),10);x.item=it.trim()||x.item;if(n>=0){x.monto=n;if(x.cat==='DT'&&x.mes&&!x.idea)dtSet(x.mes,n===TS.cfg.dt?'con':n===TS.cfg.dtSin?'sin':n)}else if(x.idea&&!String(mo).trim())x.monto=0;tsPushC()}
   else if(d.pddel){const x0=(TS.cfg.pend||[]).find(y=>y.id===d.pddel);if(x0&&!confirm(`¿Borrar "${x0.item}"${x0.monto?' de '+plata(x0.monto):''} ${x0.idea?' de las ideas':' de los gastos a pagar'}?`))return;TS.cfg.pend=(TS.cfg.pend||[]).filter(y=>y.id!==d.pddel);tsPushC()}
   else if(d.pdel){TS.cfg.spPresu.splice(+d.pdel,1);tsPushC()}
   else if(d.qdel){TS.cfg.cuotas.splice(+d.qdel,1);tsPushC()}
   else if(d.tsedm){editMov(d.tsedm);return}
   else if(d.tsdelm){const x0=TS.movs.find(y=>y.id===d.tsdelm);if(x0&&!confirm(`¿Borrar ${x0.tipo==='gasto'?'el gasto':'el ingreso'} "${x0.conc||x0.cat}" de ${plata(x0.monto)} (${fdate(x0.fecha)})?`))return;['ts','sp'].forEach(k=>{if(tsEdit[k]===d.tsdelm){tsEdit[k]=null;resetMovForm(k)}});TS.movs=TS.movs.filter(y=>y.id!==d.tsdelm);tsDelV(d.tsdelm)}
-  else if(d.tsfix){const v={Liga:TS.cfg.liga,Verano:TS.cfg.verano||0,DT:TS.cfg.dt,'Comisión':comision(TS.cfg)}[d.tsfix];const t0=new Date();const x={id:tsId('g'),fecha:ym(t0)===tsMes?`${tsMes}-${String(t0.getDate()).padStart(2,'0')}`:`${tsMes}-01`,tipo:'gasto',cat:d.tsfix,conc:d.tsfix==='Liga'?`ADUES cuota ${cajaMovs().filter(y=>y.cat==='Liga'&&y.tipo==='gasto').length+1}/${TS.cfg.ligaCuotas}`:d.tsfix==='Comisión'?`Comisión ${TS.cfg.comPct}% ADUES`:d.tsfix==='Verano'?'Torneo de Verano ADUES':'',monto:v,foto:''};TS.movs.push(x);tsPushV(x)}
+  else if(d.tsfix){const v={Liga:TS.cfg.liga,Verano:TS.cfg.verano||0,DT:dtDe(tsMes),'Comisión':comision(TS.cfg)}[d.tsfix];const t0=new Date();const x={id:tsId('g'),fecha:ym(t0)===tsMes?`${tsMes}-${String(t0.getDate()).padStart(2,'0')}`:`${tsMes}-01`,tipo:'gasto',cat:d.tsfix,conc:d.tsfix==='Liga'?`ADUES cuota ${cajaMovs().filter(y=>y.cat==='Liga'&&y.tipo==='gasto').length+1}/${TS.cfg.ligaCuotas}`:d.tsfix==='Comisión'?`Comisión ${TS.cfg.comPct}% ADUES`:d.tsfix==='Verano'?'Torneo de Verano ADUES':d.tsfix==='DT'?dtConc(tsMes):'',monto:v,foto:''};TS.movs.push(x);tsPushV(x)}
   else if(d.tsrange){tsRange=d.tsrange}
   else if(d.tsorig){tsOrig=d.tsorig}
   else if(t.id==='jv-copy'){navigator.clipboard?.writeText(TS.cfg.alias).then(()=>{t.textContent='Copiado'},()=>{});return}
@@ -3360,8 +3380,15 @@ $('tc-qform').onsubmit=e=>{e.preventDefault();const mo=parseInt($('tc-qm').value
   const bad=!(mo>0)?'Poné el monto de la nueva cuota.':!/^\d{4}-\d{2}$/.test(de)?'Elegí desde qué mes.':'';$('tc-qerr').hidden=!bad;$('tc-qerr').textContent=bad;if(bad)return;
   TS.cfg.cuotas=[...TS.cfg.cuotas.filter(q=>q.desde!==de),{desde:de,monto:mo}].sort((a,b)=>a.desde.localeCompare(b.desde));tsPushC();$('tc-qm').value='';document.activeElement.blur();renderTeso()};
 $('ts-cfg').onsubmit=e=>{e.preventDefault();const n=id=>Math.max(0,parseInt($(id).value,10)||0);
-  TS.cfg={v:3,mig50:true,mig450:true,migDesc100:!!TS.cfg.migDesc100,migHel:!!TS.cfg.migHel,migGatti:!!TS.cfg.migGatti,pubOk:!!TS.cfg.pubOk,exentos:TS.cfg.exentos||[],camNota:TS.cfg.camNota||'',spComp:TS.cfg.spComp||{},spPresu:TS.cfg.spPresu||[],pend:TS.cfg.pend||[],spProy:TS.cfg.spProy||0,cuotas:TS.cfg.cuotas,recInv:TS.cfg.recInv||0,liga:n('tc-liga'),ligaCuotas:Math.max(1,n('tc-lc')),verano:n('tc-ver'),dt:n('tc-dt'),dtTbd:$('tc-dtt').checked,comPct:Math.min(100,n('tc-com')),alias:$('tc-alias').value.trim(),inicio:$('tc-ini').value,veranoDesde:$('tc-vd').value,dtDesde:$('tc-dd').value||'2026-12'};
-  tsPushC();document.activeElement.blur();$('tc-ok').textContent='Guardado';setTimeout(()=>$('tc-ok').textContent='',2500);renderTeso()};
+  TS.cfg={v:3,mig50:true,mig450:true,migDesc100:!!TS.cfg.migDesc100,migHel:!!TS.cfg.migHel,migGatti:!!TS.cfg.migGatti,pubOk:!!TS.cfg.pubOk,exentos:TS.cfg.exentos||[],camNota:TS.cfg.camNota||'',spComp:TS.cfg.spComp||{},spPresu:TS.cfg.spPresu||[],pend:TS.cfg.pend||[],spProy:TS.cfg.spProy||0,cuotas:TS.cfg.cuotas,recInv:TS.cfg.recInv||0,liga:n('tc-liga'),ligaCuotas:Math.max(1,n('tc-lc')),verano:n('tc-ver'),dt:n('tc-dt'),dtSin:n('tc-dts'),dtMes:TS.cfg.dtMes||{},dtTbd:$('tc-dtt').checked,comPct:Math.min(100,n('tc-com')),alias:$('tc-alias').value.trim(),inicio:$('tc-ini').value,veranoDesde:$('tc-vd').value,dtDesde:$('tc-dd').value||'2026-12'};
+  dtPendSync();tsPushC();document.activeElement.blur();$('tc-ok').textContent='Guardado';setTimeout(()=>$('tc-ok').textContent='',2500);renderTeso()};
+
+// honorarios de Valentín mes a mes: con o sin entrenamiento, u otro monto
+function renderDt(){const C=TS.cfg,hoy=ym(new Date()),ini=fixDesde('DT');
+  $('dt-help').textContent=`Si no se entrena cobra ${plata(C.dtSin)}; si se entrena, ${plata(C.dt)}. Tocá lo que corresponda en cada mes.`;
+  let m0=mesAdd(hoy,-1);if(m0<ini)m0=ini;const L=[];for(let k=0;k<6;k++)L.push(mesAdd(m0,k));
+  $('dt-meses').innerHTML=L.map(m=>{const v=(C.dtMes||{})[m],ya=fijoPago('DT',m),otro=typeof v==='number',n=mesTxt(m).toLowerCase();
+    return `<div class="dtrow"><div><b>${mesTxt(m)}</b><small>${plata(dtDe(m))}${otro?' · otro monto':''}</small></div>${ya?'<span class="pchip ok">Pagado</span>':`<div class="dtr"><div class="segs" role="group" aria-label="Honorarios de ${n}"><button type="button" class="seg" data-dtm="${m}" data-v="sin" aria-pressed="${v==='sin'}">No entrena</button><button type="button" class="seg" data-dtm="${m}" data-v="con" aria-pressed="${v!=='sin'&&!otro}">Entrena</button></div><button type="button" class="ib" data-dtm="${m}" data-v="otro" aria-label="Poner otro monto en ${n}" title="Otro monto">✎</button></div>`}</div>`}).join('')}
 
 // tablero ejecutivo: qué hay, qué entró, qué falta entrar, qué hay que pagar y qué se pagó
 function renderExec(m,soc,okM){
@@ -3375,7 +3402,7 @@ function renderExec(m,soc,okM){
     // si hay compromisos cargados por sponsor, lo pendiente sale de ahí (Dr. Maya, MiaCargo…); si no, del total proyectado
     faltaS=Object.keys(spC).length?spPor.reduce((a,x)=>a+x.f,0):Math.max(0,proy-spAcum),falta=faltaC+faltaS;
   const PDall=TS.cfg.pend||[],PD=PDall.filter(x=>!x.idea),IDEAS=PDall.filter(x=>x.idea),camF=presuFalta();
-  const fixV=FIJAS.filter(c=>fixOn(c,m)&&fixMonto(c)>0&&!cMv.some(x=>x.tipo==='gasto'&&x.cat===c)&&!PD.some(x=>x.cat===c));
+  const fixV=FIJAS.filter(c=>fixOn(c,m)&&fixMonto(c)>0&&!fijoPago(c,m)&&!PD.some(x=>x.cat===c&&(c!=='DT'||!x.mes||x.mes===m)));
   const pagar=[...(camF?[{k:'cam',n:'Saldo camisetas',s:`Lo que falta de ${plata((C.spPresu||[]).reduce((a,x)=>a+x.monto,0))}`,nota:C.camNota||'',v:camF,o:'Sponsors'}]:[]),
     ...PD.map(x=>({k:'pd',id:x.id,n:x.item,s:x.cat,v:x.monto,o:x.fondo==='sponsors'?'Sponsors':'Cuotas'})),
     ...fixV.map(c=>({k:'fix',id:c,n:FIX_NOM[c],s:'Fijo del mes',v:fixMonto(c),o:'Cuotas'}))];
@@ -3405,7 +3432,7 @@ function renderExec(m,soc,okM){
     ${Object.keys(spC).length?(spPor.length?spPor.map(x=>ln(`Sponsor · ${esc(x.n)}`,`Comprometió ${plata(x.comp)}${x.puso?` · puso ${plata(x.puso)}`:' · todavía no puso'}`,plata(x.f),'gold')).join(''):ln('Sponsors','Todos pusieron lo comprometido',plata(0),'mut')):proy?ln('Sponsors pendientes',`Para llegar a ${plata(proy)}`,plata(faltaS),faltaS?'gold':'mut'):''}
     ${ln(`Cuotas de ${mesN}`,faltaC?`Faltan ${soc.length-nOk} jugador${soc.length-nOk===1?'':'es'}`:'Todos al día',plata(faltaC),faltaC?'gold':'mut')}</div>
   <div class="panel exsec"><div class="exhd"><h2>A pagar · confirmados</h2><b class="exv neg">${plata(aPagar)}</b></div><small class="exhelp">Tocá ✓ cuando se pague: pasa a "Pagado".</small>
-    ${pagar.map(x=>`<div class="exl"><div><b>${esc(x.n)}</b><small>${esc(x.s)} · ${org(x.o)}</small>${x.nota?`<small class="exnota">📝 ${esc(x.nota)}</small>`:''}</div><span class="exv neg">${plata(x.v)}</span><span class="exacts">${x.k==='cam'?`<button type="button" class="ib" data-camnota="1" aria-label="Nota del saldo de camisetas" title="Nota">✎</button>`:''}${x.k==='pd'?`<button type="button" class="ib" data-pdedit="${x.id}" aria-label="Editar ${esc(x.n)}" title="Editar">✎</button><button type="button" class="ib no" data-pddel="${x.id}" aria-label="Borrar ${esc(x.n)}" title="Borrar">✕</button>`:''}<button type="button" class="ib ok exok" data-expay="${x.k}" data-id="${x.id||''}" aria-label="Ya se pagó: ${esc(x.n)}" title="Ya se pagó">✓</button></span></div>`).join('')||'<p class="empty">Nada pendiente de pago.</p>'}</div>
+    ${pagar.map(x=>`<div class="exl"><div><b>${esc(x.n)}</b><small>${esc(x.s)} · ${org(x.o)}</small>${x.nota?`<small class="exnota">📝 ${esc(x.nota)}</small>`:''}</div><span class="exv neg">${plata(x.v)}</span><span class="exacts">${x.k==='cam'?`<button type="button" class="ib" data-camnota="1" aria-label="Nota del saldo de camisetas" title="Nota">✎</button>`:''}${x.k==='pd'?`<button type="button" class="ib" data-pdedit="${x.id}" aria-label="Editar ${esc(x.n)}" title="Editar">✎</button><button type="button" class="ib no" data-pddel="${x.id}" aria-label="Borrar ${esc(x.n)}" title="Borrar">✕</button>`:''}${x.k==='fix'&&x.id==='DT'?`<button type="button" class="ib" data-dtir="1" aria-label="Cambiar honorarios de Valentín" title="Cambiar">✎</button>`:''}<button type="button" class="ib ok exok" data-expay="${x.k}" data-id="${x.id||''}" aria-label="Ya se pagó: ${esc(x.n)}" title="Ya se pagó">✓</button></span></div>`).join('')||'<p class="empty">Nada pendiente de pago.</p>'}</div>
   ${IDEAS.length?`<div class="panel exsec exidea"><div class="exhd"><h2>Ideas · sin decidir</h2><b class="exv mut">${plata(IDEAS.reduce((a,x)=>a+x.monto,0))}</b></div><small class="exhelp">No suman en las cuentas hasta que se decida comprarlas.</small>${IDEAS.map(x=>`<div class="exl"><div><b>${esc(x.item)}</b><small>${esc(x.cat)} · ${org(x.fondo==='sponsors'?'Sponsors':'Cuotas')}</small></div><span class="exv mut">${x.monto?plata(x.monto):'a definir'}</span><span class="exacts"><button type="button" class="ib" data-pdedit="${x.id}" aria-label="Editar ${esc(x.item)}" title="Editar">✎</button><button type="button" class="ib no" data-pddel="${x.id}" aria-label="Borrar ${esc(x.item)}" title="Borrar">✕</button><button type="button" class="btn small" data-pdgo="${x.id}">Confirmar</button></span></div>`).join('')}</div>`:''}
   <div class="panel exsec"><div class="exhd"><h2>Pagado</h2><b class="exv">${plata(pagT)}</b></div>
     ${pag.map(x=>{const nm=['Liga','Comisión','Verano'].includes(x.cat)&&x.conc?esc(x.conc):(x.conc&&x.cat==='Camisetas'?esc(x.conc):esc(x.cat)+(x.conc?' · '+esc(x.conc):''));const bt=y=>`<button type="button" class="ib" data-tsedm="${y.id}" aria-label="Editar ${nm}" title="Editar">✎</button><button type="button" class="ib no" data-tsdelm="${y.id}" aria-label="Borrar ${nm}" title="Borrar">✕</button>`;
