@@ -1037,7 +1037,7 @@ if(document.readyState==='complete')done();else addEventListener('load',done);se
 
       <div class="clhead"><h2 class="secth">Cómo estamos</h2><div class="segs" role="group" aria-label="Vista"><button type="button" class="seg" data-clv="cuenta" aria-pressed="true">La cuenta</button><button type="button" class="seg" data-clv="mes" aria-pressed="false">Proyectado</button></div></div>
       <div id="ts-claro" class="claro"></div>
-      <label class="sub2" style="display:flex;gap:8px;align-items:center;margin:6px 0 0"><input type="checkbox" id="cl-pubok"> Mostrar los números a todo el plantel (si no, los ven grisados)</label>
+      <label class="sub2" style="display:flex;gap:8px;align-items:center;margin:6px 0 0"><input type="checkbox" id="cl-pubok"> Mostrar los números a los jugadores con perfil elegido (si no, los ven grisados). El DT no ve la tesorería</label>
       <p class="err" id="ts-err" hidden></p>
       <div hidden>
       <details class="panel fold"><summary><h2>Vista anterior</h2><span class="fsum">el tablero de antes</span></summary>
@@ -1782,7 +1782,8 @@ document.addEventListener('click',async e=>{
   if(e.target.closest('#cv-copy')){const t=$('cv-txt').value;try{await navigator.clipboard.writeText(t)}catch(_){$('cv-txt').select();document.execCommand('copy')}$('cv-ok').hidden=false;setTimeout(()=>$('cv-ok').hidden=true,2500)}});
 function showTab(t){
   if(t==='cancha'&&typeof canCancha==='function'&&!canCancha())t='partidos';
-  if(t==='tesoreria'&&typeof esDTsolo==='function'&&esDTsolo())t='partidos';
+  if(t==='tesoreria'&&typeof verTeso==='function'&&!verTeso())t='partidos';
+  if(t==='tesoreria'&&!isAdmin())setTimeout(()=>{pullTSPub()},0);
   if(t==='general')setTimeout(()=>{renderConv(false);renderCF();renderML()},0);
   if(t==='cancha')setTimeout(vnDefault,0);
   document.querySelectorAll('.tabs button[data-tab]').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===t));
@@ -1916,8 +1917,10 @@ function renderMe(){const p=myId&&byId(myId);$('meAv').innerHTML=p?avatar(p,''):
 const GARO_ID='p12';
 const canCancha=()=>{try{const p=myId&&byId(myId);if(isAdmin()&&myId===GARO_ID)return true;return !!(p&&p.ideal==='DT')}catch(_){return false}};
 const esDTsolo=()=>{try{if(isAdmin())return false;const p=myId&&byId(myId);return !!(p&&p.ideal==='DT')}catch(_){return false}};
-function updNav(){const ok=canCancha(),dt=esDTsolo();$('tab-instalar').hidden=MODO()==='app'&&!isAdmin();$('tab-cancha').hidden=!ok;$('tab-tesoreria').hidden=dt;
-  $('bn-more').style.gridTemplateColumns=`repeat(${dt?4:5},1fr)`;if(dt&&!$('v-tesoreria').hidden)showTab('partidos');
+// la tesorería la ven los admin y todo el que eligió su perfil, menos el DT
+const verTeso=()=>{try{if(isAdmin())return true;const p=myId&&byId(myId);return !!(p&&p.ideal!=='DT')}catch(_){return false}};
+function updNav(){const ok=canCancha(),nt=!verTeso();$('tab-instalar').hidden=MODO()==='app'&&!isAdmin();$('tab-cancha').hidden=!ok;$('tab-tesoreria').hidden=nt;
+  $('bn-more').style.gridTemplateColumns=`repeat(${nt?4:5},1fr)`;if(nt&&!$('v-tesoreria').hidden)showTab('partidos');
   document.querySelector('.tabs.bnav').style.gridTemplateColumns=`repeat(${ok?5:4},1fr)`;
   const cc=$('cf-cancha');if(cc)cc.hidden=!ok;
   if(!ok&&!$('v-cancha').hidden)showTab('partidos')}
@@ -2869,7 +2872,7 @@ document.addEventListener('mouseover',e=>{const f=e.target.closest('.face');if(f
 document.addEventListener('focusin',e=>{const f=e.target.closest('.face');if(f)showTip(f);else hideTip()});
 document.addEventListener('scroll',hideTip,true);
 /* ---------- app instalable y versiones ---------- */
-const APP_VERSION='3.31.0';
+const APP_VERSION='3.32.0';
 document.getElementById('verchip').textContent='v'+APP_VERSION;
 (function(){
   const w=document.querySelector('.wrap');const v=document.createElement('p');v.className='appver';v.textContent='Martona United · versión '+APP_VERSION;w.appendChild(v);
@@ -3177,6 +3180,7 @@ const clGrp=x=>/pechera/i.test(x.conc||'')||x.cat==='Pecheras'?'Pecheras':x.cat=
 let CLV='cuenta';try{CLV=localStorage.getItem(KEY+'-clv2')||'cuenta'}catch(e){}if(CLV!=='mes')CLV='cuenta';
 function renderClaro(){
   const adm=isAdmin(),el=$(adm?'ts-claro':'ts-claro-pub');if(!el)return;
+  if(!verTeso())return;
   if(!adm&&!TS.pubLoaded){pullTSPub();return}
   const mask=!adm&&!TS.cfg.pubOk,plata=mask?(()=>'<span class="clmask">$ •••</span>'):window._plata;
   if(!adm)$('clpub-note').hidden=!mask;else if($('cl-pubok'))$('cl-pubok').checked=!!TS.cfg.pubOk;
