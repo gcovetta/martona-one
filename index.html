@@ -235,6 +235,11 @@ td.names .a{color:var(--muted)}
 .tact-r button{min-height:44px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:transparent;color:var(--ink);font:800 1.05rem var(--display);cursor:pointer}
 .tact-r button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink,#06200d);border-color:var(--accent)}
 .zone.eq{width:24%;gap:3px}.zone.eq .zl{max-width:100%;text-transform:none;font-size:.72rem;padding:2px 6px}.zone.eq .zl span{overflow:hidden;text-overflow:ellipsis}
+.zone.eq .face,#outFaces .face{touch-action:none;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
+.zone.eq .face img,#outFaces .face img{pointer-events:none}
+.zone.eq .face .av{width:32px;height:32px;font-size:.78rem}.zone.eq .face.ok .av{--ring:#4dff88!important}.zone.eq .face.alt .av{--ring:#ffd60a!important}.zone.eq .zl.ok{background:#4dff88;color:#06200d}.zone.eq .zl.alt{background:#ffd60a;color:#231a00}.zone.eq .face.alt .num{display:grid}
+.eqlev{opacity:.3}.zone.eq.dst .av,.zone.eq.dst .hole2,#outFaces .face.dst .av{outline:3px solid #fff;outline-offset:3px}
+.eqghost{position:fixed;z-index:90;pointer-events:none;transform:translate(-50%,-75%) scale(1.35);filter:drop-shadow(0 6px 8px rgba(0,0,0,.5))}
 .zone.eq .zp{font:700 .6rem var(--display);color:#fff;opacity:.85;text-transform:uppercase}
 .note{margin:0;padding:10px 12px;border-left:3px solid var(--gold);background:var(--surface);border-radius:0 10px 10px 0;font-size:.9rem;color:var(--ink);font-style:italic}
 .tally{display:flex;flex-wrap:wrap;gap:6px 16px;justify-content:center;font-size:.88rem;color:var(--muted);margin-top:-6px}
@@ -850,6 +855,7 @@ if(document.readyState==='complete')done();else addEventListener('load',done);se
         <button type="button" class="btn" id="vn-all">Ver todos</button>
       </div>
       <p class="note" id="cn-note">Esto es meramente para que el DT tenga una primera mirada de en qué posición se siente más cómodo cada uno.</p>
+      <div id="eq-ay" style="display:flex;align-items:center;gap:10px;justify-content:space-between;flex-wrap:wrap"><span class="sub2" id="eq-ay-t" style="flex:1 1 200px"></span><button type="button" class="btn small" id="eq-auto" hidden>Volver al armado automático</button></div>
       <div class="pitch" id="pitch">
         <svg viewBox="0 0 68 100" preserveAspectRatio="none" aria-hidden="true">
           <g fill="none" stroke="var(--chalk)" stroke-width=".4">
@@ -865,10 +871,11 @@ if(document.readyState==='complete')done();else addEventListener('load',done);se
         </svg>
       </div>
       <div class="legend">
-        <span><i class="dot" style="background:var(--ok)"></i>Posición ideal</span>
-        <span><i class="dot" style="background:var(--alt)"></i>2ª opción</span>
-        <span><i class="dot" style="background:var(--alt3)"></i>3ª opción</span>
-        <span id="lg-out" hidden><i class="dot" style="background:var(--muted)"></i>Fuera de su puesto</span>
+        <span class="lg-op"><i class="dot" style="background:var(--ok)"></i>Posición ideal</span>
+        <span class="lg-op"><i class="dot" style="background:var(--alt)"></i>2ª opción</span>
+        <span class="lg-op"><i class="dot" style="background:var(--alt3)"></i>3ª opción</span>
+        <span class="lg-eq" hidden><i class="dot" style="background:#4dff88"></i>En una posición que eligió</span>
+        <span class="lg-eq" hidden><i class="dot" style="background:#ffd60a"></i>En otra posición</span>
         <span><span class="av" style="width:16px;height:16px;box-shadow:none;background:none"><span class="inj" style="left:0;top:0;width:16px;height:16px"></span></span>Lesionado</span>
         <span><span class="av" style="width:17px;height:17px;box-shadow:none;background:none"><span class="foot" style="left:0;bottom:0">D</span></span><span class="av" style="width:17px;height:17px;box-shadow:none;background:none"><span class="foot fI" style="left:0;bottom:0">I</span></span><span class="av" style="width:17px;height:17px;box-shadow:none;background:none"><span class="foot fA" style="left:0;bottom:0">A</span></span>Pierna hábil</span>
       </div>
@@ -1799,7 +1806,7 @@ function showTab(t){
 // EQ=true: la cancha arma los 11 en la táctica elegida; EQ=false: todas las opciones de cada puesto
 let EQ=false;try{EQ=localStorage.getItem(KEY+'-eq')==='1'}catch(e){}
 function syncTact(){$('tact').innerHTML=['442','433','4312','4231','352','451','532','343'].map(k=>`<button type="button" data-tact="${k}" aria-pressed="${EQ&&k===FORM}">${FORMS[k].n}</button>`).join('')+`<button type="button" data-tact="" aria-pressed="${!EQ}">Todas las opciones</button>`;
-  $('showset').hidden=$('cn-note').hidden=$('cn-help').hidden=EQ;$('lg-out').hidden=!EQ}
+  $('showset').hidden=$('cn-note').hidden=$('cn-help').hidden=EQ;document.querySelectorAll('.lg-op').forEach(n=>n.hidden=EQ);document.querySelectorAll('.lg-eq').forEach(n=>n.hidden=!EQ)}
 $('tact').onclick=e=>{const b=e.target.closest('[data-tact]');if(!b)return;const k=b.dataset.tact;EQ=!!k;if(k)FORM=k;
   try{localStorage.setItem(KEY+'-eq',EQ?'1':'0');localStorage.setItem('martona40-form2',FORM)}catch(_){};applyForm();syncTact();render()};
 syncTact();
@@ -2488,20 +2495,63 @@ function eqArmar(slots,L){
       j0=j1}while(q[j0]!==0);
     do{const j1=way[j0];q[j0]=q[j1];j0=j1}while(j0)}
   const out=Array(n).fill(null);for(let j=1;j<=L.length;j++)if(q[j])out[q[j]-1]=L[j-1];return out}
+/* mover jugadores a mano: queda guardado en este celular por táctica y fecha, y nunca toca la ficha.
+   EQM[clave]={t:[id o null por puesto],xy:{puesto:[x,y]}} */
+const EQM_KEY=KEY+'-eqm';let EQM={};try{EQM=JSON.parse(localStorage.getItem(EQM_KEY)||'{}')||{}}catch(e){}
+const eqClave=()=>FORM+'|'+(VN_IDS?CF.fecha||'':'todos');
+function eqGuardar(){const hoy=new Date().toISOString().slice(0,10);Object.keys(EQM).forEach(k=>{const f=k.split('|')[1];if(f!=='todos'&&f<hoy)delete EQM[k]});try{localStorage.setItem(EQM_KEY,JSON.stringify(EQM))}catch(e){}}
+let EQV=null,ARR=null; // EQV: lo que se ve ahora; ARR: arrastre en curso
+// un puesto corrido de lugar toma el nombre del puesto más cercano
+const eqPuesto=(x,y)=>Object.entries({...EXTRA_XY,ARQ:[50,89]}).map(([k,[a,b]])=>[k,Math.hypot(x-a,(y-b)*1.4)]).sort((a,b)=>a[1]-b[1])[0][0];
+function eqSlots(){const M=EQM[eqClave()];return FORMS[FORM].s.map((s,i)=>{const c=M&&M.xy[i];if(!c)return s;return [eqPuesto(c[0],c[1]),c[0],c[1]]})}
+function eqSoltar(a,x,y){
+  const pr=$('pitch').getBoundingClientRect(),M={t:EQV.t.slice(),xy:{...((EQM[eqClave()]||{}).xy||{})}},d=eqDestino(a,x,y);
+  if(!d)return;
+  if(d.i!=null){if(a.i>=0)M.t[a.i]=M.t[d.i];M.t[d.i]=a.id}
+  else if(d.sup){M.t[a.i]=d.sup}
+  else if(d.banco)M.t[a.i]=null;
+  else M.xy[a.i]=[Math.max(7,Math.min(93,(x-pr.left)/pr.width*100)),Math.max(6,Math.min(92,(y-pr.top)/pr.height*100))].map(v=>Math.round(v*10)/10);
+  EQM[eqClave()]=M;eqGuardar()}
+// dónde cae: otro puesto {i}, un suplente {sup}, el banco {banco} o un lugar libre del pasto {pasto}
+function eqDestino(a,x,y){
+  const en=r=>x>=r.left&&x<=r.right&&y>=r.top&&y<=r.bottom,pr=$('pitch').getBoundingClientRect();
+  if(en(pr)){const c=EQV.s.map((s,i)=>[i,Math.hypot(pr.left+s[1]/100*pr.width-x,pr.top+s[2]/100*pr.height-y)]).filter(q=>q[0]!==a.i).sort((p,q)=>p[1]-q[1])[0];
+    if(c&&c[1]<(a.i>=0?30:70))return {i:c[0]};return a.i>=0?{pasto:true}:null}
+  if(a.i>=0&&en($('outWrap').getBoundingClientRect())){const f=[...document.querySelectorAll('#outFaces .face')].find(f=>en(f.getBoundingClientRect())),p=f&&byId(f.dataset.id);return p&&!p.inj?{sup:p.id}:{banco:true}}
+  return null}
+function eqMarcar(d){document.querySelectorAll('.dst').forEach(n=>n.classList.remove('dst'));if(!d)return;
+  if(d.i!=null)document.querySelector(`.zone.eq[data-i="${d.i}"]`)?.classList.add('dst');else if(d.sup)document.querySelector(`#outFaces .face[data-id="${d.sup}"]`)?.classList.add('dst')}
+function eqFin(){const a=ARR;ARR=null;if(!a)return;cancelAnimationFrame(a.raf);if(a.g)a.g.remove();document.querySelectorAll('.eqlev').forEach(n=>n.classList.remove('eqlev'));eqMarcar(null)}
+document.addEventListener('pointerdown',e=>{if(!EQ||!EQV||ARR||e.button||!canCancha())return;const f=e.target.closest('.zone.eq .face,#outFaces .face');if(!f)return;const p=byId(f.dataset.id);if(!p||p.inj)return;
+  const z=f.closest('.zone.eq');ARR={id:p.id,i:z?+z.dataset.i:-1,f,x0:e.clientX,y0:e.clientY,x:e.clientX,y:e.clientY,pid:e.pointerId,g:null}});
+document.addEventListener('pointermove',e=>{const a=ARR;if(!a||e.pointerId!==a.pid)return;a.x=e.clientX;a.y=e.clientY;
+  if(!a.g){if(Math.hypot(a.x-a.x0,a.y-a.y0)<8)return;hideTip();a.g=document.createElement('div');a.g.className='eqghost face';a.g.innerHTML=a.f.innerHTML;document.body.appendChild(a.g);a.f.classList.add('eqlev');
+    // cerca del borde la pantalla se corre sola, para llegar del banco a la cancha
+    const paso=()=>{if(ARR!==a)return;const v=a.y>innerHeight-100?9:a.y<70?-9:0;if(v){scrollBy(0,v);eqMarcar(eqDestino(a,a.x,a.y))}a.raf=requestAnimationFrame(paso)};paso()}
+  a.g.style.left=a.x+'px';a.g.style.top=a.y+'px';eqMarcar(eqDestino(a,a.x,a.y))});
+let eqClickNo=0;
+document.addEventListener('pointerup',e=>{const a=ARR;if(!a||e.pointerId!==a.pid)return;const mov=!!a.g;if(mov){eqClickNo=Date.now()+350;eqSoltar(a,e.clientX,e.clientY)}eqFin();if(mov)render()});
+document.addEventListener('pointercancel',e=>{if(ARR&&e.pointerId===ARR.pid){eqFin();render()}});
+document.addEventListener('click',e=>{if(Date.now()<eqClickNo){eqClickNo=0;e.stopPropagation();e.preventDefault()}},true);
+document.addEventListener('dragstart',e=>{if(e.target.closest&&e.target.closest('.zone.eq,#outFaces'))e.preventDefault()});
+$('eq-auto').onclick=()=>{delete EQM[eqClave()];eqGuardar();render()};
 function renderEquipo(pitch){
-  const L=cfPlayers().filter(p=>!VN_IDS||VN_IDS.has(p.id)),slots=FORMS[FORM].s,T=eqArmar(slots,L.filter(p=>!p.inj));
-  slots.forEach(([k,x,y,ab],i)=>{const p=T[i],z=document.createElement('div');z.className='zone eq';z.style.left=x+'%';z.style.top=y+'%';
-    const f=p?(p.ideal===k?'ok':p.alt1===k?'alt':p.alt2===k?'alt3':''):'';
-    z.innerHTML=`<div class="faces">${p?face(p,f):`<span class="hole2">${ab||POS[k].ab}</span>`}</div><span class="zl"><span>${p?esc(cfShort(p)):'Falta'}</span></span><span class="zp">${ab||POS[k].ab}</span>`;
+  const L=cfPlayers().filter(p=>!VN_IDS||VN_IDS.has(p.id)),slots=eqSlots(),M=EQM[eqClave()],D=L.filter(p=>!p.inj),T=M?M.t.map(id=>D.find(p=>p.id===id)||null):eqArmar(slots,D);
+  EQV={s:slots,t:T.map(p=>p?p.id:null)};$('eq-auto').hidden=!M;
+  slots.forEach(([k,x,y,ab],i)=>{const p=T[i],z=document.createElement('div');z.className='zone eq';z.dataset.i=i;z.style.left=x+'%';z.style.top=y+'%';
+    const f=p?([p.ideal,p.alt1,p.alt2].includes(k)?'ok':'alt'):''; // verde: una de las que eligió en su ficha; amarillo: otra
+    z.innerHTML=`<div class="faces">${p?face(p,f):`<span class="hole2">${ab||POS[k].ab}</span>`}</div><span class="zl ${f}"><span>${p?esc(cfShort(p)):'Falta'}</span></span><span class="zp">${ab||POS[k].ab}</span>`;
     pitch.appendChild(z)});
   const en=new Set(T.filter(Boolean).map(p=>p.id)),sup=L.filter(p=>!en.has(p.id)),fuera=T.filter((p,i)=>p&&![p.ideal,p.alt1,p.alt2].includes(slots[i][0])),falta=T.filter(p=>!p).length;
   $('outWrap').hidden=false;$('outFaces').innerHTML=sup.map(p=>`<span style="display:flex;flex-direction:column;align-items:center;gap:3px;width:60px">${face(p,'')}<small style="max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(cfShort(p))}</small></span>`).join('')||'<span class="sub2">No queda nadie afuera</span>';
   $('outTxt').textContent=[falta?`Falta${falta>1?'n':''} ${falta} para completar los 11.`:'',fuera.length?`Fuera de su puesto: ${fuera.map(cfShort).join(', ')}.`:'','Los lesionados no entran en los 11.'].filter(Boolean).join(' ');
 }
 function renderCancha(C){
+  if(ARR&&ARR.g)return; // no redibujar mientras se arrastra a alguien
   try{vnApply()}catch(e){}
   const pitch=$('pitch');pitch.querySelectorAll('.zone').forEach(n=>n.remove());
-  $('outWrap').hidden=true;
+  $('outWrap').hidden=true;EQV=null;$('eq-auto').hidden=true;
+  $('eq-ay-t').textContent=EQ?'Arrastrá una cara para moverla: sobre otro jugador se cambian, en el pasto queda donde la sueltes y en Suplentes sale. No cambia la ficha de nadie.':'Para mover jugadores y probarlos en otro puesto, elegí una táctica.';
   if(EQ)renderEquipo(pitch);else{
   // los defensores centrales se muestran en un solo lugar del mapa
   mergedSlots(C).forEach(({k,x,y,ab:hab,label:hs,ip,ap:apAll,need=1,c})=>{
@@ -2880,7 +2930,7 @@ document.addEventListener('mouseover',e=>{const f=e.target.closest('.face');if(f
 document.addEventListener('focusin',e=>{const f=e.target.closest('.face');if(f)showTip(f);else hideTip()});
 document.addEventListener('scroll',hideTip,true);
 /* ---------- app instalable y versiones ---------- */
-const APP_VERSION='3.33.1';
+const APP_VERSION='3.34.0';
 document.getElementById('verchip').textContent='v'+APP_VERSION;
 (function(){
   const w=document.querySelector('.wrap');const v=document.createElement('p');v.className='appver';v.textContent='Martona United · versión '+APP_VERSION;w.appendChild(v);
