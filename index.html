@@ -2200,6 +2200,8 @@ setTimeout(function(){try{const q=new URLSearchParams(location.search),id=q.get(
 
 /* ---------- Mi cuota (Inicio): cada jugador ve solo la suya ---------- */
 const MC_DESDE='2026-12';
+// mes que le toca: el actual, o el primero que paga si todavía no empezó
+const mcMes=pid=>{const h=ym(new Date()),d=CUOTA_DESDE[pid]||'';return d>h?d:h};
 function renderMiCuota(){const box=$('micuota');if(!box)return;
   const p=myId&&byId(myId);
   if(!p||p.ideal==='DT'||(TS.cfg.exentos||[]).includes(p.id)){box.hidden=true;return}
@@ -2207,7 +2209,7 @@ function renderMiCuota(){const box=$('micuota');if(!box)return;
   if(CF.aux===null){box.hidden=true;if(sb&&!renderMiCuota.ax){renderMiCuota.ax=1;sb.from('teso_config').select('data').eq('id','conf-aux').maybeSingle().then(({data})=>{if(CF.aux===null)CF.aux=data&&data.data&&Array.isArray(data.data.ids)?data.data.ids:[];renderMiCuota()})}return}
   if(CF.aux.includes(p.id)){box.hidden=true;return}
   if(!isAdmin()&&!TS.pubLoaded){box.hidden=true;pullTSPub();return}
-  const hoy=ym(new Date()),meses=[];for(let m=MC_DESDE;m<=hoy;m=mesAdd(m,1))meses.push(m);
+  const hoy=mcMes(p.id),meses=[];for(let m=MC_DESDE;m<=hoy;m=mesAdd(m,1))if(pagaEn(p.id,m))meses.push(m);
   const st=m=>{const x=pagoDe(p.id,m);return x?(x.estado==='ok'?'ok':'rev'):'no'};
   const m=hoy,s0=st(m),x=pagoDe(p.id,m),deben=meses.filter(mm=>mm!==m&&st(mm)==='no');
   $('mc-mes').textContent=mesTxt(m);
@@ -2227,7 +2229,7 @@ document.addEventListener('click',async e=>{
   if(e.target.closest('#mc-copy')){try{await navigator.clipboard.writeText(TS.cfg.alias);$('mc-msg').textContent='Alias copiado ✓'}catch(_){$('mc-msg').textContent=TS.cfg.alias}}
 });
 document.addEventListener('change',e=>{if(e.target.id!=='mc-file')return;const f=e.target.files[0];e.target.value='';const p=myId&&byId(myId);if(!f||!p||!sb)return;
-  const m=ym(new Date());if(pagoDe(p.id,m))return;$('mc-msg').textContent='Subiendo…';
+  const m=mcMes(p.id);if(pagoDe(p.id,m))return;$('mc-msg').textContent='Subiendo…';
   shrink(f,async foto=>{const x={id:'c'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),pid:p.id,mes:m,monto:cuotaP(p.id,m),estado:'revisar',foto,nota:'Subido por el jugador',ts:Date.now(),por:''};
     const {error}=await sb.from('teso_pagos').insert(pTo(x));
     if(error){$('mc-msg').textContent='No se pudo subir, probá de nuevo';return}
@@ -2872,7 +2874,7 @@ document.addEventListener('mouseover',e=>{const f=e.target.closest('.face');if(f
 document.addEventListener('focusin',e=>{const f=e.target.closest('.face');if(f)showTip(f);else hideTip()});
 document.addEventListener('scroll',hideTip,true);
 /* ---------- app instalable y versiones ---------- */
-const APP_VERSION='3.32.1';
+const APP_VERSION='3.32.2';
 document.getElementById('verchip').textContent='v'+APP_VERSION;
 (function(){
   const w=document.querySelector('.wrap');const v=document.createElement('p');v.className='appver';v.textContent='Martona United · versión '+APP_VERSION;w.appendChild(v);
@@ -3061,7 +3063,10 @@ const mesAdd=(m,k)=>{const [y,mo]=m.split('-').map(Number);return ym(new Date(y,
 // pagan la cuota los socios y los invitados; el DT no
 // jugadores que no pagan cuota (ej. Gatti): TS.cfg.exentos guarda sus ids
 const exento=p=>(TS.cfg.exentos||[]).includes(p.id);
-const socios=()=>S.players.filter(p=>p.ideal!=='DT'&&!exento(p)).sort((a,b)=>a.name.localeCompare(b.name,'es'));
+// el que se sumó más tarde paga desde ese mes: antes no figura en las cuotas (Varela, desde enero)
+const CUOTA_DESDE={pmyabe9mq:'2027-01'};
+const pagaEn=(pid,m)=>(CUOTA_DESDE[pid]||'')<=m;
+const socios=(m=tsMes)=>S.players.filter(p=>p.ideal!=='DT'&&!exento(p)&&pagaEn(p.id,m)).sort((a,b)=>a.name.localeCompare(b.name,'es'));
 const pagoDe=(pid,m)=>TS.pagos.find(x=>x.pid===pid&&x.mes===m);
 const tsId=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
 // saldo hasta el final de un mes (incluido)
@@ -3234,7 +3239,7 @@ function renderClaro(){
     const tor=(C.inicio||'').slice(0,7)||'2027-03',on=(c,mm)=>c==='DT'?fixOn('DT',mm):tor<=mm,rows=[];let sal=QUE;
     rows.push({k:mesTxt(m).split(' ')[0].slice(0,3),t:'real',i:IN+FE,o:OUT+FP,s:sal});
     const ideas=(C.pend||[]).filter(x=>x.idea);
-    for(let k=1;k<=4;k++){const mm=mesAdd(m,k),i=soc.reduce((a,p)=>a+cuotaP(p.id,mm),0),o=FIJAS.filter(c=>on(c,mm)).reduce((a,c)=>a+fixMonto(c,mm),0)+sm(ideas.filter(x=>x.mes===mm));sal+=i-o;rows.push({k:mesTxt(mm).split(' ')[0].slice(0,3),t:mm===tor?'arranca torneo':'proy.',i,o,s:sal,tor:mm===tor})}
+    for(let k=1;k<=4;k++){const mm=mesAdd(m,k),i=socios(mm).filter(p=>pagoDe(p.id,mm)?.estado!=='ok').reduce((a,p)=>a+cuotaP(p.id,mm),0),o=FIJAS.filter(c=>on(c,mm)).reduce((a,c)=>a+fixMonto(c,mm),0)+sm(ideas.filter(x=>x.mes===mm));sal+=i-o;rows.push({k:mesTxt(mm).split(' ')[0].slice(0,3),t:mm===tor?'arranca torneo':'proy.',i,o,s:sal,tor:mm===tor})}
     const fT=FIJAS.reduce((a,c)=>a+fixMonto(c,''),0);
     body=`<p class="clnote" style="margin:0">${mesTxt(m).split(' ')[0]} con lo real y lo comprometido; los meses que vienen, si todos pagan la cuota y no hay otros gastos.</p>
     <div class="clcard" style="padding:4px 6px"><table class="mtab"><thead><tr><th scope="col" style="width:16%">Mes</th><th scope="col" style="width:28%">Entra</th><th scope="col" style="width:28%">Sale</th><th scope="col" style="width:28%">Queda</th></tr></thead>
