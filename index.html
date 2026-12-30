@@ -1833,7 +1833,8 @@ function prev(){
   $('f-prev').style.background=photoData?'':`hsl(${hue(n)} 38% 36%)`;
 }
 $('f-name').oninput=prev;
-function syncInj(){$('f-weeks-l').hidden=!$('f-inj').checked}
+// deshabilitado cuando no se ve: si no, un valor inválido escondido frena el Guardar sin decir nada
+function syncInj(){const off=!$('f-inj').checked;$('f-weeks-l').hidden=off;$('f-weeks').disabled=off}
 $('f-inj').onchange=()=>{syncInj();if($('f-inj').checked)$('f-weeks').focus()};
 $('f-photo').onchange=e=>{
   const f=e.target.files[0];if(!f)return;
@@ -1944,7 +1945,7 @@ function edit(id){
   if($('v-plantel').hidden)showTab('plantel');
   editing=id;photoData=p.photo||'';delArmed=false;
   fillContactFields(p.id);
-  $('f-name').value=p.name;$('f-uf').value=p.uf||'';$('f-guest').checked=!!p.guest;syncGuest();syncDT();$('f-nick').value=p.nick||'';$('f-foot').value=p.foot||'';$('f-bd').value=p.bday?String(+p.bday.slice(3)):'';$('f-bm').value=p.bday?String(+p.bday.slice(0,2)):'';$('f-by').value=p.byear?String(p.byear):'';$('f-num').value=p.num||'';$('f-ideal').value=p.ideal;$('f-alt1').value=p.alt1||'';$('f-alt2').value=p.alt2||'';$('f-inj').checked=!!p.inj;$('f-weeks').value=weeksLeft(p)??'';syncInj();
+  $('f-name').value=p.name;$('f-uf').value=p.uf||'';$('f-guest').checked=!!p.guest;syncGuest();syncDT();$('f-nick').value=p.nick||'';$('f-foot').value=p.foot||'';$('f-bd').value=p.bday?String(+p.bday.slice(3)):'';$('f-bm').value=p.bday?String(+p.bday.slice(0,2)):'';$('f-by').value=p.byear?String(p.byear):'';$('f-num').value=p.num||'';$('f-ideal').value=p.ideal;$('f-alt1').value=p.alt1||'';$('f-alt2').value=p.alt2||'';$('f-inj').checked=!!p.inj;$('f-weeks').value=weeksLeft(p)||'';syncInj();
   $('formbox').open=true;$('formTitle').textContent='Editar ficha';$('f-save').textContent='Guardar cambios';
   $('f-who').textContent=p.name;$('f-warn').hidden=false;$('f-warn-new').hidden=esGaro();nameArmed=false;
   $('f-cancel').hidden=false;$('f-del').hidden=false;$('f-del').textContent='Borrar';$('f-err').hidden=true;prev();
@@ -2879,7 +2880,7 @@ document.addEventListener('mouseover',e=>{const f=e.target.closest('.face');if(f
 document.addEventListener('focusin',e=>{const f=e.target.closest('.face');if(f)showTip(f);else hideTip()});
 document.addEventListener('scroll',hideTip,true);
 /* ---------- app instalable y versiones ---------- */
-const APP_VERSION='3.33.0';
+const APP_VERSION='3.33.1';
 document.getElementById('verchip').textContent='v'+APP_VERSION;
 (function(){
   const w=document.querySelector('.wrap');const v=document.createElement('p');v.className='appver';v.textContent='Martona United · versión '+APP_VERSION;w.appendChild(v);
