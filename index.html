@@ -1488,7 +1488,7 @@ if(document.readyState==='complete')done();else addEventListener('load',done);se
       <details class="panel fold" id="formbox">
       <summary><h2 id="formTitle">Sumar jugador nuevo</h2></summary>
       <form id="form" autocomplete="off" class="pform">
-        <div class="editwarn" id="f-warn" hidden>Estás editando la ficha de <b id="f-who"></b>. Si no sos vos y querés anotarte, tocá <button type="button" class="linkbtn" id="f-new">Soy nuevo</button>.</div>
+        <div class="editwarn" id="f-warn" hidden>Estás editando la ficha de <b id="f-who"></b>.<span id="f-warn-new"> Si no sos vos y querés anotarte, tocá <button type="button" class="linkbtn" id="f-new">Soy nuevo</button>.</span></div>
         <div class="row">
           <label for="f-name">Nombre<input id="f-name" required maxlength="40" placeholder="Ej: Juan Pérez"></label>
           <label for="f-num">Número<input id="f-num" type="number" min="1" max="99" inputmode="numeric" placeholder="10"></label>
@@ -1915,6 +1915,8 @@ function renderMe(){const p=myId&&byId(myId);$('meAv').innerHTML=p?avatar(p,''):
 // la Cancha la ven solo Garo y el DT (el que eligió el perfil de DT)
 // Garo (admin con su perfil) y el DT; el resto de los admin no
 const GARO_ID='p12';
+// Garo corrige las fichas de todos: no le salen el "¿sos otra persona?" ni el "Soy nuevo"
+const esGaro=()=>myId===GARO_ID;
 const canCancha=()=>{try{const p=myId&&byId(myId);if(isAdmin()&&myId===GARO_ID)return true;return !!(p&&p.ideal==='DT')}catch(_){return false}};
 const esDTsolo=()=>{try{if(isAdmin())return false;const p=myId&&byId(myId);return !!(p&&p.ideal==='DT')}catch(_){return false}};
 // la tesorería la ven los admin y todo el que eligió su perfil, menos el DT
@@ -1941,7 +1943,7 @@ function edit(id){
   fillContactFields(p.id);
   $('f-name').value=p.name;$('f-uf').value=p.uf||'';$('f-guest').checked=!!p.guest;syncGuest();syncDT();$('f-nick').value=p.nick||'';$('f-foot').value=p.foot||'';$('f-bd').value=p.bday?String(+p.bday.slice(3)):'';$('f-bm').value=p.bday?String(+p.bday.slice(0,2)):'';$('f-by').value=p.byear?String(p.byear):'';$('f-num').value=p.num||'';$('f-ideal').value=p.ideal;$('f-alt1').value=p.alt1||'';$('f-alt2').value=p.alt2||'';$('f-inj').checked=!!p.inj;$('f-weeks').value=weeksLeft(p)??'';syncInj();
   $('formbox').open=true;$('formTitle').textContent='Editar ficha';$('f-save').textContent='Guardar cambios';
-  $('f-who').textContent=p.name;$('f-warn').hidden=false;nameArmed=false;
+  $('f-who').textContent=p.name;$('f-warn').hidden=false;$('f-warn-new').hidden=esGaro();nameArmed=false;
   $('f-cancel').hidden=false;$('f-del').hidden=false;$('f-del').textContent='Borrar';$('f-err').hidden=true;prev();
   $('formbox').scrollIntoView({behavior:'smooth',block:'start'});
 }
@@ -1958,7 +1960,7 @@ $('form').onsubmit=e=>{
   if(!name)return err('Falta el nombre.');
   if(editing){const o=byId(editing),norm=x=>x.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
     const firstOld=norm(o.name).split(/\s+/)[0],firstNew=norm(name).split(/\s+/)[0];
-    if(firstOld!==firstNew&&!nameArmed){nameArmed=true;$('f-save').textContent='Sí, es la misma persona';
+    if(firstOld!==firstNew&&!nameArmed&&!esGaro()){nameArmed=true;$('f-save').textContent='Sí, es la misma persona';
       return err(`Le estás cambiando el nombre a ${o.name}. Si sos otra persona, tocá "Soy nuevo" arriba para crear tu propia ficha. Si es un error de tipeo, tocá "Sí, es la misma persona".`);}}
   if(ideal&&(alt1===ideal||alt2===ideal))return err('Las opciones 2 y 3 tienen que ser distintas de la ideal.');
   if(alt1&&alt1===alt2)return err('La 2ª y la 3ª opción son la misma.');
@@ -2874,7 +2876,7 @@ document.addEventListener('mouseover',e=>{const f=e.target.closest('.face');if(f
 document.addEventListener('focusin',e=>{const f=e.target.closest('.face');if(f)showTip(f);else hideTip()});
 document.addEventListener('scroll',hideTip,true);
 /* ---------- app instalable y versiones ---------- */
-const APP_VERSION='3.32.2';
+const APP_VERSION='3.32.3';
 document.getElementById('verchip').textContent='v'+APP_VERSION;
 (function(){
   const w=document.querySelector('.wrap');const v=document.createElement('p');v.className='appver';v.textContent='Martona United · versión '+APP_VERSION;w.appendChild(v);
