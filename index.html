@@ -240,6 +240,13 @@ td.names .a{color:var(--muted)}
 .zone.eq .face .av{width:32px;height:32px;font-size:.78rem}.zone.eq .face.ok .av{--ring:#4dff88!important}.zone.eq .face.alt .av{--ring:#ffd60a!important}.zone.eq .zl.ok{background:#4dff88;color:#06200d}.zone.eq .zl.alt{background:#ffd60a;color:#231a00}.zone.eq .face.alt .num{display:grid}
 .eqlev{opacity:.3}.zone.eq.dst .av,.zone.eq.dst .hole2,#outFaces .face.dst .av{outline:3px solid #fff;outline-offset:3px}
 .eqghost{position:fixed;z-index:90;pointer-events:none;transform:translate(-50%,-75%) scale(1.35);filter:drop-shadow(0 6px 8px rgba(0,0,0,.5))}
+/* caricaturas de la Cancha: cabeza suelta; el borde de color sigue la silueta */
+.face .av.cari{width:34px;height:34px;background:none!important;box-shadow:none;border-radius:0}.face.alt .av.cari,.face.alt3 .av.cari{width:27px;height:27px}
+.face .av.cari img{object-fit:contain;border-radius:0;filter:drop-shadow(0 0 1.2px var(--ring)) drop-shadow(0 0 1.2px var(--ring)) drop-shadow(0 2px 2px rgba(0,0,0,.4))}
+.zone.eq .face .av.cari,.eqghost .av.cari{width:48px;height:48px}#outFaces .face .av.cari{width:50px;height:50px}
+.face .av.cari .num{right:-3px;bottom:3px}.face .av.cari .foot{left:-3px;bottom:3px}.face .av.cari .inj{left:-2px;top:-2px}.face .av.cari .injw{right:-4px;top:-2px}
+.face .av.cari.hurt::after{display:none}.face .av.cari.hurt img{opacity:.6;filter:grayscale(.75)}
+.zone.eq:has(.cari){gap:0}.zone.eq:has(.cari) .zl{margin-top:-4px;position:relative;z-index:2;padding:1px 6px}.zone.eq:has(.cari) .zp{line-height:1;margin-top:1px}
 .zone.eq .zp{font:700 .6rem var(--display);color:#fff;opacity:.85;text-transform:uppercase}
 .note{margin:0;padding:10px 12px;border-left:3px solid var(--gold);background:var(--surface);border-radius:0 10px 10px 0;font-size:.9rem;color:var(--ink);font-style:italic}
 .tally{display:flex;flex-wrap:wrap;gap:6px 16px;justify-content:center;font-size:.88rem;color:var(--muted);margin-top:-6px}
@@ -1736,10 +1743,15 @@ function weeksLeft(p){
 }
 const injTxt=p=>{const w=weeksLeft(p);return w===null?'lesionado':`lesionado · ${w}S`};
 const ringVar={ok:'var(--ok)',alt:'var(--alt)',alt3:'var(--alt3)','':'var(--muted)'};
-function avatar(p,f){
-  const inner=p.photo?`<img src="${p.photo}" alt="">`:esc(initials(p.name));
-  const bg=p.photo?'':`background:hsl(${hue(p.name)} 38% 36%)`;
-  return `<span class="av${p.inj?' hurt':''}" style="--ring:${ringVar[f||'']};${bg}">${inner}${p.inj?'<span class="inj" title="Lesionado"></span>':''}${p.foot&&FOOT[p.foot]?`<span class="foot f${p.foot}" title="Pierna hábil: ${FOOT[p.foot]}">${feet(p.foot,11)}</span>`:''}${weeksLeft(p)!==null?`<span class="injw" title="Semanas para recuperarse">${weeksLeft(p)}S</span>`:''}${p.num?`<span class="num">${esc(p.num)}</span>`:''}</span>`;
+// caricaturas (caras/<id>.webp), por ahora solo en la Cancha; quien no tiene sigue con su foto
+const CARIS=new Set('p1 p4 pmwxinnnu pmx8w7i92 pmxz8wt2f pmx1vritd p13 p16 pmx59a4qo p14 p12 p6 p15 pmxhl1ebm pmyabe9mq p8 p9 pmxwahdad p11 pmxhlycy8 pmwu4twve pmwuwijl2 pmxeztrsi pmxo47r2a pmx1vzdvieat pmx1vzendbsq p3 pmwu3x6wa pmxesu6hf pmx3nd3la'.split(' '));
+const CARI_PRE=[];function cariPre(){if(!CARI_PRE.length)CARIS.forEach(id=>{const i=new Image();i.src=`caras/${id}.webp`;CARI_PRE.push(i)})}
+function cariFalla(img){const a=img.closest('.av'),f=img.closest('.face'),p=f&&byId(f.dataset.id);if(!p)return;CARIS.delete(p.id);if(p.photo){img.onerror=null;img.src=p.photo;a.classList.remove('cari')}else render()}
+function avatar(p,f,cari){
+  cari=!!cari&&CARIS.has(p.id);
+  const inner=cari?`<img src="caras/${p.id}.webp" alt="" onerror="cariFalla(this)">`:p.photo?`<img src="${p.photo}" alt="">`:esc(initials(p.name));
+  const bg=p.photo||cari?'':`background:hsl(${hue(p.name)} 38% 36%)`;
+  return `<span class="av${cari?' cari':''}${p.inj?' hurt':''}" style="--ring:${ringVar[f||'']};${bg}">${inner}${p.inj?'<span class="inj" title="Lesionado"></span>':''}${p.foot&&FOOT[p.foot]?`<span class="foot f${p.foot}" title="Pierna hábil: ${FOOT[p.foot]}">${feet(p.foot,11)}</span>`:''}${weeksLeft(p)!==null?`<span class="injw" title="Semanas para recuperarse">${weeksLeft(p)}S</span>`:''}${p.num?`<span class="num">${esc(p.num)}</span>`:''}</span>`;
 }
 const FOOT={D:'Derecha',I:'Izquierda',A:'Ambas'};
 // dos pies: el hábil pintado, el otro solo con el contorno (ambos: los dos pintados)
@@ -1752,7 +1764,7 @@ let Q='';
 const fold=x=>(x||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 const qm=p=>!Q||fold(p.name+' '+(p.nick||'')).includes(Q);
 const mk=(html,p)=>Q&&qm(p)?`<mark>${html}</mark>`:html;
-const face=(p,f)=>`<button type="button" class="face ${f}${Q?(qm(p)?' hit':' dim'):''}" data-id="${p.id}" data-tip="${esc(dn(p))}${p.inj?' · '+esc(injTxt(p)):''}" aria-label="${esc(dn(p))}${p.inj?', '+injTxt(p):''}">${avatar(p,f)}</button>`;
+const face=(p,f)=>`<button type="button" class="face ${f}${Q?(qm(p)?' hit':' dim'):''}" data-id="${p.id}" data-tip="${esc(dn(p))}${p.inj?' · '+esc(injTxt(p)):''}" aria-label="${esc(dn(p))}${p.inj?', '+injTxt(p):''}">${avatar(p,f,true)}</button>`;
 const sorted=()=>[...S.players].sort((a,b)=>a.name.localeCompare(b.name,'es'));
 function stat(n,need){if(!need)return n?['alt','No se usa']:['ok','—'];return n<need?['bad',`Faltan ${need-n}`]:(n>need+1?['alt',`Sobran ${n-need}`]:['ok','Cubierto'])}
 
@@ -1792,7 +1804,7 @@ function showTab(t){
   if(t==='tesoreria'&&typeof verTeso==='function'&&!verTeso())t='partidos';
   if(t==='tesoreria'&&!isAdmin())setTimeout(()=>{pullTSPub()},0);
   if(t==='general')setTimeout(()=>{renderConv(false);renderCF();renderML()},0);
-  if(t==='cancha')setTimeout(vnDefault,0);
+  if(t==='cancha'){cariPre();setTimeout(vnDefault,0)}
   document.querySelectorAll('.tabs button[data-tab]').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===t));
   $('bn-mas').classList.toggle('on',['tesoreria','plantel','temas','camisetas','instalar'].includes(t));window.scrollTo(0,0);
   ['cancha','partidos','plantel','temas','camisetas','tesoreria','torneo','general','instalar'].forEach(v=>$('v-'+v).hidden=v!==t);
@@ -2948,7 +2960,7 @@ document.addEventListener('mouseover',e=>{const f=e.target.closest('.face');if(f
 document.addEventListener('focusin',e=>{const f=e.target.closest('.face');if(f)showTip(f);else hideTip()});
 document.addEventListener('scroll',hideTip,true);
 /* ---------- app instalable y versiones ---------- */
-const APP_VERSION='3.35.0';
+const APP_VERSION='3.36.0';
 document.getElementById('verchip').textContent='v'+APP_VERSION;
 (function(){
   const w=document.querySelector('.wrap');const v=document.createElement('p');v.className='appver';v.textContent='Martona United · versión '+APP_VERSION;w.appendChild(v);
