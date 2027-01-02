@@ -2964,7 +2964,7 @@ document.addEventListener('mouseover',e=>{const f=e.target.closest('.face');if(f
 document.addEventListener('focusin',e=>{const f=e.target.closest('.face');if(f)showTip(f);else hideTip()});
 document.addEventListener('scroll',hideTip,true);
 /* ---------- app instalable y versiones ---------- */
-const APP_VERSION='3.37.0';
+const APP_VERSION='3.37.1';
 document.getElementById('verchip').textContent='v'+APP_VERSION;
 (function(){
   const w=document.querySelector('.wrap');const v=document.createElement('p');v.className='appver';v.textContent='Martona United · versión '+APP_VERSION;w.appendChild(v);
@@ -3314,8 +3314,8 @@ function renderClaro(){
     const det=o=>Object.entries(o).sort((a,b)=>(b[1].p+b[1].c)-(a[1].p+a[1].c)).map(([k,v])=>ln('',esc(k),plata(v.p+v.c),'c-neg',v.c?`Pagado ${plata(v.p)} · <i>comprometido ${plata(v.c)}</i>`:'Pagado',1)).join('');
     const fT=sm(Object.values(fc).map(v=>({monto:v.p+v.c}))),vT2=sm(Object.values(vc).map(v=>({monto:v.p+v.c})));
     body=`<div class="ticket"><span class="tkh">Martona United · al ${new Date().toLocaleDateString('es-AR',{day:'numeric',month:'numeric'})}</span>
-      ${ln('+','Cuotas de jugadores',plata(cuoIn),'c-pos',`${mesTxt(m).split(' ')[0]}: pagaron ${nPag} de ${soc.length}`)}
-      ${ln('+','Sponsors',plata(spT),'c-pos',SPONS.filter(n=>spIn.some(x=>x.cat===n)).map(esc).join(', '))}
+      ${ln('+','Cuotas de jugadores',plata(cuoIn),'c-pos',`Todo lo cobrado hasta hoy · ${mesTxt(m).split(' ')[0].toLowerCase()}: pagaron ${nPag} de ${soc.length}`)}
+      ${ln('+','Sponsors',plata(spT),'c-pos','Pago único, no se repite · '+SPONS.filter(n=>spIn.some(x=>x.cat===n)).map(esc).join(', '))}
       ${eqL('Entró',plata(IN),'c-pos')}
       ${FE?ln('+','Falta entrar',plata(FE),'c-pos',fe):''}
       ${eqL('Total que entra',plata(IN+FE),'c-pos')}
@@ -3328,11 +3328,14 @@ function renderClaro(){
       <small class="clnote" style="text-align:center">Cada gasto suma lo pagado y lo comprometido (lo que falta pagar).</small>`;
   }else{
     const tor=(C.inicio||'').slice(0,7)||'2027-03',on=(c,mm)=>c==='DT'?fixOn('DT',mm):tor<=mm,rows=[];let sal=QUE;
-    rows.push({k:mesTxt(m).split(' ')[0].slice(0,3),t:'real',i:IN+FE,o:OUT+FP,s:sal});
+    // lo de meses anteriores (incluidos los sponsors, que pagan una sola vez) va en su propia fila
+    const aI=sm(TS.pagos.filter(x=>x.estado==='ok'&&x.mes<m))+sm(cajaMovs().filter(x=>x.tipo==='ingreso'&&x.fecha.slice(0,7)<m))+sm(spIn.filter(x=>x.fecha.slice(0,7)<m)),aO=sm(gas.filter(x=>x.fecha.slice(0,7)<m));
+    if(aI||aO)rows.push({k:'Antes',t:'hasta '+mesTxt(mesAdd(m,-1)).slice(0,3).toLowerCase(),i:aI,o:aO,s:aI-aO});
+    rows.push({k:mesTxt(m).split(' ')[0].slice(0,3),t:'real',i:IN+FE-aI,o:OUT+FP-aO,s:sal});
     const ideas=(C.pend||[]).filter(x=>x.idea);
     for(let k=1;k<=4;k++){const mm=mesAdd(m,k),i=socios(mm).filter(p=>pagoDe(p.id,mm)?.estado!=='ok').reduce((a,p)=>a+cuotaP(p.id,mm),0),o=FIJAS.filter(c=>on(c,mm)).reduce((a,c)=>a+fixMonto(c,mm),0)+sm(ideas.filter(x=>x.mes===mm));sal+=i-o;rows.push({k:mesTxt(mm).split(' ')[0].slice(0,3),t:mm===tor?'arranca torneo':'proy.',i,o,s:sal,tor:mm===tor})}
     const fT=FIJAS.reduce((a,c)=>a+fixMonto(c,''),0);
-    body=`<p class="clnote" style="margin:0">${mesTxt(m).split(' ')[0]} con lo real y lo comprometido; los meses que vienen, si todos pagan la cuota y no hay otros gastos.</p>
+    body=`<p class="clnote" style="margin:0">${mesTxt(m).split(' ')[0]} con lo real y lo comprometido; los meses que vienen, si todos pagan la cuota y no hay otros gastos. Los sponsors pagan una sola vez: no se repiten${spF.length?`, solo falta ${spF.map(x=>`${esc(x.n)} (${plata(x.f)})`).join(' y ')}`:''}.</p>
     <div class="clcard" style="padding:4px 6px"><table class="mtab"><thead><tr><th scope="col" style="width:16%">Mes</th><th scope="col" style="width:28%">Entra</th><th scope="col" style="width:28%">Sale</th><th scope="col" style="width:28%">Queda</th></tr></thead>
     <tbody>${rows.map((r,i)=>`<tr${r.tor?' class="mtor"':''}><th scope="row">${r.tor?'🏆 ':''}${r.k}<small>${r.t}</small></th><td class="c-in">${plata(r.i)}</td><td class="c-out">${plata(r.o)}</td><td class="${r.s<0?'c-neg':''}">${sg(r.s)}</td></tr>`).join('')}</tbody></table></div>
     ${ideas.length?`<h3 class="clsec" style="font-size:1.1rem"><i style="background:#ff8a7a"></i><span>Ideas de gastos · próximo mes</span></h3>${ideas.map(x=>`<div class="idcard">${x.img?`<img src="${esc(x.img)}" alt="">`:''}<div><span style="font-weight:700">${esc(x.item||x.cat)}</span><small>${x.mes?'Proyectado para '+mesTxt(x.mes).split(' ')[0].toLowerCase()+' · ya está restado en la tabla':'Sin mes: no se resta en la tabla'}</small></div><b>${plata(x.monto)}</b></div>`).join('')}`:''}
