@@ -2964,7 +2964,7 @@ document.addEventListener('mouseover',e=>{const f=e.target.closest('.face');if(f
 document.addEventListener('focusin',e=>{const f=e.target.closest('.face');if(f)showTip(f);else hideTip()});
 document.addEventListener('scroll',hideTip,true);
 /* ---------- app instalable y versiones ---------- */
-const APP_VERSION='3.37.4';
+const APP_VERSION='3.37.5';
 document.getElementById('verchip').textContent='v'+APP_VERSION;
 (function(){
   const w=document.querySelector('.wrap');const v=document.createElement('p');v.className='appver';v.textContent='Martona United · versión '+APP_VERSION;w.appendChild(v);
@@ -3141,7 +3141,9 @@ const spHasta=m=>TS.movs.filter(x=>fondoOf(x)==='sponsors'&&x.fecha.slice(0,7)<=
 // gastos a pagar: comprometidos que todavía no salieron (el tesorero los confirma cuando se pagan)
 // las ideas (gastos sin decidir) no cuentan como comprometidas
 const pendTot=()=>(TS.cfg.pend||[]).filter(x=>!x.idea).reduce((a,x)=>a+x.monto,0);
-const presuFalta=()=>{const P=TS.cfg.spPresu||[],pT=P.reduce((a,x)=>a+x.monto,0),pag=TS.movs.filter(x=>fondoOf(x)==='sponsors'&&x.tipo==='gasto'&&(x.cat==='Camisetas')).reduce((a,x)=>a+x.monto,0);return Math.max(0,pT-pag)};
+// pecheras y cubre canilleras se compraron aparte: no descuentan del total de camisetas
+const esCam=x=>x.cat==='Camisetas'&&!/pechera/i.test(x.conc||'');
+const presuFalta=()=>{const P=TS.cfg.spPresu||[],pT=P.reduce((a,x)=>a+x.monto,0),pag=TS.movs.filter(x=>fondoOf(x)==='sponsors'&&x.tipo==='gasto'&&esCam(x)).reduce((a,x)=>a+x.monto,0);return Math.max(0,pT-pag)};
 // honorarios del DT: gasto fijo, comprometido todos los meses hasta que se paga (salvo que ya esté anotado en "Gastos a pagar")
 const dtFalta=m=>{const L=[];for(let k=fixDesde('DT');k&&k<=m;k=mesAdd(k,1))if(dtDe(k)>0&&!fijoPago('DT',k)&&!(TS.cfg.pend||[]).some(x=>x.cat==='DT'&&!x.idea&&(!x.mes||x.mes===k)))L.push({cat:'DT',mes:k,item:dtConc(k),monto:dtDe(k),fondo:'caja'});return L};
 // un gasto anotado para un mes posterior no cuenta en los anteriores (ej. la heladera, de enero, en diciembre)
@@ -3296,7 +3298,7 @@ function renderClaro(){
   const gas=TS.movs.filter(x=>x.tipo==='gasto'&&hasta(x)),fij=sm(gas.filter(x=>fondoOf(x)==='caja'&&FIJAS.includes(x.cat)&&!clEq(x))),eq=sm(gas.filter(clEq)),par=sm(gas)-fij-eq,OUT=fij+eq+par;
   // comprometido
   const pend=[...pendEn(m),...dtFalta(m)],pF=pend.filter(x=>FIJAS.includes(x.cat)),pV=pend.filter(x=>!FIJAS.includes(x.cat));
-  const camPag=sm(gas.filter(x=>fondoOf(x)==='sponsors'&&x.cat==='Camisetas'&&!/pechera/i.test(x.conc||''))),camF=Math.max(0,sm(C.spPresu||[])-camPag);
+  const camPag=sm(gas.filter(x=>fondoOf(x)==='sponsors'&&esCam(x))),camF=Math.max(0,sm(C.spPresu||[])-camPag);
   const vNames=[...(camF?['camisetas']:[]),...pV.map(x=>x.cat==='Pantorrilleras'?'cubre canilleras':(x.item||x.cat).toLowerCase())],vT=camF+sm(pV),FP=sm(pF)+vT;
   const HOY=IN-OUT,QUE=HOY+FE-FP;
   // lo de meses anteriores (incluidos los sponsors, que pagan una sola vez) se junta en un saldo aparte
@@ -3371,7 +3373,7 @@ function renderSpon(typing){
   $('sp-by').innerHTML=(proy?`<div class="pres spproy"><div class="kv"><span>Total proyectado de sponsors</span><b>${plata(proy)}</b></div><div class="kv"><span>Ya entró</span><b class="pos">${plata(tA)}</b></div><div class="kv"><span>Falta que entre</span><b class="${faltaSp?'neg':''}">${plata(faltaSp)}</b></div><div class="pbar"><span style="width:${Math.min(100,Math.round(tA/proy*100))}%"></span></div></div>`:'')+`<div class="tblwrap"><table class="sptbl"><thead><tr><th>Sponsor</th><th class="n">Aportó</th>${hasC?'<th class="n">Comprom.</th><th class="n">Falta</th>':''}</tr></thead><tbody>${by.map(x=>`<tr class="${x.a?'':'zero'}"><td>${esc(x.n)}</td><td class="n">${plata(x.a)}</td>${hasC?`<td class="n">${x.c?plata(x.c):'—'}</td><td class="n ${x.f?'falta':''}">${x.c?(x.f?plata(x.f):'✓'):'—'}</td>`:''}</tr>`).join('')}</tbody><tfoot><tr><td>Total</td><td class="n">${plata(tA)}</td>${hasC?`<td class="n">${plata(tC)}</td><td class="n ${tF?'falta':''}">${plata(tF)}</td>`:''}</tr></tfoot></table></div>`;
   if(!typing)$('sp-cform').innerHTML=SPONS.filter(n=>n!=='Otro').map((n,i)=>`<label for="spc-${i}">${esc(n)}<input id="spc-${i}" data-sp="${esc(n)}" type="number" min="0" inputmode="numeric" placeholder="0" value="${comp[n]||''}"></label>`).join('')+'<div class="btns full"><button class="btn primary" type="submit">Guardar montos</button><span class="sub2" id="spc-ok" aria-live="polite"></span></div>';
   // presupuesto de indumentaria: lo que hay que pagar con el fondo; lo pagado son los gastos del fondo
-  const P=TS.cfg.spPresu||[],pT=P.reduce((a,x)=>a+x.monto,0),pag=sp.filter(x=>x.tipo==='gasto'&&x.cat==='Camisetas').reduce((a,x)=>a+x.monto,0),fal=Math.max(0,pT-pag),spPend=(TS.cfg.pend||[]).filter(x=>x.fondo==='sponsors'&&!x.idea).reduce((a,x)=>a+x.monto,0),desp=sal-fal-spPend,despP=desp+Math.max(0,(TS.cfg.spProy||0)-ing);
+  const P=TS.cfg.spPresu||[],pT=P.reduce((a,x)=>a+x.monto,0),pag=sp.filter(x=>x.tipo==='gasto'&&esCam(x)).reduce((a,x)=>a+x.monto,0),fal=Math.max(0,pT-pag),spPend=(TS.cfg.pend||[]).filter(x=>x.fondo==='sponsors'&&!x.idea).reduce((a,x)=>a+x.monto,0),desp=sal-fal-spPend,despP=desp+Math.max(0,(TS.cfg.spProy||0)-ing);
   $('sp-pres').innerHTML=P.length?`<div class="pres">${P.map(x=>`<div class="kv"><span>${esc(x.item)}</span><b>${plata(x.monto)}</b></div>`).join('')}<div class="kv"><span><b>Total indumentaria</b></span><b>${plata(pT)}</b></div><div class="kv"><span>Ya pagado</span><b class="pos">${plata(pag)}</b></div><div class="kv"><span>Falta pagar</span><b class="${fal?'neg':''}">${plata(fal)}</b></div>${spPend?`<div class="kv"><span>Otros gastos a pagar del fondo</span><b class="neg">${plata(spPend)}</b></div>`:''}<div class="kv"><span>Fondo después de pagar todo</span><b class="${desp<0?'neg':'pos'}">${desp<0?'−':''}${plata(Math.abs(desp))}</b></div>${TS.cfg.spProy?`<div class="kv"><span>Si entra todo lo proyectado</span><b class="${despP<0?'neg':'pos'}">${despP<0?'−':''}${plata(Math.abs(despP))}</b></div>`:''}${desp<0&&!TS.cfg.spProy?`<p class="sub2" style="margin:4px 0 0">Faltan ${plata(-desp)} de aportes de sponsors para cubrir la indumentaria.</p>`:''}</div>`:'<p class="empty">Cargá el presupuesto de indumentaria en "Cargar en fondo sponsors".</p>';
   $('sp-plist').innerHTML=P.map((x,i)=>`<div class="tsrow c"><span class="who"><span class="nm"><b>${esc(x.item)}</b></span></span><span class="amt">${plata(x.monto)}</span><span class="acts"><button type="button" class="ib no" data-pdel="${i}" aria-label="Borrar ${esc(x.item)}" title="Borrar">✕</button></span></div>`).join('');
   if(!typing)$('sp-proy').value=TS.cfg.spProy||'';
