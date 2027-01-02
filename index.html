@@ -2964,7 +2964,7 @@ document.addEventListener('mouseover',e=>{const f=e.target.closest('.face');if(f
 document.addEventListener('focusin',e=>{const f=e.target.closest('.face');if(f)showTip(f);else hideTip()});
 document.addEventListener('scroll',hideTip,true);
 /* ---------- app instalable y versiones ---------- */
-const APP_VERSION='3.37.3';
+const APP_VERSION='3.37.4';
 document.getElementById('verchip').textContent='v'+APP_VERSION;
 (function(){
   const w=document.querySelector('.wrap');const v=document.createElement('p');v.className='appver';v.textContent='Martona United · versión '+APP_VERSION;w.appendChild(v);
@@ -3132,7 +3132,7 @@ const dtPendSync=()=>(TS.cfg.pend||[]).forEach(x=>{if(x.cat==='DT'&&x.mes&&!x.id
 const dtSet=(m,v)=>{const o={...(TS.cfg.dtMes||{})};if(v==='con')delete o[m];else o[m]=v;TS.cfg.dtMes=o;dtPendSync()};
 const MESN=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
 const dtConc=m=>`Honorarios de Valentín (${MESN[+m.slice(5)-1]})`;
-// mes al que corresponde un pago: el del DT puede pagarse al mes siguiente y lo dice el detalle, ej. "(diciembre)"
+// mes al que corresponde un pago: al DT se le paga a mes vencido y el detalle dice el mes, ej. "(diciembre)". En todas las cuentas figura en ese mes, con su fecha real
 const mesDePago=x=>{const f=x.fecha.slice(0,7);if(x.cat!=='DT')return f;const k=MESN.findIndex(n=>(x.conc||'').toLowerCase().includes('('+n+')'));if(k<0)return f;let [y,mo]=f.split('-').map(Number);const dif=k+1-mo;if(dif>6)y--;else if(dif<-6)y++;return `${y}-${String(k+1).padStart(2,'0')}`};
 const fijoPago=(c,m)=>cajaMovs().some(x=>x.tipo==='gasto'&&x.cat===c&&mesDePago(x)===m);
 const fixMonto=(c,m=tsMes,C=TS.cfg)=>c==='Liga'?C.liga:c==='Verano'?(C.verano||0):c==='DT'?dtDe(m,C):comision(C);
@@ -3144,7 +3144,9 @@ const pendTot=()=>(TS.cfg.pend||[]).filter(x=>!x.idea).reduce((a,x)=>a+x.monto,0
 const presuFalta=()=>{const P=TS.cfg.spPresu||[],pT=P.reduce((a,x)=>a+x.monto,0),pag=TS.movs.filter(x=>fondoOf(x)==='sponsors'&&x.tipo==='gasto'&&(x.cat==='Camisetas')).reduce((a,x)=>a+x.monto,0);return Math.max(0,pT-pag)};
 // honorarios del DT: gasto fijo, comprometido todos los meses hasta que se paga (salvo que ya esté anotado en "Gastos a pagar")
 const dtFalta=m=>{const L=[];for(let k=fixDesde('DT');k&&k<=m;k=mesAdd(k,1))if(dtDe(k)>0&&!fijoPago('DT',k)&&!(TS.cfg.pend||[]).some(x=>x.cat==='DT'&&!x.idea&&(!x.mes||x.mes===k)))L.push({cat:'DT',mes:k,item:dtConc(k),monto:dtDe(k),fondo:'caja'});return L};
-const comprometido=()=>presuFalta()+pendTot()+dtFalta(tsMes).reduce((a,x)=>a+x.monto,0);
+// un gasto anotado para un mes posterior no cuenta en los anteriores (ej. la heladera, de enero, en diciembre)
+const pendEn=m=>(TS.cfg.pend||[]).filter(x=>!x.idea&&(!x.mes||x.mes<=m));
+const comprometido=()=>presuFalta()+pendEn(tsMes).reduce((a,x)=>a+x.monto,0)+dtFalta(tsMes).reduce((a,x)=>a+x.monto,0);
 const comision=C=>Math.round(C.liga*C.comPct/100);
 let TS={cfg:{...TS_DEF},pagos:[],movs:[]};
 try{const v=JSON.parse(localStorage.getItem(TSKEY)||'null');if(v){TS={...TS,...v,cfg:tsFix(v.cfg)};if(!TS.cfg.mig50){tsMig60();TS.cfg.mig50=true}}}catch(e){}
@@ -3163,7 +3165,7 @@ const socios=(m=tsMes)=>S.players.filter(p=>p.ideal!=='DT'&&!exento(p)&&pagaEn(p
 const pagoDe=(pid,m)=>TS.pagos.find(x=>x.pid===pid&&x.mes===m);
 const tsId=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
 // saldo hasta el final de un mes (incluido)
-const saldoHasta=m=>TS.pagos.filter(x=>x.estado==='ok'&&x.mes<=m).reduce((a,x)=>a+x.monto,0)+cajaMovs().filter(x=>x.fecha.slice(0,7)<=m).reduce((a,x)=>a+(x.tipo==='ingreso'?x.monto:-x.monto),0);
+const saldoHasta=m=>TS.pagos.filter(x=>x.estado==='ok'&&x.mes<=m).reduce((a,x)=>a+x.monto,0)+cajaMovs().filter(x=>mesDePago(x)<=m).reduce((a,x)=>a+(x.tipo==='ingreso'?x.monto:-x.monto),0);
 // Supabase: tablas teso_config, teso_pagos y teso_movs. Si no existen, queda todo en este teléfono.
 const pTo=x=>({id:x.id,jugador_id:x.pid,mes:x.mes,monto:x.monto,estado:x.estado,comprobante:x.foto||null,nota:x.nota||null,creado:x.ts,confirmado_por:x.por||null});
 const pFrom=r=>({id:r.id,pid:r.jugador_id,mes:r.mes,monto:r.monto,estado:r.estado,foto:r.comprobante||'',nota:r.nota||'',ts:+r.creado||0,por:r.confirmado_por||''});
@@ -3199,7 +3201,7 @@ function renderTeso(){
   const C=TS.cfg,m=tsMes,soc=socios();
   $('ts-mes').textContent=mesTxt(m);
   $('ts-err').hidden=!tsErr;$('ts-err').textContent=tsErr;
-  const pm=TS.pagos.filter(x=>x.mes===m),okM=pm.filter(x=>x.estado==='ok'),mv=cajaMovs().filter(x=>x.fecha.slice(0,7)===m).sort((a,b)=>b.fecha.localeCompare(a.fecha));
+  const pm=TS.pagos.filter(x=>x.mes===m),okM=pm.filter(x=>x.estado==='ok'),mv=cajaMovs().filter(x=>mesDePago(x)===m).sort((a,b)=>b.fecha.localeCompare(a.fecha));
   const entro=okM.reduce((a,x)=>a+x.monto,0)+mv.filter(x=>x.tipo==='ingreso').reduce((a,x)=>a+x.monto,0),salio=mv.filter(x=>x.tipo==='gasto').reduce((a,x)=>a+x.monto,0);
   const prev=saldoHasta(mesAdd(m,-1)),saldo=saldoHasta(m);
   const spS=spHasta(m),tot=saldo+spS,spMv=TS.movs.filter(x=>fondoOf(x)==='sponsors'&&x.fecha.slice(0,7)===m),comp=comprometido(),sg0=n=>(n<0?'−':'')+plata(Math.abs(n));
@@ -3247,7 +3249,7 @@ function renderTeso(){
     <h3 class="tsh3">Cuotas</h3>${kv(`Si pagan los ${soc.length} jugadores (${plata(cuotaDe(m))} c/u${C.recInv&&soc.some(p=>p.guest)?`, invitados ${plata(cuotaDe(m)+C.recInv)}`:''})`,plata(esper))}${kv('Quedaría después de los fijos',sg(quedaE),quedaE<0?'neg':'pos')}${kv(PAU.length?'Cuota mínima para los fijos de hoy':'Cuota mínima para cubrir los fijos',soc.length?plata(Math.ceil(fijos/soc.length/100)*100):'—')}${kv('Cobrado hasta ahora',plata(cobr))}${kv('Falta cobrar',plata(Math.max(0,esper-cobr)))}</div>`;
   {const nRv=soc.filter(p=>pagoDe(p.id,m)?.estado==='revisar').length,sp=TS.movs.filter(x=>fondoOf(x)==='sponsors'),spQ=sp.reduce((a,x)=>a+(x.tipo==='ingreso'?x.monto:-x.monto),0),falta=Math.max(0,soc.reduce((a,p)=>a+cuotaP(p.id,m),0)-okM.reduce((a,x)=>a+x.monto,0));
    $('ts-kpi').innerHTML=`<div class="kpi"><span>Cuotas pagas</span><b>${nOk}<small>/${soc.length}</small></b></div><div class="kpi ${nRv?'warn':''}"><span>Por confirmar</span><b>${nRv}</b></div><div class="kpi ${falta?'bad':''}"><span>Falta cobrar</span><b>${plata(falta)}</b></div><div class="kpi ${saldo+spHasta(m)-comprometido()<0?'bad':''}"><span>Libre de verdad</span><b>${(()=>{const l=saldo+spHasta(m)-comprometido();return (l<0?'−':'')+plata(Math.abs(l))})()}</b></div>`}
-  {const spm=TS.movs.filter(x=>fondoOf(x)==='sponsors'&&x.fecha.slice(0,7)===m).length,g=cajaMovs().filter(x=>x.tipo==='gasto'&&x.fecha.slice(0,7)===m).reduce((a,x)=>a+x.monto,0),cp=comprometido();
+  {const spm=TS.movs.filter(x=>fondoOf(x)==='sponsors'&&x.fecha.slice(0,7)===m).length,g=cajaMovs().filter(x=>x.tipo==='gasto'&&mesDePago(x)===m).reduce((a,x)=>a+x.monto,0),cp=comprometido();
    $('fs-pres').textContent=`fijos ${plata(fijos)}${PAU.length?' · '+PAU.length+' en pausa':''}`;$('fs-mov').textContent=`${mv.length+spm+(okM.length?1:0)} en el mes · cuotas y sponsors`;$('fs-dash').textContent=`${plata(g)} por tipo`;{const pr=TS.cfg.spProy||0,en=TS.movs.filter(x=>fondoOf(x)==='sponsors'&&x.tipo==='ingreso').reduce((a,x)=>a+x.monto,0);$('fs-sp').textContent=pr?`entró ${plata(en)} de ${plata(pr)}`:(cp?`indumentaria: falta ${plata(cp)}`:'indumentaria al día')};$('fs-rs').textContent='para mandar al grupo'}
   {const PD=TS.cfg.pend||[];$('pd-n').textContent=PD.some(x=>!x.idea)?`${PD.filter(x=>!x.idea).length} · ${plata(pendTot())}`:'';
    $('pd-list').innerHTML=PD.map(x=>`<div class="tsrow c"><span class="who"><span class="nm"><b>${esc(x.item)}</b><small>${x.idea?'<span class="ideatag">idea</span> · ':''}<span class="org ${x.fondo==='sponsors'?'s':''}">${x.fondo==='sponsors'?'Sponsors':'Cuotas'}</span> · ${esc(x.cat)}</small></span></span><span class="amt ${x.idea?'':'out'}">${x.monto?plata(x.monto):'a definir'}</span><span class="acts">${x.idea?`<button type="button" class="cb" data-pdgo="${x.id}" aria-label="Confirmar compra: ${esc(x.item)}">Confirmar</button>`:''}<button type="button" class="ib ok" data-pdok="${x.id}" aria-label="Ya se pagó: ${esc(x.item)}" title="Ya se pagó">✓</button><button type="button" class="ib no" data-pddel="${x.id}" aria-label="Borrar ${esc(x.item)}" title="Borrar">✕</button></span></div>`).join('')||'<p class="empty">No hay gastos pendientes de pago.</p>';
@@ -3285,7 +3287,7 @@ function renderClaro(){
   const C=TS.cfg,m=tsMes,soc=socios(),sm=a=>a.reduce((t,x)=>t+(+x.monto||0),0),sg=n=>mask?plata(0):(n<0?'−':'')+plata(Math.abs(n));
   // entró
   // todo hasta el mes que se mira: lo de meses posteriores cuenta en su mes
-  const hasta=x=>x.fecha.slice(0,7)<=m,cuoIn=sm(TS.pagos.filter(x=>x.estado==='ok'&&x.mes<=m))+sm(cajaMovs().filter(x=>x.tipo==='ingreso'&&hasta(x)));
+  const hasta=x=>mesDePago(x)<=m,cuoIn=sm(TS.pagos.filter(x=>x.estado==='ok'&&x.mes<=m))+sm(cajaMovs().filter(x=>x.tipo==='ingreso'&&hasta(x)));
   const spIn=TS.movs.filter(x=>hasta(x)&&fondoOf(x)==='sponsors'&&x.tipo==='ingreso'),spT=sm(spIn),IN=cuoIn+spT;
   const sid=new Set(soc.map(p=>p.id)),okM=TS.pagos.filter(x=>x.mes===m&&x.estado==='ok'&&sid.has(x.pid)),nPag=new Set(okM.map(x=>x.pid)).size,faltaCuo=soc.filter(p=>!okM.some(x=>x.pid===p.id)).reduce((a,p)=>a+cuotaP(p.id,m),0);
   const comp=C.spComp||{},spF=SPONS.map(n=>({n,f:Math.max(0,(comp[n]||0)-sm(spIn.filter(x=>x.cat===n)))})).filter(x=>x.f>0);
@@ -3293,12 +3295,12 @@ function renderClaro(){
   // salió
   const gas=TS.movs.filter(x=>x.tipo==='gasto'&&hasta(x)),fij=sm(gas.filter(x=>fondoOf(x)==='caja'&&FIJAS.includes(x.cat)&&!clEq(x))),eq=sm(gas.filter(clEq)),par=sm(gas)-fij-eq,OUT=fij+eq+par;
   // comprometido
-  const pend=[...(C.pend||[]).filter(x=>!x.idea),...dtFalta(m)],pF=pend.filter(x=>FIJAS.includes(x.cat)),pV=pend.filter(x=>!FIJAS.includes(x.cat));
+  const pend=[...pendEn(m),...dtFalta(m)],pF=pend.filter(x=>FIJAS.includes(x.cat)),pV=pend.filter(x=>!FIJAS.includes(x.cat));
   const camPag=sm(gas.filter(x=>fondoOf(x)==='sponsors'&&x.cat==='Camisetas'&&!/pechera/i.test(x.conc||''))),camF=Math.max(0,sm(C.spPresu||[])-camPag);
   const vNames=[...(camF?['camisetas']:[]),...pV.map(x=>x.cat==='Pantorrilleras'?'cubre canilleras':(x.item||x.cat).toLowerCase())],vT=camF+sm(pV),FP=sm(pF)+vT;
   const HOY=IN-OUT,QUE=HOY+FE-FP;
   // lo de meses anteriores (incluidos los sponsors, que pagan una sola vez) se junta en un saldo aparte
-  const ant=x=>x.fecha.slice(0,7)<m,spA=sm(spIn.filter(ant)),spM=spIn.filter(x=>!ant(x)),
+  const ant=x=>mesDePago(x)<m,spA=sm(spIn.filter(ant)),spM=spIn.filter(x=>!ant(x)),
     aI=sm(TS.pagos.filter(x=>x.estado==='ok'&&x.mes<m))+sm(cajaMovs().filter(x=>x.tipo==='ingreso'&&ant(x)))+spA,aO=sm(gas.filter(ant)),SA=aI-aO,gasM=gas.filter(x=>!ant(x));
   const hz=c=>`repeating-linear-gradient(135deg,${c} 0 5px,transparent 5px 9px);box-shadow:inset 0 0 0 1.5px ${c}`;
   const bar=parts=>`<div class="clstack">${parts.filter(x=>x[0]>0).map(([v,c,h])=>`<span style="flex:${v} 1 0;background:${h?hz(c):c}"></span>`).join('')}</div>`;
@@ -3338,7 +3340,7 @@ function renderClaro(){
     if(aI||aO)rows.push({k:'Antes',t:'hasta '+mesTxt(mesAdd(m,-1)).slice(0,3).toLowerCase(),i:aI,o:aO,s:aI-aO});
     rows.push({k:mesTxt(m).split(' ')[0].slice(0,3),t:'real',i:IN+FE-aI,o:OUT+FP-aO,s:sal});
     const ideas=(C.pend||[]).filter(x=>x.idea);
-    for(let k=1;k<=4;k++){const mm=mesAdd(m,k),i=socios(mm).reduce((a,p)=>a+cuotaP(p.id,mm),0),o=FIJAS.filter(c=>on(c,mm)).reduce((a,c)=>a+fixMonto(c,mm),0)+sm(ideas.filter(x=>x.mes===mm));sal+=i-o;rows.push({k:mesTxt(mm).split(' ')[0].slice(0,3),t:mm===tor?'arranca torneo':'proy.',i,o,s:sal,tor:mm===tor})}
+    for(let k=1;k<=4;k++){const mm=mesAdd(m,k),i=socios(mm).reduce((a,p)=>a+cuotaP(p.id,mm),0),o=FIJAS.filter(c=>on(c,mm)).reduce((a,c)=>a+fixMonto(c,mm),0)+sm((C.pend||[]).filter(x=>x.mes===mm&&(x.idea||x.cat!=='DT')));sal+=i-o;rows.push({k:mesTxt(mm).split(' ')[0].slice(0,3),t:mm===tor?'arranca torneo':'proy.',i,o,s:sal,tor:mm===tor})}
     const fT=FIJAS.reduce((a,c)=>a+fixMonto(c,''),0);
     body=`<p class="clnote" style="margin:0">${mesTxt(m).split(' ')[0]} con lo real y lo comprometido; los meses que vienen, si todos pagan la cuota y no hay otros gastos. Los sponsors pagan una sola vez: no se repiten${spF.length?`, solo falta ${spF.map(x=>`${esc(x.n)} (${plata(x.f)})`).join(' y ')}`:''}.</p>
     <div class="clcard" style="padding:4px 6px"><table class="mtab"><thead><tr><th scope="col" style="width:16%">Mes</th><th scope="col" style="width:28%">Entra</th><th scope="col" style="width:28%">Sale</th><th scope="col" style="width:28%">Queda</th></tr></thead>
@@ -3390,7 +3392,7 @@ function renderJugView(){
     :x.estado==='revisar'&&!x.foto?`<div class="btns"><button type="button" class="btn" data-tsadd="${x.id}">Agregar comprobante</button></div>`:''}</div>`;
 }
 function resumenTxt(){
-  const C=TS.cfg,m=tsMes,soc=socios(),mv=cajaMovs().filter(x=>x.fecha.slice(0,7)===m),okM=TS.pagos.filter(x=>x.mes===m&&x.estado==='ok');
+  const C=TS.cfg,m=tsMes,soc=socios(),mv=cajaMovs().filter(x=>mesDePago(x)===m),okM=TS.pagos.filter(x=>x.mes===m&&x.estado==='ok');
   const cuotas=okM.reduce((a,x)=>a+x.monto,0),ingr=mv.filter(x=>x.tipo==='ingreso'),gas=mv.filter(x=>x.tipo==='gasto').sort((a,b)=>b.monto-a.monto);
   const entro=cuotas+ingr.reduce((a,x)=>a+x.monto,0),salio=gas.reduce((a,x)=>a+x.monto,0),saldo=saldoHasta(m),prev=saldoHasta(mesAdd(m,-1)),sg=n=>(n<0?'−':'')+plata(Math.abs(n));
   const nom=x=>x.cat==='Liga'?(x.conc||'Liga ADUES'):x.cat==='Comisión'?'Comisión fútbol':x.cat==='Verano'?'Torneo de Verano ADUES':x.cat+(x.conc?' ('+x.conc+')':'');
@@ -3407,7 +3409,7 @@ function resumenTxt(){
 let tsRange='mes';
 const CAT_COL={Liga:'#f2c318',Verano:'#ffe58a',DT:'#c9a3ff',Comisión:'#f7a823',Pelotas:'#62d36a',Árbitros:'#ff8a7a',Bebidas:'#4fd1c5',Heladera:'#6ec6ff',Otros:'#a9b79f'};
 function renderTesoDash(){
-  const m=tsMes,g=cajaMovs().filter(x=>x.tipo==='gasto'&&(tsRange==='todo'?x.fecha.slice(0,7)<=m:x.fecha.slice(0,7)===m));
+  const m=tsMes,g=cajaMovs().filter(x=>x.tipo==='gasto'&&(tsRange==='todo'?mesDePago(x)<=m:mesDePago(x)===m));
   document.querySelectorAll('[data-tsrange]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tsrange===tsRange));
   const tot=g.reduce((a,x)=>a+x.monto,0),by=TS_CATS.gasto.map(c=>[c,g.filter(x=>x.cat===c).reduce((a,x)=>a+x.monto,0)]).filter(([,v])=>v>0).sort((a,b)=>b[1]-a[1]);
   const fijos=by.filter(([c])=>FIJAS.includes(c)).reduce((a,[,v])=>a+v,0);
@@ -3415,7 +3417,7 @@ function renderTesoDash(){
     <div class="stack" aria-hidden="true">${by.map(([c,v])=>`<span style="flex:${v};background:${CAT_COL[c]}"></span>`).join('')}</div>
     <div class="cbars">${by.map(([c,v])=>`<div class="cbar"><span class="cn"><i style="background:${CAT_COL[c]}"></i>${c}</span><span class="ct"><span style="width:${Math.max(2,v/by[0][1]*100)}%;background:${CAT_COL[c]}"></span></span><span class="cv">${plata(v)} <small>${Math.round(v/tot*100)}%</small></span></div>`).join('')}</div>`
     :`<p class="empty">Todavía no hay gastos ${tsRange==='todo'?'cargados':'este mes'}.</p>`;
-  const ms=[5,4,3,2,1,0].map(k=>mesAdd(m,-k)),data=ms.map(mm=>{const mv=cajaMovs().filter(x=>x.fecha.slice(0,7)===mm);
+  const ms=[5,4,3,2,1,0].map(k=>mesAdd(m,-k)),data=ms.map(mm=>{const mv=cajaMovs().filter(x=>mesDePago(x)===mm);
     return {mm,in:TS.pagos.filter(x=>x.estado==='ok'&&x.mes===mm).reduce((a,x)=>a+x.monto,0)+mv.filter(x=>x.tipo==='ingreso').reduce((a,x)=>a+x.monto,0),out:mv.filter(x=>x.tipo==='gasto').reduce((a,x)=>a+x.monto,0)}});
   const mx=Math.max(1,...data.map(d=>Math.max(d.in,d.out))),k=n=>n>=1e6?(n/1e6).toFixed(1).replace('.',',')+'M':n>=1e3?Math.round(n/1e3)+'k':String(n);
   $('ts-trend').innerHTML=data.some(d=>d.in||d.out)?`<div class="trend">${data.map(d=>{const [y,mo]=d.mm.split('-').map(Number),lb=new Date(y,mo-1,1).toLocaleDateString('es-AR',{month:'short'}).replace('.','');
@@ -3500,7 +3502,7 @@ function renderDt(){const C=TS.cfg,hoy=ym(new Date()),ini=fixDesde('DT');
 
 // tablero ejecutivo: qué hay, qué entró, qué falta entrar, qué hay que pagar y qué se pagó
 function renderExec(m,soc,okM){
-  const C=TS.cfg,sg=n=>(n<0?'−':'')+plata(Math.abs(n)),inM=x=>x.fecha.slice(0,7)===m;
+  const C=TS.cfg,sg=n=>(n<0?'−':'')+plata(Math.abs(n)),inM=x=>mesDePago(x)===m;
   const caja=saldoHasta(m)+spHasta(m),prev=saldoHasta(mesAdd(m,-1))+spHasta(mesAdd(m,-1));
   const cMv=cajaMovs().filter(inM),sMv=TS.movs.filter(x=>fondoOf(x)==='sponsors'&&inM(x));
   const cuotas=okM.reduce((a,x)=>a+x.monto,0),extra=cMv.filter(x=>x.tipo==='ingreso'),spIn=sMv.filter(x=>x.tipo==='ingreso');
@@ -3509,7 +3511,7 @@ function renderExec(m,soc,okM){
   const esper=soc.reduce((a,p)=>a+cuotaP(p.id,m),0),faltaC=Math.max(0,esper-cuotas),nOk=okM.length,spC=TS.cfg.spComp||{},spPor=Object.keys(spC).map(n=>{const puso=TS.movs.filter(x=>fondoOf(x)==='sponsors'&&x.tipo==='ingreso'&&x.cat===n&&x.fecha.slice(0,7)<=m).reduce((a,x)=>a+x.monto,0);return{n,comp:spC[n],puso,f:Math.max(0,spC[n]-puso)}}).filter(x=>x.f>0).sort((a,b)=>b.f-a.f),
     // si hay compromisos cargados por sponsor, lo pendiente sale de ahí (Dr. Maya, MiaCargo…); si no, del total proyectado
     faltaS=Object.keys(spC).length?spPor.reduce((a,x)=>a+x.f,0):Math.max(0,proy-spAcum),falta=faltaC+faltaS;
-  const PDall=TS.cfg.pend||[],PD=PDall.filter(x=>!x.idea),IDEAS=PDall.filter(x=>x.idea),camF=presuFalta();
+  const PDall=TS.cfg.pend||[],PD=pendEn(m),IDEAS=PDall.filter(x=>x.idea),camF=presuFalta();
   const fixV=FIJAS.filter(c=>c!=='DT'&&fixOn(c,m)&&fixMonto(c)>0&&!fijoPago(c,m)&&!PD.some(x=>x.cat===c&&(c!=='DT'||!x.mes||x.mes===m)));
   const pagar=[...(camF?[{k:'cam',n:'Saldo camisetas',s:`Lo que falta de ${plata((C.spPresu||[]).reduce((a,x)=>a+x.monto,0))}`,nota:C.camNota||'',v:camF,o:'Sponsors'}]:[]),
     ...PD.map(x=>({k:'pd',id:x.id,n:x.item,s:x.cat,v:x.monto,o:x.fondo==='sponsors'?'Sponsors':'Cuotas'})),
