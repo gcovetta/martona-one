@@ -246,6 +246,9 @@ td.names .a{color:var(--muted)}
 .zone.eq .face .av.cari,.eqghost .av.cari{width:48px;height:48px}#outFaces .face .av.cari{width:50px;height:50px}
 .face .av.cari .num{right:-3px;bottom:3px}.face .av.cari .foot{left:-3px;bottom:3px}.face .av.cari .inj{left:-2px;top:-2px}.face .av.cari .injw{right:-4px;top:-2px}
 .face .av.cari.hurt::after{display:none}.face .av.cari.hurt img{opacity:.6;filter:grayscale(.75)}
+.en-f .av.cari,.vi-row .av.cari,.golav .av.cari{background:none!important;box-shadow:none!important;border-radius:0;width:50px;height:50px}.en-f .av.cari{width:56px;height:56px}
+.en-f .av.cari img,.vi-row .av.cari img,.golav .av.cari img{object-fit:contain;border-radius:0;filter:drop-shadow(0 2px 2px rgba(0,0,0,.3))}.en-f[aria-pressed="true"] .av.cari img{filter:drop-shadow(0 0 2px var(--gold)) drop-shadow(0 0 2px var(--gold)) drop-shadow(0 0 1px var(--gold))}
+.en-f .av.cari .num,.vi-row .av.cari .num,.golav .av.cari .num{right:-3px;bottom:2px}.en-f .av.cari .foot,.vi-row .av.cari .foot,.golav .av.cari .foot{left:-3px;bottom:2px}
 .zone.eq:has(.cari){gap:0}.zone.eq:has(.cari) .zl{margin-top:-4px;position:relative;z-index:2;padding:1px 6px}.zone.eq:has(.cari) .zp{line-height:1;margin-top:1px}
 .zone.eq .zp{font:700 .6rem var(--display);color:#fff;opacity:.85;text-transform:uppercase}
 .note{margin:0;padding:10px 12px;border-left:3px solid var(--gold);background:var(--surface);border-radius:0 10px 10px 0;font-size:.9rem;color:var(--ink);font-style:italic}
@@ -1743,13 +1746,13 @@ function weeksLeft(p){
 }
 const injTxt=p=>{const w=weeksLeft(p);return w===null?'lesionado':`lesionado · ${w}S`};
 const ringVar={ok:'var(--ok)',alt:'var(--alt)',alt3:'var(--alt3)','':'var(--muted)'};
-// caricaturas (caras/<id>.webp), por ahora solo en la Cancha; quien no tiene sigue con su foto
+// caricaturas: Cancha, encuesta, vitrina y goleadores (caras/<id>.webp) y carta (caras/g/<id>.webp, grandes); quien no tiene sigue con su foto
 const CARIS=new Set('p1 p4 pmwxinnnu pmx8w7i92 pmxz8wt2f pmx1vritd p13 p16 pmx59a4qo p14 p12 p6 p15 pmxhl1ebm pmyabe9mq p8 p9 pmxwahdad p11 pmxhlycy8 pmwu4twve pmwuwijl2 pmxeztrsi pmxo47r2a pmx1vzdvieat pmx1vzendbsq p3 pmwu3x6wa pmxesu6hf pmx3nd3la'.split(' '));
 const CARI_PRE=[];function cariPre(){if(!CARI_PRE.length)CARIS.forEach(id=>{const i=new Image();i.src=`caras/${id}.webp`;CARI_PRE.push(i)})}
-function cariFalla(img){const a=img.closest('.av'),f=img.closest('.face'),p=f&&byId(f.dataset.id);if(!p)return;CARIS.delete(p.id);if(p.photo){img.onerror=null;img.src=p.photo;a.classList.remove('cari')}else render()}
+function cariFalla(img){const a=img.closest('.av'),p=byId(img.dataset.cid);if(!p)return;CARIS.delete(p.id);if(p.photo){img.onerror=null;img.src=p.photo;a.classList.remove('cari')}else render()}
 function avatar(p,f,cari){
   cari=!!cari&&CARIS.has(p.id);
-  const inner=cari?`<img src="caras/${p.id}.webp" alt="" onerror="cariFalla(this)">`:p.photo?`<img src="${p.photo}" alt="">`:esc(initials(p.name));
+  const inner=cari?`<img src="caras/${p.id}.webp" alt="" data-cid="${p.id}" onerror="cariFalla(this)">`:p.photo?`<img src="${p.photo}" alt="">`:esc(initials(p.name));
   const bg=p.photo||cari?'':`background:hsl(${hue(p.name)} 38% 36%)`;
   return `<span class="av${cari?' cari':''}${p.inj?' hurt':''}" style="--ring:${ringVar[f||'']};${bg}">${inner}${p.inj?'<span class="inj" title="Lesionado"></span>':''}${p.foot&&FOOT[p.foot]?`<span class="foot f${p.foot}" title="Pierna hábil: ${FOOT[p.foot]}">${feet(p.foot,11)}</span>`:''}${weeksLeft(p)!==null?`<span class="injw" title="Semanas para recuperarse">${weeksLeft(p)}S</span>`:''}${p.num?`<span class="num">${esc(p.num)}</span>`:''}</span>`;
 }
@@ -2282,13 +2285,14 @@ async function cartaImg(p){
   try{await Promise.all(['800 128px "Barlow Condensed"','700 40px "Barlow Condensed"','600 28px "Barlow Condensed"','italic 800 72px "Barlow Condensed"'].map(f=>document.fonts.load(f)))}catch(_){}
   const W=600,H=900,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
   const load=src=>new Promise(r=>{if(!src)return r(null);const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=src});
-  const [ph,cr]=await Promise.all([load(p.photo),load(document.querySelector('img.crest')?.src)]);
+  const [cari,cr]=await Promise.all([CARIS.has(p.id)?load(`caras/g/${p.id}.webp`):null,load(document.querySelector('img.crest')?.src)]),ph=cari?null:await load(p.photo);
   const rr=(X,Y,w,h,r)=>{x.beginPath();x.roundRect(X,Y,w,h,r)};
   // fondo dorado
   const gr=x.createLinearGradient(0,0,W,H);gr.addColorStop(0,'#f6dc6a');gr.addColorStop(.45,'#e9b949');gr.addColorStop(1,'#c9952a');
   rr(4,4,W-8,H-8,[44,44,120,120]);x.fillStyle=gr;x.fill();x.lineWidth=8;x.strokeStyle='#fff3c4';x.stroke();
   rr(22,22,W-44,H-44,[32,32,100,100]);x.lineWidth=4;x.strokeStyle='rgba(29,21,3,.35)';x.stroke();
-  // foto
+  // caricatura o foto
+  if(cari){x.save();x.shadowColor='rgba(29,21,3,.35)';x.shadowBlur=14;x.shadowOffsetY=6;x.drawImage(cari,196,46,388,388);x.restore()}
   if(ph){x.save();rr(212,44,360,400,[180,180,24,24]);x.clip();const k=Math.max(360/ph.width,400/ph.height),w=ph.width*k,h=ph.height*k;x.drawImage(ph,212+(360-w)/2,44+(400-h)/3,w,h);
     const f=x.createLinearGradient(0,330,0,444);f.addColorStop(0,'rgba(226,177,70,0)');f.addColorStop(1,'rgba(224,175,68,1)');x.fillStyle=f;x.fillRect(212,330,360,120);x.restore()}
   const ink='#1d1503';x.fillStyle=ink;x.textAlign='center';x.textBaseline='alphabetic';
@@ -2424,7 +2428,7 @@ function renderEncuesta(){const box=$('encuesta');if(!box)return;try{
     if(yo&&yo.novi){$('en-body').innerHTML=`<p style="margin:6px 0 0">👀 Marcaste que no viste el partido. Los ganadores se ven cuando voten todos o el ${new Date(z).toLocaleDateString('es-AR',{weekday:'long'})} a las 19.</p>`;box.hidden=false;return}
     if(yo){$('en-body').innerHTML=`<p style="margin:6px 0 0">✅ Ya votaste. Los ganadores se ven cuando voten todos${VOT.cfg[m.id]==='abierta'?'':` o el ${new Date(z).toLocaleDateString('es-AR',{weekday:'long'})} a las 19`}.</p>`;box.hidden=false;return}
     const opts=can.filter(x=>x.id!==p.id||m.id==='prueba').concat(m.id==='prueba'&&!can.some(x=>x.id===p.id)?[p]:[]).sort((a,b)=>(a.nick||a.name).localeCompare(b.nick||b.name,'es'));
-    $('en-body').innerHTML=`<p class="sub2" style="margin:4px 0 0">Votan los que fueron y el DT · no te podés votar a vos · si nadie lo merece, elegí «Nadie» y el trofeo queda vacante</p>`+vCats(m).map(([k,ic,t,sub])=>`<div class="en-cat"><p class="en-ct">${ic} ${t}${sub?` <span class="sub2" style="font-weight:400">· ${sub}</span>`:''}</p><div class="en-g">${opts.map(x=>`<button type="button" class="en-f" data-env="${k}" data-pid="${x.id}" aria-pressed="${enSel[k]===x.id}">${avatar({...x,inj:false},'')}<span class="n">${esc(x.nick||x.name.split(' ')[0])}</span></button>`).join('')}<button type="button" class="en-f en-none" data-env="${k}" data-pid="-" aria-pressed="${enSel[k]==='-'}"><span class="av">∅</span><span class="n">Nadie</span></button></div></div>`).join('')
+    $('en-body').innerHTML=`<p class="sub2" style="margin:4px 0 0">Votan los que fueron y el DT · no te podés votar a vos · si nadie lo merece, elegí «Nadie» y el trofeo queda vacante</p>`+vCats(m).map(([k,ic,t,sub])=>`<div class="en-cat"><p class="en-ct">${ic} ${t}${sub?` <span class="sub2" style="font-weight:400">· ${sub}</span>`:''}</p><div class="en-g">${opts.map(x=>`<button type="button" class="en-f" data-env="${k}" data-pid="${x.id}" aria-pressed="${enSel[k]===x.id}">${avatar({...x,inj:false},'',true)}<span class="n">${esc(x.nick||x.name.split(' ')[0])}</span></button>`).join('')}<button type="button" class="en-f en-none" data-env="${k}" data-pid="-" aria-pressed="${enSel[k]==='-'}"><span class="av">∅</span><span class="n">Nadie</span></button></div></div>`).join('')
       +`<button type="button" class="btn primary" id="en-send" style="width:100%;margin-top:12px">Mandar mi voto</button><button type="button" class="btn" id="en-novi" style="width:100%;margin-top:8px">No vi el partido</button><p class="sub2" id="en-msg" style="margin:6px 0 0;text-align:center" aria-live="polite"></p>`;
     box.hidden=false;return}
   if(est==='cerrada'&&VOT.rows[m.id]&&(m.id==='prueba'||Date.now()-vWin(m)[1]<4*864e5)){
@@ -2436,7 +2440,7 @@ function renderVitrina(){const el=$('vi-list');if(!el)return;try{
   const t=trofeos(),ids=Object.keys(t).filter(id=>byId(id)),tot=id=>Object.values(t[id]).reduce((a,b)=>a+b,0);
   ids.sort((a,b)=>(t[b].figura||0)-(t[a].figura||0)||tot(b)-tot(a));
   $('vi-n').textContent=ids.length?`${ids.reduce((a,id)=>a+tot(id),0)} trofeos`:'';
-  el.innerHTML=ids.length?ids.map((id,i)=>{const p=byId(id);return `<div class="vi-row"><span class="sub2" style="width:16px">${i+1}</span>${avatar({...p,inj:false},'')}<span>${esc(p.nick||p.name)}</span><span class="vi-cups">${VCATS.filter(([k])=>t[id][k]).map(([k])=>`<div style="text-align:center">${cupSvg(k,24)}<span>${t[id][k]}</span></div>`).join('')}</span></div>`}).join('')
+  el.innerHTML=ids.length?ids.map((id,i)=>{const p=byId(id);return `<div class="vi-row"><span class="sub2" style="width:16px">${i+1}</span>${avatar({...p,inj:false},'',true)}<span>${esc(p.nick||p.name)}</span><span class="vi-cups">${VCATS.filter(([k])=>t[id][k]).map(([k])=>`<div style="text-align:center">${cupSvg(k,24)}<span>${t[id][k]}</span></div>`).join('')}</span></div>`}).join('')
     :'<p class="empty">Todavía no hay trofeos. Después de cada partido, Garo abre la votación (la figura, cuatro en serio que van rotando y una en joda) hasta el día siguiente a las 19.</p>';
   // control para Garo/admin
   const m=vLastReal(),va=$('vi-adm');if(va&&m){const est=vEstado(m),n=vRows(m.id).length,{vot}=vPadron(m);
@@ -2960,7 +2964,7 @@ document.addEventListener('mouseover',e=>{const f=e.target.closest('.face');if(f
 document.addEventListener('focusin',e=>{const f=e.target.closest('.face');if(f)showTip(f);else hideTip()});
 document.addEventListener('scroll',hideTip,true);
 /* ---------- app instalable y versiones ---------- */
-const APP_VERSION='3.36.0';
+const APP_VERSION='3.37.0';
 document.getElementById('verchip').textContent='v'+APP_VERSION;
 (function(){
   const w=document.querySelector('.wrap');const v=document.createElement('p');v.className='appver';v.textContent='Martona United · versión '+APP_VERSION;w.appendChild(v);
@@ -3556,7 +3560,7 @@ let fxEdit=null,rvEdit=null,tbEditing=false;
 function renderGoleadores(){const g={};GOLES_AMISTOSOS.forEach(p=>Object.entries(p.goles).forEach(([n,k])=>g[n]=(g[n]||0)+k));
   const nm=id=>{const p=byId(id);return p?(p.nick||p.name.split(' ')[0]):id};
   const L=Object.entries(g).sort((a,b)=>b[1]-a[1]||nm(a[0]).localeCompare(nm(b[0]),'es'));
-  $('gol-tbl').innerHTML='<thead><tr><th>#</th><th>Jugador</th><th>Goles</th></tr></thead><tbody>'+(L.map(([id,k],i)=>{const p=byId(id);return `<tr><td>${i+1}</td><td><button type="button" class="golp"${p?` data-gol="${esc(id)}"`:''}>${p?`<span class="golav">${avatar(p,'')}</span>`:'⚽ '}<span><b>${esc(nm(id))}</b>${p?`<small>${esc(p.name)}</small>`:''}</span></button></td><td><b>${k}</b></td></tr>`}).join('')||'<tr><td colspan="3">Todavía no hay goles cargados.</td></tr>')+'</tbody>';
+  $('gol-tbl').innerHTML='<thead><tr><th>#</th><th>Jugador</th><th>Goles</th></tr></thead><tbody>'+(L.map(([id,k],i)=>{const p=byId(id);return `<tr><td>${i+1}</td><td><button type="button" class="golp"${p?` data-gol="${esc(id)}"`:''}>${p?`<span class="golav">${avatar(p,'',true)}</span>`:'⚽ '}<span><b>${esc(nm(id))}</b>${p?`<small>${esc(p.name)}</small>`:''}</span></button></td><td><b>${k}</b></td></tr>`}).join('')||'<tr><td colspan="3">Todavía no hay goles cargados.</td></tr>')+'</tbody>';
   $('gol-note').textContent='Solo partidos amistosos ('+GOLES_AMISTOSOS.map(p=>p.rival+' '+p.fecha.slice(8)+'/'+p.fecha.slice(5,7)).join(', ')+'). Cuando arranque el torneo de ADUES se cuentan aparte.'}
 
 // ---- asistencia: se guarda en teso_config (id 'asistencia'): {partidoId:{jugadorId:'si'|'no'|'les'}} ----
